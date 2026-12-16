@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+@font-face{font-family:'PL';src:url('../../assets/fonts/Montserrat[wght].ttf');font-weight:100 900}
+@font-face{font-family:'PLserif';src:url('../../assets/fonts/CrimsonText-Regular.ttf')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#07090b;font-family:'PL',sans-serif}
+.esc{position:absolute;inset:0;opacity:0;overflow:hidden}
+.esc img{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%;will-change:transform}
+.grado{position:absolute;inset:0;filter:contrast(1.08) saturate(.74) brightness(.9) sepia(.08)}
+#vineta{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);pointer-events:none}
+#grano{position:absolute;inset:0;opacity:.11;mix-blend-mode:overlay}
+#atm{position:absolute;inset:0}
+.niebla{position:absolute;inset:-20%;opacity:0;background:radial-gradient(ellipse 40% 22% at 30% 60%,rgba(210,220,230,.20),transparent 70%),radial-gradient(ellipse 45% 25% at 72% 45%,rgba(210,220,230,.16),transparent 70%)}
+.ag{position:absolute;opacity:0;color:#EEEBE5;will-change:transform,opacity}
+.cifra{left:150px;top:300px;font-weight:800;font-size:250px;letter-spacing:.06em;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+.rotulo{left:156px;top:600px;font-weight:600;font-size:34px;letter-spacing:.42em}
+.rotulo .linea{height:4px;background:#E5452F;margin-top:22px;width:0}
+.ficha{left:120px;top:110px;padding:26px 36px 26px 40px;background:rgba(8,10,12,.62);border-left:8px solid #E5452F;backdrop-filter:blur(3px)}
+.ficha .t1{font-weight:800;font-size:64px;letter-spacing:.14em}
+.ficha .t2{font-weight:500;font-size:28px;letter-spacing:.3em;margin-top:8px;opacity:.85}
+.contador{right:170px;top:330px;text-align:center}
+.contador .num{font-weight:800;font-size:300px;line-height:1;text-shadow:0 10px 50px rgba(0,0,0,.55)}
+.contador .lab{font-weight:600;font-size:30px;letter-spacing:.45em;margin-top:10px}
+.lista{left:0;right:0;top:330px;text-align:center}
+.lista div{font-weight:800;font-size:96px;letter-spacing:.12em;opacity:0;margin:12px 0;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.frase{left:0;right:0;top:820px;text-align:center;font-weight:700;font-size:58px;letter-spacing:.32em}
+.frase .linea{height:4px;width:0;margin:24px auto 0;background:#E5452F}
+.titulo{left:0;right:0;top:400px;text-align:center;font-weight:800;font-size:150px;letter-spacing:.05em;text-shadow:0 10px 60px rgba(0,0,0,.7)}
+.marca{right:80px;bottom:70px;display:flex;align-items:center;gap:22px;font-weight:800;font-size:40px;letter-spacing:.3em}
+.marca img{position:static;width:84px;height:84px;border-radius:50%}
+.mapa{right:150px;top:150px;width:620px;height:780px;background:rgba(8,10,12,.70);border:2px solid rgba(238,235,229,.18);padding:30px}
+.mapa .cab{font-weight:600;font-size:26px;letter-spacing:.4em;opacity:.8}
+.verde{color:#45C27E}.rojo{color:#E5452F}
+</style></head><body>
+<div id="capas"></div>
+<canvas id="atmc" width="1920" height="1080" style="position:absolute;inset:0"></canvas>
+<div class="niebla" id="niebla"></div>
+<div id="vineta"></div>
+<canvas id="grano" width="960" height="540" style="width:1920px;height:1080px"></canvas>
+<div id="ags"></div>
+<script>
+const TL = window.TL;
+const $ = s => document.querySelector(s);
+const cl = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo = x=>1-Math.pow(1-cl(x),3);
+const eio = x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const FUNDIDO = 0.7;
+
+// ---- capas de imagen
+const capas = $('#capas');
+for (const e of TL.escenas){
+  const d=document.createElement('div');d.className='esc';d.id='e_'+e.id;
+  const g=document.createElement('div');g.className='grado';d.appendChild(g);
+  if (e.fondo && e.pp){
+    g.innerHTML=`<img class="bg" src="${e.fondo}"><img class="fg" src="${e.pp}">`;
+  } else {
+    g.innerHTML=`<img class="bg" src="${e.img}">`;
+  }
+  capas.appendChild(d); e.el=d;
+}
+
+// ---- agregados
+const ags = $('#ags');
+function crearAg(a){
+  const d=document.createElement('div'); d.className='ag '+a.tipo;
+  if(a.tipo==='palabras') { d.className='ag cifra'; d.textContent=a.texto; }
+  if(a.tipo==='rotulo') d.innerHTML=`${a.texto}<div class="linea"></div>`;
+  if(a.tipo==='ficha') d.innerHTML=`<div class="t1">${a.texto}</div><div class="t2">${a.sub||''}</div>`;
+  if(a.tipo==='contador') d.innerHTML=`<div class="num ${a.color}">${a.de}</div><div class="lab">SOBREVIVIENTES</div>`;
+  if(a.tipo==='lista') d.innerHTML=a.items.map(i=>`<div>${i}</div>`).join('');
+  if(a.tipo==='frase') d.innerHTML=`${a.texto}<div class="linea"></div>`;
+  if(a.tipo==='titulo') d.textContent=a.texto;
+  if(a.tipo==='marca') d.innerHTML=`<img src="${TL.logo}">PUNTO LÍMITE`;
+  if(a.tipo==='mapa') d.innerHTML=`<div class="cab">ISLA AUCKLAND</div>
+   <svg viewBox="0 0 560 680" width="560" height="680">
+    <path d="M250 40 C300 30 330 70 320 120 C345 150 360 190 350 230 C380 260 375 300 352 330 C368 370 362 410 340 440 C352 480 340 520 318 548 C300 590 270 620 238 640 C215 610 205 570 210 530 C190 500 186 460 200 430 C182 395 186 355 205 325 C190 285 196 245 215 215 C200 175 208 130 228 100 C220 75 230 52 250 40 Z" fill="rgba(238,235,229,.08)" stroke="rgba(238,235,229,.75)" stroke-width="3"/>
+    <path id="ruta" d="M262 70 C330 200 330 380 262 590" fill="none" stroke="#EEEBE5" stroke-width="4" stroke-dasharray="14 12"/>
+    <circle cx="262" cy="70" r="16" fill="#E5452F"/><circle cx="262" cy="590" r="16" fill="#45C27E"/>
+    <text x="300" y="62" fill="#E5452F" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">INVERCAULD</text>
+    <text x="96" y="630" fill="#45C27E" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">GRAFTON</text>
+    <g id="km" opacity="0"><rect x="330" y="300" width="190" height="64" fill="#E5452F"/><text x="425" y="343" text-anchor="middle" fill="#07090b" font-family="PL" font-weight="800" font-size="34" letter-spacing="2">≈ 40 KM</text></g>
+   </svg>`;
+  ags.appendChild(d); a.el=d;
+  if(a.tipo==='mapa'){ const r=d.querySelector('#ruta'); a.L=r.getTotalLength(); r.style.strokeDasharray=`${a.L}`; r.style.strokeDashoffset=a.L; }
+}
+for (const e of TL.escenas) for (const a of e.agregados) crearAg(a);
+
+// ---- grano precalculado
+const gr=$('#grano').getContext('2d'); const tiles=[];
+for(let k=0;k<6;k++){const im=gr.createImageData(960,540);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}tiles.push(im)}
+
+// ---- atmósfera
+const at=$('#atmc').getContext('2d');
+function lluvia(t,int){
+  at.strokeStyle=`rgba(210,220,235,${.22*int})`;at.lineWidth=1.6;at.beginPath();
+  for(let i=0;i<260;i++){const s=(i*7919)%1920, v=900+(i*31)%600;
+    const x=(s+t*180)%2100-90, y=((i*577)%1080+t*v)%1180-50; at.moveTo(x,y);at.lineTo(x-14,y+46);} at.stroke();
+}
+function brasas(t,int){
+  for(let i=0;i<70;i++){const sp=40+(i*13)%60; const x=(i*271)%1920+Math.sin(t*1.3+i)*30; const y=1100-((t*sp+i*97)%1200);
+    const a=int*(.35+.65*Math.abs(Math.sin(t*3+i))); at.fillStyle=`rgba(255,${120+(i*7)%80},40,${a*.8})`;
+    at.beginPath();at.arc(x,y,1.6+(i%3),0,7);at.fill();}
+}
+
+function mov(e,p,f){
+  // p: progreso 0..1 ; f: factor de capa (fondo .6, primer plano 1.4)
+  let s=1.1,x=0,y=0;
+  if(e.mov==='zoom_in'){s=1.05+.13*p*f;}
+  else if(e.mov==='zoom_out'){s=1.18-.13*p*f;}
+  else if(e.mov==='pan_derecha'){s=1.14;x=(-55+110*p)*f;}
+  else if(e.mov==='pan_izquierda'){s=1.14;x=(55-110*p)*f;}
+  return `translate(${x}px,${y}px) scale(${s})`;
+}
+
+function aparecer(a,t,dur=.55,dy=30){const p=eo((t-a.t)/dur);return p}
+
+function render(t){
+  at.clearRect(0,0,1920,1080);
+  let niebla=0;
+  for(const e of TL.escenas){
+    const vis = cl((t-(e.ini-FUNDIDO/2))/FUNDIDO) * cl(((e.fin+FUNDIDO/2)-t)/FUNDIDO);
+    e.el.style.opacity=vis;
+    if(vis<=0){ for(const a of e.agregados) a.el.style.opacity=0; continue; }
+    const p=cl((t-e.ini+FUNDIDO/2)/(e.fin-e.ini+FUNDIDO));
+    const bg=e.el.querySelector('.bg'), fg=e.el.querySelector('.fg');
+    if(fg){ bg.style.transform=mov(e,eio(p),.55)+' scale(1.03)'; bg.style.filter='blur(1.2px)'; fg.style.transform=mov(e,eio(p),1.45); }
+    else bg.style.transform=mov(e,eio(p),1);
+    if(e.atm==='lluvia'||e.atm==='tormenta') lluvia(t,vis);
+    if(e.atm==='brasas') brasas(t,vis);
+    if(e.atm==='niebla') niebla=Math.max(niebla,vis);
+    if(e.atm==='tormenta') {}
+    // agregados de la escena: aparecen en su momento y se van al cerrar la escena
+    const salida = cl((e.fin+0.15-t)/0.45);
+    for(const a of e.agregados){
+      const el=a.el; let o=0, tr='';
+      if(t>=a.t){
+        const p1=eo((t-a.t)/.6);
+        if(a.tipo==='palabras'){ o=p1; tr=`translateX(${(1-p1)*-40}px)`; el.style.letterSpacing=(0.3-0.24*p1)+'em'; el.style.filter=`blur(${(1-p1)*10}px)`; }
+        else if(a.tipo==='rotulo'){ o=p1; tr=`translateY(${(1-p1)*16}px)`; el.querySelector('.linea').style.width=(eio((t-a.t-.2)/.9)*420)+'px'; }
+        else if(a.tipo==='ficha'){ o=p1; tr=`translateX(${(1-p1)*-60}px)`; }
+        else if(a.tipo==='contador'){ o=p1; const q=eio((t-a.t-.35)/1.3); const n=Math.round(a.de+(a.a-a.de)*q);
+            el.querySelector('.num').textContent = a.de===a.a ? `${a.a}/${a.a}` : n; tr=`scale(${.9+.1*p1})`; }
+        else if(a.tipo==='lista'){ o=1; const ds=el.querySelectorAll('div'); ds.forEach((d,i)=>{const pi=eo((t-a.ts[i])/.45); d.style.opacity=t>=a.ts[i]?pi:0; d.style.transform=`translateY(${(1-pi)*24}px)`;}); }
+        else if(a.tipo==='frase'){ o=p1; el.querySelector('.linea').style.width=(eio((t-a.t-.3)/1)*520)+'px'; }
+        else if(a.tipo==='titulo'){ o=eo((t-a.t)/.9); tr=`scale(${1.08-.08*eo((t-a.t)/1.2)})`; el.style.filter=`blur(${(1-eo((t-a.t)/.7))*8}px)`; }
+        else if(a.tipo==='marca'){ o=p1; tr=`translateY(${(1-p1)*14}px)`; }
+        else if(a.tipo==='mapa'){ o=p1; const r=el.querySelector('#ruta'); r.style.strokeDashoffset=a.L*(1-eio((t-a.t-.5)/1.6)); el.querySelector('#km').setAttribute('opacity',eo((t-a.t-1.9)/.4)); tr=`translateX(${(1-p1)*50}px)`; }
+      }
+      el.style.opacity = o * (a.tipo==='marca'||a.tipo==='titulo' ? cl((TL.duracion-t)/0.6) : salida);
+      el.style.transform = tr;
+    }
+  }
+  $('#niebla').style.opacity=niebla*.9; $('#niebla').style.transform=`translateX(${Math.sin(t*.15)*60}px)`;
+  gr.putImageData(tiles[Math.floor(t*24)%6],0,0);
+}
+window.render=render;
+window.listo=true;
+</script>
+</body></html>

@@ -1,0 +1,85 @@
+name: Producir prueba
+
+on:
+  workflow_dispatch:
+    inputs:
+      episodio:
+        description: "Archivo del episodio"
+        default: "episodios/grafton/gancho.yaml"
+      voz:
+        description: "Voz principal (edge-tts)"
+        default: "es-MX-JorgeNeural"
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: produccion
+  cancel-in-progress: false
+
+jobs:
+  producir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -r requirements.txt
+          python -m playwright install --with-deps chromium
+
+      - name: Modelos de recorte en caché
+        uses: actions/cache@v4
+        with:
+          path: ~/.u2net
+          key: u2net-isnet-v1
+
+      - name: Producir video
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras
+          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png || true
+
+      - name: Publicar para revisión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="prueba-${{ github.run_number }}"
+          ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip"
+          [ -f salida/imagenes.zip ] && ARCHIVOS="$ARCHIVOS salida/imagenes.zip"
+          for f in salida/voz_*.mp3; do [ -f "$f" ] && ARCHIVOS="$ARCHIVOS $f"; done
+          gh release create "$TAG" $ARCHIVOS --title "Prueba ${{ github.run_number }} · ${{ inputs.episodio }}" \
+            --notes "Video de prueba generado automáticamente. Revisar antes de publicar." --prerelease
+          URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"
+          VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -n1 basename | sed 's/^/- /')
+          cat > cuerpo.md <<EOF
+          ## 🎬 Prueba lista para revisar
+
+          **Episodio:** \`${{ inputs.episodio }}\`
+          **Voz principal:** ${{ inputs.voz }}
+
+          👉 **Ver y descargar:** $URL
+
+          Incluye:
+          - \`video.mp4\`: la prueba completa en 1080p.
+          - \`cuadros_de_control.zip\`: un cuadro de cada escena.
+          - Muestras de voz para comparar:
+          $VOCES
+
+          **Para responder:** contestá este mail o comentá acá con
+          - \`aprobar\` si está bien, o
+          - \`cambios: ...\` con lo que quieras modificar.
+          EOF
+          sed -i 's/^          //' cuerpo.md
+          gh issue create --title "Revisar: prueba ${{ github.run_number }}" --body-file cuerpo.md

@@ -1,0 +1,9 @@
+pyyaml>=6
+numpy>=1.26
+pillow>=10
+requests>=2.31
+edge-tts>=6.1
+playwright>=1.44
+opencv-python-headless>=4.9
+rembg>=2.0.56
+onnxruntime>=1.17

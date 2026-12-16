@@ -1,0 +1,91 @@
+# Prueba de calidad: gancho del episodio Grafton / Invercauld.
+# Cada escena: lo que dice la voz, la imagen de fondo, cómo se mueve y qué se agrega en pantalla.
+titulo: "Naufragaron en la misma isla: unos sobrevivieron todos, los otros casi ninguno"
+estilo_imagen: >-
+  cinematic still from a historical documentary film, year 1864, subantarctic Auckland Islands,
+  overcast sky, muted desaturated colors, 35mm film grain, dramatic natural light,
+  photorealistic, highly detailed, no text, no watermark
+escenas:
+  - id: tormenta
+    voz: "En mil ochocientos sesenta y cuatro, dos barcos naufragaron en la misma isla del fin del mundo."
+    imagen:
+      prompt: "a wooden sailing ship wrecked against black cliffs during a violent storm at night, huge waves, rain"
+      pexels: "stormy sea cliffs night"
+    movimiento: zoom_in
+    capas: false
+    atmosfera: lluvia
+    sonido: [tormenta]
+    agregados:
+      - {tipo: palabras, texto: "1864", al_decir: "sesenta", estilo: cifra}
+      - {tipo: rotulo, texto: "ISLAS AUCKLAND · NUEVA ZELANDA", al_decir: "isla"}
+
+  - id: mapa
+    voz: "Con cuatro meses de diferencia. A unos cuarenta kilómetros de distancia."
+    imagen:
+      prompt: "aerial view of a remote rugged green subantarctic island coastline under grey clouds, cold ocean"
+      pexels: "rugged island coast aerial grey"
+    movimiento: zoom_out
+    capas: false
+    atmosfera: niebla
+    agregados:
+      - {tipo: mapa, al_decir: "Con"}
+
+  - id: grafton
+    voz: "En el primero eran cinco hombres. Sobrevivieron los cinco."
+    imagen:
+      prompt: "five shipwrecked sailors in 1860s clothing sitting around a fire inside a rough stone and wood hut, warm firelight, determined faces"
+      pexels: "campfire night men"
+    movimiento: pan_derecha
+    capas: true
+    atmosfera: brasas
+    agregados:
+      - {tipo: ficha, texto: "GRAFTON", sub: "5 HOMBRES · ENERO 1864", al_decir: "primero"}
+      - {tipo: contador, de: 5, a: 5, color: verde, al_decir: "Sobrevivieron"}
+
+  - id: invercauld
+    voz: "En el segundo, diecinueve llegaron vivos a la orilla. Un año después, quedaban tres."
+    imagen:
+      prompt: "a group of exhausted shipwrecked sailors in 1860s clothing huddled on a cold foggy rocky shore, grey light, despair"
+      pexels: "foggy rocky shore cold"
+    movimiento: zoom_in
+    capas: true
+    atmosfera: niebla
+    sonido: [golpe@quedaban]
+    agregados:
+      - {tipo: ficha, texto: "INVERCAULD", sub: "25 A BORDO · MAYO 1864", al_decir: "segundo"}
+      - {tipo: contador, de: 19, a: 3, color: rojo, al_decir: "quedaban"}
+
+  - id: misma
+    voz: "Misma isla. Mismo frío. Misma comida."
+    imagen:
+      prompt: "close up of cold grey sea waves crashing on dark volcanic rocks, mist, gloomy"
+      pexels: "waves dark rocks mist"
+    movimiento: pan_izquierda
+    capas: false
+    atmosfera: lluvia
+    agregados:
+      - {tipo: lista, items: ["MISMA ISLA", "MISMO FRÍO", "MISMA COMIDA"], al_decir: ["isla", "frío", "comida"]}
+
+  - id: nunca
+    voz: "Y ninguno de los dos grupos supo jamás que el otro existía."
+    imagen:
+      prompt: "a lone castaway in 1860s clothing standing on a hill looking at the misty horizon from behind, vast empty island landscape"
+      pexels: "man alone looking at horizon mist"
+    movimiento: zoom_out
+    capas: true
+    atmosfera: niebla
+    agregados:
+      - {tipo: frase, texto: "NUNCA SUPIERON DEL OTRO", al_decir: "jamás"}
+
+  - id: pregunta
+    voz: "Entonces, ¿qué los separó?"
+    imagen:
+      prompt: "split image: left a warm glowing hut with fire at night, right a dark cold empty foggy shore, cinematic contrast"
+      pexels: "dark ocean night"
+    movimiento: zoom_in
+    capas: false
+    atmosfera: ninguna
+    sonido: [golpe@separó]
+    agregados:
+      - {tipo: titulo, texto: "¿QUÉ LOS SEPARÓ?", al_decir: "separó"}
+      - {tipo: marca, al_fin: true}
