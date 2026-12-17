@@ -38,7 +38,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     if not usar_ia or sin_red or origen in ("reemplazo", "pexels", "commons"):
         return origen
     mejor = None
-    for variante in range(3):
+    for variante in range(2):  # como mucho un reintento: cada imagen gasta cuota
         if variante:
             alt = img.replace(".jpg", f"_v{variante}.jpg")
             o = imagenes.conseguir(e, estilo, alt, semilla=semilla, sin_red=sin_red, personajes=personajes,
@@ -51,7 +51,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         puntaje = nota.get("puntaje") or (10 if nota.get("ok") else 0)
         if mejor is None or puntaje > mejor[0]:
             mejor = (puntaje, alt, o, nota)
-        if nota.get("ok"):
+        if nota.get("ok") or (nota.get("puntaje") or 0) >= 6:
             break
     puntaje, alt, o, nota = mejor
     if alt != img:
@@ -342,10 +342,21 @@ def main() -> None:
                 print(f"  {nombre}: lista")
             except ia.SinServicio as e:
                 informe.append(f"## {nombre.capitalize()}\n\nNo se pudo hacer: {e}\n")
-    tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
+    try:
+        tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
+    except imagenes.CupoAgotado:
+        import glob
+        hechas = len([f for f in glob.glob(os.path.join(a.salida, "*.jpg.origen"))
+                      if open(f).read().strip() not in ("reemplazo", "")])
+        with open(os.path.join(a.salida, "ESPERANDO_CUPO"), "w", encoding="utf-8") as f:
+            f.write(f"{hechas}\n")
+        print(f"PAUSA: se agotó la cuota gratis de imágenes del día. Hay {hechas} imágenes listas y guardadas; "
+              "la producción sigue sola mañana después de las 21:00 (hora argentina).")
+        sys.exit(75)
     json.dump({k: v for k, v in tl.items() if not k.startswith("_")}, open(os.path.join(a.salida, "linea.json"), "w"),
               ensure_ascii=False, indent=1)
     publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
+    print(f"  imágenes nuevas hoy: {imagenes.GASTO['imagenes']} (~{imagenes.GASTO['neuronas']} neuronas de 10.000)")
     malas = [k for k, v in tl["_origenes"].items() if v == "reemplazo"]
     if a.exigir_ia and malas:
         sys.exit(f"ERROR: {len(malas)} escenas sin imagen real ({', '.join(malas)}). "

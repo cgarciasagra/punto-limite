@@ -96,7 +96,7 @@ escenas:
       - {tipo: contador, de: 19, a: 3, color: rojo, lab: "SOBREVIVIENTES", al_decir: "quedaban"}
 
   - id: g_misma
-    voz: "Misma isla. Mismo frío. Misma comida. Y ninguno de los dos grupos supo jamás que el otro existía."
+    voz: "Misma isla. Mismo frío. Misma comida. Y nunca supieron que el otro grupo existía."
     imagen: {prompt: "grey sea waves crashing on dark volcanic rocks, sea mist, gloomy, empty coastline"}
     movimiento: pan_izquierda
     atmosfera: lluvia
@@ -105,7 +105,7 @@ escenas:
       - {tipo: lista, items: ["MISMA ISLA", "MISMO FRÍO", "MISMA COMIDA"], al_decir: ["isla", "frío", "comida"]}
 
   - id: g_pregunta
-    voz: "Entonces, ¿qué los separó? No fue la suerte. Fue algo mucho más incómodo. Y cuando lo veas, lo vas a reconocer en tu trabajo, en tu familia y en cualquier grupo en el que hayas estado."
+    voz: "¿Qué los separó? No fue la suerte. Fue algo más incómodo, y lo vas a reconocer en cualquier grupo en el que hayas estado."
     imagen: {prompt: "a warm glowing hut with firelight in the windows at night on a remote island"}
     imagen2: {prompt: "a dark cold empty foggy shore at night with a faint abandoned shelter of branches"}
     personajes: []
@@ -356,7 +356,7 @@ escenas:
       - {tipo: lista, estilo: check, items: ["VOTARON UN JEFE", "REGLAS POR ESCRITO", "TURNOS PARA TODOS", "JUEGOS Y CLASES"], al_decir: ["acá", "acá", "acá", "leer"]}
 
   - id: b4_lujo
-    voz: "Puede sonar a lujo. No lo era. En un lugar donde llueve casi todos los días, la desesperación mata tanto como el hambre."
+    voz: "Puede sonar a lujo. No lo era. En un lugar donde llueve casi todos los días, la desesperación mata tanto como el hambre. Por eso cada noche había algo para hacer."
     imagen: {prompt: "rain streaming down a small hut window at night, warm light inside, dark storm outside"}
     movimiento: zoom_out
     atmosfera: lluvia

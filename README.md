@@ -30,6 +30,20 @@ las imágenes hechas quedan en caché y la corrida siguiente continúa desde ah�
 
 La filmación se reparte en varios procesos (uno por núcleo) y después se une sin recodificar.
 
+## Cómo se usa (todo por mail)
+
+1. **Lunes 9:40:** te llega un mail de GitHub con 3 oportunidades (Etapa 1), detectadas midiendo videos de los
+   últimos 60 días contra la mediana y el promedio de su canal.
+2. **Respondés ese mail** con `1`, `2` o `3`, o con `tema: ...` (un caso tuyo, con links si querés),
+   o con `guion: ...` (tu propio guion). El sistema investiga, verifica con fuentes y arma guion y pauta.
+3. **Te llega el guion para aprobar** (Etapa 4): título, alternativa A/B, miniatura, guion y pauta de agregados.
+   Respondés `aprobar` o `cambios: ...`.
+4. **Se produce el video.** Si la cuota gratis de imágenes del día no alcanza, queda en pausa y sigue solo a las 21:25.
+5. **Te llega el video para revisar.** Respondés `aprobar` o `cambios: ...`.
+
+Sin esperar al lunes: **Actions → Proponer un tema o guion → Run workflow**, o **Etapa 1 · Propuestas de temas → Run workflow**.
+Solo se obedecen los comentarios del dueño del repositorio.
+
 ## Reparto del trabajo entre servicios
 
 Cada servicio hace lo que mejor hace y, si falla, su tarea la toma otro (`pl/ia.py`):
@@ -64,7 +78,8 @@ Pestaña **Actions** → **Producir prueba** → **Run workflow**.
 | `PEXELS_API_KEY` | Respaldo de imágenes (opcional) |
 | `GEMINI_API_KEY` | Verificación de datos y control visual |
 | `GROQ_API_KEY` | Prompts, títulos y control de pronunciación |
-| `OPENROUTER_API_KEY` | Revisión editorial |
+| `OPENROUTER_API_KEY` | Respaldo de texto |
+| `YOUTUBE_API_KEY` | Etapa 1: búsqueda de outliers en YouTube |
 
 La voz no necesita clave.
 

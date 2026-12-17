@@ -1,0 +1,68 @@
+name: Proponer un tema o guion
+
+# Para pedir un episodio sin esperar las propuestas del lunes: escribí el tema (o pegá tu guion) y el
+# sistema arma guion y pauta con las reglas del canal y te lo manda para aprobar.
+on:
+  workflow_dispatch:
+    inputs:
+      tema:
+        description: "Tema o caso (podés sumar links). Para un guion propio, empezá con 'guion:'"
+        required: true
+      enviar:
+        description: "Mandarme el aviso para aprobar (desmarcar = solo prueba)"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  tema:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests pyyaml
+      - name: Armar guion y pauta
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          TEMA: ${{ inputs.tema }}
+        run: |
+          if echo "$TEMA" | grep -qi '^guion:'; then
+            printf '%s' "${TEMA#*:}" > guion_dueno.txt
+            python -m pl.guionista --guion guion_dueno.txt --salida-md aprobacion.md | tail -1 > ruta.txt
+          else
+            python -m pl.guionista --tema "$TEMA" --salida-md aprobacion.md | tail -1 > ruta.txt
+          fi
+          cat aprobacion.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: guion
+          path: |
+            aprobacion.md
+            episodios/
+      - name: Mandarte el guion para aprobar
+        if: inputs.enviar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DUENO: ${{ github.repository_owner }}
+        run: |
+          python - <<'PY'
+          from pl import responder
+          ruta = open("ruta.txt").read().strip()
+          md = open("aprobacion.md", encoding="utf-8").read()
+          responder.commit([ruta.rsplit("/", 1)[0]], f"Guion para aprobar: {ruta}")
+          cuerpo = f"@{responder.DUENO} {md}\n\n---\n{responder.AYUDA_GUION}\n\n<!--EPISODIO:{ruta}-->"
+          print(responder.nuevo_aviso(f"📝 Aprobar guion: {ruta.split('/')[1]}", cuerpo, "guion"))
+          PY

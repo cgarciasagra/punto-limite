@@ -25,6 +25,7 @@ on:
 permissions:
   contents: write
   issues: write
+  actions: write
 
 concurrency:
   group: produccion
@@ -122,6 +123,17 @@ jobs:
           python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" \
             --fps $FPS --muestras --fase preparar $EXIGIR $IA
 
+      - name: Avisar si quedó en pausa por cupo
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f salida/ESPERANDO_CUPO ] || exit 0
+          HECHAS=$(head -1 salida/ESPERANDO_CUPO)
+          gh label create esperando-cupo --force --color d29922
+          printf '%s\n' "@${{ github.repository_owner }} ⏸️ Se agotó la cuota gratis de imágenes del día con **$HECHAS imágenes listas** de \`${{ inputs.episodio }}\`." "" "Están guardadas. La producción **sigue sola hoy a las 21:25** (hora argentina), cuando se renueva la cuota, y te aviso por mail cuando el video esté." "" "<!--EPISODIO:${{ inputs.episodio }}-->" > pausa.md
+          gh issue create --title "⏸️ En pausa hasta mañana: ${{ inputs.episodio }}" --label esperando-cupo --body-file pausa.md
+
       - name: Guardar imágenes generadas (aunque la corrida falle por cupo)
         if: always()
         uses: actions/cache/save@v4
@@ -216,7 +228,8 @@ jobs:
           URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"
           VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -n1 basename | sed 's/^/- /')
           cat > cuerpo.md <<EOF
-          ## 🎬 Prueba lista para revisar
+          @${{ github.repository_owner }}
+          ## 🎬 Video listo para revisar
 
           **Episodio:** \`${{ inputs.episodio }}\`
           **Voz principal:** ${{ inputs.voz }}
@@ -235,9 +248,12 @@ jobs:
           - Muestras de voz para comparar:
           $VOCES
 
-          **Para responder:** comentá acá con
+          **Respondé este mail (o comentá acá) con:**
           - \`aprobar\` si está bien, o
-          - \`cambios: ...\` con lo que quieras modificar.
+          - \`cambios: ...\` con lo que quieras modificar (corrijo el guion y vuelvo a producir).
+
+          <!--EPISODIO:${{ inputs.episodio }}-->
           EOF
           sed -i 's/^          //' cuerpo.md
-          gh issue create --title "Revisar: prueba ${{ github.run_number }}" --body-file cuerpo.md
+          gh label create video --force --color 2ea043
+          gh issue create --title "🎬 Revisar video: ${{ inputs.episodio }}" --label video --body-file cuerpo.md
