@@ -1,0 +1,192 @@
+TÍTULO: Naufragaron en la misma isla: unos sobrevivieron todos, los otros casi ninguno
+ALTERNATIVA: 
+
+Corregí el texto que quieras debajo de cada marca [entre corchetes]. No borres las marcas:
+así el sistema sabe qué imagen y qué dato en pantalla va con cada parte.
+Para devolverlo, respondé el mail con:  guion:  y pegá todo este texto.
+
+
+===== DOS NAUFRAGIOS, UNA ISLA =====
+
+[g_tormenta]
+En mil ochocientos sesenta y cuatro, dos barcos naufragaron en la misma isla del fin del mundo.
+
+[g_mapa]
+Con apenas cuatro meses de diferencia. En extremos opuestos.
+
+[g_cinco]
+En el primero iban cinco hombres. Sobrevivieron los cinco.
+
+[g_diecinueve]
+En el segundo, diecinueve llegaron vivos a la orilla. Un año después, quedaban tres.
+
+[g_misma]
+Misma isla. Mismo frío. Misma comida. Y nunca supieron que el otro grupo estaba ahí.
+
+[g_pregunta]
+¿Qué los separó? No fue la suerte ni la fuerza física. Fue una regla brutal sobre cómo funcionan los grupos humanos cuando se apaga el orden.
+
+
+===== LA ISLA =====
+
+[b1_lejos]
+Las islas Auckland están a cuatrocientos sesenta y cinco kilómetros al sur de Nueva Zelanda. Olvidate de las palmeras: esto es un páramo subantártico que casi nadie pisa.
+
+[b1_clima]
+Viento constante, lluvia helada casi todo el año, acantilados negros y un mar que no da segundas oportunidades.
+
+[b1_tamano]
+La isla principal mide unos cuarenta kilómetros por doce. Los árboles crecen torcidos por el viento, y la temperatura media ronda los ocho grados.
+
+[b1_nada]
+No hay frutas. No hay refugios naturales. Solo focas, aves marinas, raíces y frío.
+
+[b1_barcos]
+En el siglo diecinueve, los barcos pasaban demasiado cerca de esas rocas. Hasta mil novecientos siete, al menos nueve naufragaron ahí.
+
+[b1_dos]
+Y en mil ochocientos sesenta y cuatro, dos cayeron uno detrás del otro. Y ahí empezó, sin que nadie lo supiera, la comparación más cruel de la historia de los naufragios.
+
+
+===== EL GRAFTON =====
+
+[b2_sale]
+El primero fue el Grafton. Zarpó de Sídney en noviembre de mil ochocientos sesenta y tres buscando estaño y focas. No era una aventura: era un negocio.
+
+[b2_tripulacion]
+Iban solo cinco hombres: el capitán Thomas Musgrave, el francés François Raynal, Alexander Maclaren, el joven George Harris de veinte años y el cocinero Henry Forges.
+
+[b2_naufragio]
+En la madrugada del tres de enero de mil ochocientos sesenta y cuatro, un temporal cortó las cadenas de las anclas y destrozó el barco contra las rocas.
+
+[b2_repartir]
+Los cinco tocaron tierra empapados. Y lo primero que hicieron no fue entrar en pánico. Fue repartir.
+
+[b2_carpas]
+Armaron carpas con las velas rotas, comieron focas y raíces, y esperaron un barco que nunca apareció.
+
+[b2_detalle]
+Pero hicieron algo clave desde el minuto uno: lo poco que salvaron no fue del capitán. Fue de todos. Mientras tanto, a unos kilómetros de ahí, se preparaba la contracara exacta.
+
+
+===== EL INVERCAULD =====
+
+[b3_llega]
+Cuatro meses después, el diez de mayo, otro barco se partió contra el norte de la misma isla. El Invercauld: un velero nuevo, mucho más grande, que iba de Melbourne a Perú.
+
+[b3_choque]
+Eran veinticinco hombres. Dos de la madrugada, tormenta cerrada. Cada uno saltó al agua como pudo.
+
+[b3_orilla]
+diecinueve llegaron vivos a la orilla.
+
+[b3_galleta]
+¿Qué rescataron? Apenas unas pocas libras de galleta y cerdo salado. Para diecinueve bocas hambrientas.
+
+[b3_papeles]
+diecinueve contra cinco. Más manos, más fuerza, más chances de sobrevivir. En los papeles, este grupo tenía todo para ganar.
+
+[b3_contrario]
+En tierra pasó lo opuesto. Los oficiales tomaron el mejor espacio del refugio. Nadie organizó turnos. Nadie repartió nada. El capitán, en shock, dejó de liderar.
+
+[b3_cuchillo]
+Años después, el marinero Robert Holding contó cómo era el ambiente: los oficiales ni se ensuciaban las manos. Un día Holding se negó a buscar comida para el segundo oficial, James Mahoney. Mahoney sacó un cuchillo. Holding levantó una piedra. El cuchillo bajó, pero el grupo ya estaba roto por dentro.
+
+[b3_equipo]
+Eran muchos más. Pero no eran un equipo. Y cuando el frío aprieta, eso se paga con vidas.
+
+
+===== LAS REGLAS DEL GRAFTON =====
+
+[b4_votaron]
+En el otro extremo de la isla, los cinco del Grafton hicieron algo impensable para náufragos desesperados: votaron.
+
+[b4_jefe]
+Eligieron a Musgrave como jefe y escribieron las reglas en papel. Sin letras chicas, sin excepciones.
+
+[b4_turnos]
+Cada tarea tenía turno: una semana le tocaba cocinar a uno, la siguiente a otro. Nadie estaba por encima del resto.
+
+[b4_cabana]
+Con maderas del naufragio levantaron una cabaña, Epigwaitt. Chimenea de piedra, camas, lámparas. No estaban sobreviviendo: estaban construyendo un hogar, como si fueran a quedarse. Y se quedaron un año y medio.
+
+[b4_cabeza]
+Y acá viene el secreto que casi nadie mira: cuidaron la cabeza, no solo el estómago. Por las noches jugaban y los que sabían leer les enseñaban a los demás.
+
+[b4_lujo]
+Parece un detalle menor. No lo es. Cuando llueve todos los días, el aburrimiento y la desesperación matan igual que el hambre.
+
+[b4_fragua]
+Después dejaron de esperar un milagro. Raynal armó una fragua con un fuelle de piel de foca y empezaron a fabricar sus propias herramientas y clavos.
+
+[b4_rescue]
+Con eso alargaron y reforzaron el bote chico del Grafton hasta convertirlo en una embarcación oceánica. Lo llamaron Rescue.
+
+[b4_salir]
+Mientras en el norte se hundían, en el sur decidieron salir por su cuenta.
+
+[b4_diario]
+Musgrave anotó cada día en su diario. Se publicó en mil ochocientos sesenta y cinco, y gracias a eso hoy sabemos, día por día, cómo se organizaron.
+
+
+===== EL DERRUMBE =====
+
+[b5_norte]
+En el norte, la falta de reglas empezó a pasar factura.
+
+[b5_hambre]
+Sin plan para cazar ni almacenar comida, el hambre quebró los límites. A las pocas semanas, el grupo dejó de comportarse como una tripulación y empezaron las disputas y los actos desesperados que marcarían al Invercauld para siempre.
+
+[b5_grumetes]
+En julio murieron los dos grumetes, los más jóvenes. Agotados de hacer el trabajo pesado para los demás.
+
+[b5_mahoney]
+El segundo oficial, James Mahoney, terminó aislado y solo en un refugio. Nadie fue a buscarlo.
+
+[b5_holding]
+Solo hubo una excepción: Robert Holding, de veintitrés años. El único que no bajó los brazos.
+
+[b5_hardwicke]
+Holding insistió en moverse hacia una zona más protegida y encontró las ruinas de Hardwicke, un antiguo asentamiento abandonado.
+
+[b5_balance]
+Un solo hombre empujando no alcanzó para salvar a diecinueve, pero le bastó para no morir. De los diecinueve que pisaron la orilla, murieron dieciséis.
+
+
+===== DOS RESCATES Y UN GIRO =====
+
+[b6_julian]
+En mayo de mil ochocientos sesenta y cinco, un barco portugués, el Julian, llegó a la isla con una vía de agua, buscando dónde repararla. Encontró a los únicos tres sobrevivientes del Invercauld: el capitán, el primer oficial y Holding.
+
+[b6_anio]
+Habían pasado más de un año atrapados.
+
+[b6_ironia]
+El Julian zarpó hacia Callao, en Perú, sin recorrer el resto de la isla. Nadie imaginaba que, a kilómetros de distancia, los otros cinco seguían vivos.
+
+[b6_zarpa]
+Dos meses después, el diecinueve de julio, el Rescue salió al mar con Musgrave, Raynal y Maclaren. Harris y Forges tuvieron que quedarse porque el bote no daba para cinco. Cinco días después, en pleno invierno, llegaron a la isla Stewart, en el sur de Nueva Zelanda.
+
+[b6_vuelve]
+Y Musgrave cumplió su palabra: consiguió un barco, volvió por los dos que quedaron y los rescató vivos. Cinco de cinco. Después de un año y medio.
+
+[b6_giro]
+Pero en esa isla hubo un último hallazgo helado: aparecieron los restos del segundo oficial del Invercauld, James Mahoney, en un refugio abandonado.
+
+[b6_nunca]
+Habían compartido el mismo infierno durante meses sin cruzarse jamás.
+
+[b6_holding]
+¿Y Holding, el marinero que sostuvo vivo a su grupo? Lo bajaron en Sudamérica sin un peso y nadie contó su historia. Sesenta años después, ya anciano, escribió lo que realmente pasó.
+
+
+===== LO QUE LOS SEPARÓ =====
+
+[cierre]
+diecinueve hombres sin reglas perdieron contra cinco hombres con reglas. No ganó el más grande ni el más fuerte. Ganó el que repartió el pan, le dio una tarea a cada uno y mantuvo encendida la cabeza del grupo.
+
+[espejo]
+No hace falta naufragar para verlo. Pasa en empresas donde los de arriba se quedan con lo mejor. En familias donde nadie decide. En equipos que esperan que alguien venga a rescatarlos.
+
+[final]
+Si alguna vez estuviste en un proyecto que se hundía teniendo todo para ganar, ya sabés exactamente por qué.
