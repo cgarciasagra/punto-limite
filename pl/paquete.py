@@ -26,7 +26,8 @@ from . import ia, imagenes
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FUENTE = os.path.join(RAIZ, "assets", "fonts", "Montserrat[wght].ttf")
 LOGO = os.path.join(RAIZ, "assets", "brand", "PuntoLimite_logo.png")
-ROJO, VERDE = (229, 69, 47), (69, 194, 126)
+# misma paleta sobria del video: blanco hueso + un acento ladrillo apagado (y un gris cálido)
+ROJO, VERDE, HUESO = (169, 80, 63), (185, 179, 166), (233, 228, 218)
 
 
 def _fuente(tam: int, peso: str = "Black") -> ImageFont.FreeTypeFont:
@@ -46,8 +47,9 @@ def ideas_portada(ep: dict) -> list[dict]:
         r = ia.pedir("redactor", "Sos diseñador de miniaturas de YouTube para documentales. JSON.",
                      "Proponé 3 miniaturas DISTINTAS para probar en A/B. Cada una: texto (máximo 3 palabras en "
                      "mayúsculas, legible en un celular, sin repetir el título), acento (rojo o verde), y prompt "
-                     "(inglés, imagen fotorrealista cinematográfica, sujeto en la mitad derecha, mitad izquierda "
-                     "oscura y despejada para el texto, alto contraste, sin texto, sin sangre). "
+                     "(inglés, imagen fotorrealista cinematográfica, dramática y sobria, colores apagados, sujeto en la "
+                     "mitad derecha, mitad izquierda oscura y despejada para el texto, sin texto, sin sangre). "
+                     "El texto es sobrio y con peso dramático, nada de exclamaciones ni emojis. "
                      f"Formato {{\"miniaturas\": [{{\"texto\": \"\", \"acento\": \"\", \"prompt\": \"\"}}]}}\n"
                      f"Título: {ep.get('titulo', '')}\nConcepto del guion: {base}", como_json=True,
                      tarea="ideas de portada")
@@ -74,8 +76,49 @@ def _fondo(idea: dict, k: int, dir_sal: str, mejores: list[str]) -> Image.Image:
         except imagenes.CupoAgotado:
             pass
     if mejores:
-        return Image.open(mejores[k % len(mejores)]).convert("RGB")
+        ruta = mejores[k % len(mejores)]
+        img = Image.open(ruta).convert("RGB")
+        return _sujeto_a_la_derecha(img, ruta.replace(".jpg", "_prof.png"))
     return Image.new("RGB", (1920, 1080), (20, 22, 26))
+
+
+def _ocupacion(img: Image.Image, prof: str):
+    """Cuánto 'sujeto' hay a cada lado (cercanía según el mapa de profundidad, o detalle si no hay mapa)."""
+    import numpy as np
+    if os.path.exists(prof):
+        d = np.asarray(Image.open(prof).convert("L").resize((480, 270)), dtype=np.float32) / 255
+    else:
+        g = np.asarray(img.convert("L").resize((480, 270)), dtype=np.float32)
+        d = np.abs(np.diff(g, axis=1, prepend=g[:, :1])) / 40
+    return float(d[:, :264].mean()), float(d[:, 216:].mean())
+
+
+def _sujeto_a_la_derecha(img: Image.Image, prof: str) -> Image.Image:
+    """El texto va a la izquierda: si lo más cercano (las personas) está a la izquierda, se espeja la imagen."""
+    from PIL import ImageOps
+    izquierda, derecha = _ocupacion(img, prof)
+    return ImageOps.mirror(img) if izquierda > derecha * 1.05 else img
+
+
+def elegir_fondos(candidatas: list[str], n: int = 3) -> list[str]:
+    """Las imágenes con un lado más despejado (para el texto) y un sujeto claro del otro."""
+    puntajes = []
+    for c in candidatas:
+        try:
+            img = Image.open(c)
+            izq, der = _ocupacion(img, c.replace(".jpg", "_prof.png"))
+            puntajes.append((abs(der - izq) / (max(izq, der) + 1e-6), c))
+        except Exception:  # noqa: BLE001
+            continue
+    elegidas, usadas = [], set()
+    for _, c in sorted(puntajes, reverse=True):
+        escena = re.sub(r"_t\d+\.jpg$|_b\.jpg$|\.jpg$", "", os.path.basename(c))
+        if escena not in usadas:
+            elegidas.append(c)
+            usadas.add(escena)
+        if len(elegidas) == n:
+            break
+    return elegidas
 
 
 def portada(fondo: Image.Image, texto: str, acento: str, destino: str) -> None:
@@ -83,8 +126,8 @@ def portada(fondo: Image.Image, texto: str, acento: str, destino: str) -> None:
     img = fondo.convert("RGB").resize((W, H), Image.LANCZOS)
     # contraste y saturación un poco más altos que en el video: la miniatura compite en una grilla
     from PIL import ImageEnhance
-    img = ImageEnhance.Contrast(img).enhance(1.18)
-    img = ImageEnhance.Color(img).enhance(1.08)
+    img = ImageEnhance.Contrast(img).enhance(1.12)
+    img = ImageEnhance.Color(img).enhance(0.92)
     # oscurecer la mitad izquierda para el texto
     sombra = Image.new("L", (W, H))
     d = ImageDraw.Draw(sombra)
@@ -100,13 +143,13 @@ def portada(fondo: Image.Image, texto: str, acento: str, destino: str) -> None:
     while tam > 70:
         f = _fuente(tam)
         anchos = [d.textlength(l, font=f) for l in lineas]
-        if max(anchos) < W * 0.56 and tam * 1.02 * len(lineas) < H * 0.72:
+        if max(anchos) < W * 0.47 and tam * 1.02 * len(lineas) < H * 0.66:
             break
         tam -= 6
     y = (H - tam * 1.02 * len(lineas)) / 2
-    d.rectangle([56, y - 18, 72, y + tam * 1.02 * len(lineas) - 4], fill=color)
+    d.rectangle([62, y - 10, 68, y + tam * 1.02 * len(lineas) - 12], fill=color)
     for i, l in enumerate(lineas):
-        relleno = color if i == len(lineas) - 1 else (245, 242, 236)
+        relleno = HUESO
         d.text((96, y + i * tam * 1.02), l, font=f, fill=relleno, stroke_width=max(4, tam // 26),
                stroke_fill=(0, 0, 0))
     if os.path.exists(LOGO):
@@ -181,9 +224,9 @@ def reel(dir_sal: str, ep: dict, destino: str, maximo: float = 90) -> float:
     _srt_tramo(os.path.join(dir_sal, "subtitulos.srt"), corte, srt)
     titulo = re.split(r":", ep.get("titulo", ""))[0].strip().upper()
     capa_titulo, capa_cierre = os.path.join(dir_sal, "reel_titulo.png"), os.path.join(dir_sal, "reel_cierre.png")
-    _capa_texto(textwrap.wrap(titulo, 20)[:3], 76, (245, 242, 236), 150, capa_titulo)
-    _capa_texto(["HISTORIA COMPLETA", "EN YOUTUBE"], 70, (245, 242, 236), 1420, capa_cierre,
-                extra=("PUNTO LÍMITE", 96, ROJO))
+    _capa_texto(textwrap.wrap(titulo, 20)[:3], 70, HUESO, 150, capa_titulo)
+    _capa_texto(["HISTORIA COMPLETA", "EN YOUTUBE"], 62, HUESO, 1420, capa_cierre,
+                extra=("PUNTO LÍMITE", 84, HUESO))
     estilo = ("FontName=Montserrat,FontSize=16,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
               "BorderStyle=1,Outline=3,Shadow=0,Alignment=2,MarginV=48")
     filtro = (f"[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
@@ -224,7 +267,7 @@ def main() -> None:
     candidatas = sorted(glob.glob(os.path.join(a.salida, "[0-9][0-9]_*.jpg")))
     candidatas = [c for c in candidatas if "_prof" not in c and open(c + ".origen").read().strip() != "reemplazo"] \
         if candidatas else []
-    mejores = candidatas[len(candidatas) // 6::max(1, len(candidatas) // 5)][:4] or candidatas[:3]
+    mejores = elegir_fondos(candidatas)
     for k, idea in enumerate(ideas_portada(ep), start=1):
         portada(_fondo(idea, k - 1, a.salida, mejores), idea["texto"], idea.get("acento", "rojo"),
                 f"{destino}/youtube/portada_{k}.jpg")
