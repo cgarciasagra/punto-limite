@@ -33,7 +33,7 @@ La filmación se reparte en varios procesos (uno por núcleo) y después se une 
 ## Cómo se usa (todo por mail)
 
 1. **Lunes 9:40:** te llega un mail de GitHub con 3 oportunidades (Etapa 1) de **historia narrativa** y **crimen**
-   (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus historias de vida, asesinatos contados
+   (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus historias de vida, asesinatos famosos contados
    como historia, desapariciones y muertes sin resolver), detectadas midiendo
    videos de los últimos 60 días contra la mediana y el promedio de su canal.
 2. **Respondés ese mail** con `1`, `2` o `3`, o con `tema: ...` (un caso tuyo, con links si querés),

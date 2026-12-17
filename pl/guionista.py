@@ -31,8 +31,9 @@ from . import etapas, ia
 
 REGLAS = """REGLAS DEL CANAL (obligatorias):
 - Rubros: historia narrativa (casos reales, supervivencia, giros históricos) y crimen (robos y estafas
-  emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus historias de vida, asesinatos,
-  desapariciones y muertes sin resolver).
+  emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus historias de vida, asesinatos
+  famosos, desapariciones y muertes sin resolver célebres: casos que conmocionaron a un país o al mundo, con
+  juicios, libros, prensa de la época o documentales que los respalden).
 - CRÍMENES, DESAPARICIONES Y CASOS SIN RESOLVER: se cuenta la HISTORIA (quiénes eran, qué pasó antes, la
   investigación, las pistas, las contradicciones, qué quedó sin respuesta), nunca el detalle del daño. Cero sangre,
   heridas, cuerpos o descripciones sanguinarias: la muerte se nombra con sobriedad y se pasa a la investigación.

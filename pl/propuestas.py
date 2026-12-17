@@ -3,7 +3,7 @@
 1. Busca en YouTube (YouTube Data API) videos largos en español de los últimos 60 días en los dos rubros:
    (A) Historia narrativa: casos reales, supervivencia, giros históricos, personajes y episodios atrapantes;
    (B) Crimen: robos y estafas emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus
-       historias de vida, asesinatos contados como historia (sin sangre), desapariciones y muertes sin resolver.
+       historias de vida, asesinatos FAMOSOS contados como historia (sin sangre), desapariciones y muertes sin resolver célebres.
 2. Para cada canal toma sus últimos 30 videos y mide cada video contra la mediana y el promedio del canal.
    Se queda con los outliers claros (5 veces la mediana o más).
 3. Un modelo de IA analiza los mejores: qué ángulo usaron, por qué funcionó, qué dejaron sin profundizar
@@ -31,7 +31,8 @@ CONSULTAS = {
     "Crimen": ["el robo del siglo", "atraco más grande de la historia", "estafa más grande de la historia",
                "estafador legendario", "historia de la mafia", "capo de la mafia historia real",
                "narcotraficante historia de vida", "cártel documental historia", "fuga de prisión historia real",
-               "caso criminal real documental", "asesinato caso real historia", "crimen sin resolver",
+               "caso criminal real documental", "asesinato más famoso de la historia", "crimen que conmocionó al mundo",
+               "caso que conmocionó al país", "crimen sin resolver más famoso",
                "desaparición misteriosa caso real", "caso sin resolver documental", "muerte misteriosa sin resolver"],
 }
 MIN_DURACION = 8 * 60
@@ -121,11 +122,14 @@ def analizar(outliers: list[dict], hechos: list[str]) -> dict:
     sistema = ("Sos estratega de contenido de un canal de YouTube en español de documentales largos (8 a 12 min) "
                "con formato de imágenes realistas + agregados en pantalla (cifras, contrastes, fechas). Rubros: "
                "historia narrativa y crimen (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus "
-               "historias de vida, asesinatos contados como historia, desapariciones y muertes sin resolver). Objetivo: "
+               "historias de vida, asesinatos famosos contados como historia, desapariciones y muertes sin resolver "
+               "célebres). Objetivo: "
                "máxima monetización a costo cero, apto para anunciantes: nada de política ni actualidad, nada que "
                "glorifique el delito (la historia muestra el costo y la caída), nada de sangre ni detalles "
-               "sanguinarios, nada de casos con víctimas menores, y solo casos con al menos 15 años y amplia "
-               "cobertura pública documentada (respeto por las familias). Respondé en español y en JSON.")
+               "sanguinarios, nada de casos con víctimas menores. En asesinatos, desapariciones y muertes sin resolver, "
+               "SOLO casos famosos o emblemáticos: que conmocionaron a un país o al mundo y tienen amplia cobertura "
+               "documentada (juicios, libros, prensa de la época, documentales). Nada de crímenes poco conocidos de "
+               "personas privadas. Respondé en español y en JSON.")
     pedido = (
         "Estos son videos recientes (últimos 60 días) que rindieron muy por encima de su canal. Elegí las 3 MEJORES "
         "oportunidades para nosotros (de Historia o de Crimen; idealmente mezclá). Para cada una:\n"
