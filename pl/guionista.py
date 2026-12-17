@@ -31,7 +31,14 @@ from . import etapas, ia
 
 REGLAS = """REGLAS DEL CANAL (obligatorias):
 - Rubros: historia narrativa (casos reales, supervivencia, giros históricos) y crimen (robos y estafas
-  emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus historias de vida).
+  emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus historias de vida, asesinatos,
+  desapariciones y muertes sin resolver).
+- CRÍMENES, DESAPARICIONES Y CASOS SIN RESOLVER: se cuenta la HISTORIA (quiénes eran, qué pasó antes, la
+  investigación, las pistas, las contradicciones, qué quedó sin respuesta), nunca el detalle del daño. Cero sangre,
+  heridas, cuerpos o descripciones sanguinarias: la muerte se nombra con sobriedad y se pasa a la investigación.
+  La víctima es una persona con nombre e historia, no un objeto de morbo. En casos sin resolver nadie es culpable
+  sin condena: "sospechoso", "nunca fue acusado", "fue absuelto", tal como digan las fuentes. Nada de teorías
+  presentadas como hechos. Nada de casos con víctimas menores de edad.
 - Español rioplatense neutro, claro, directo y con ritmo. Frases cortas. Nada de tono académico.
 - Entre 1.300 y 1.700 palabras de narración en total (8 a 12 minutos).
 - ESTRUCTURA FIJA EN 5 BLOQUES:
@@ -52,7 +59,9 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   delito (se muestra el costo y la caída), nada de cómo cometer delitos, nada de política actual.
 - PERSONAS REALES DEL SIGLO XX EN ADELANTE (capos, narcos, estafadores, policías): nunca una cara inventada que
   pase por la persona real. Usá foto de archivo con "imagen": {"commons": "nombre y contexto"} o escenas de IA
-  sin rostros reconocibles (de espaldas, silueta, manos, objetos, lugares).
+  sin rostros reconocibles (de espaldas, silueta, manos, objetos, lugares). En crímenes, nunca imágenes de
+  escenas del crimen, cuerpos, sangre o armas apuntando a alguien: se muestran lugares, documentos, objetos,
+  mapas, la investigación (archivos, pizarras, recortes de diario) y la atmósfera.
 - Números escritos con letras en la narración (la voz los lee mejor): "mil novecientos ochenta y nueve".
 - GUION Y MONTAJE ACOPLADOS: cada escena trae su imagen, su movimiento, su agregado exacto (fecha, cifra, mapa,
   contraste) cuando corresponde y un ambiente sonoro sutil acorde al lugar.

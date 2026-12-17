@@ -153,7 +153,8 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     pedido = (f"Documentary: {ep.get('titulo', '')}\nNarration of this shot (Spanish): {escena['voz']}\n"
               f"Draft prompt: {base}\n\nRewrite it: concrete period-accurate details (clothing, tools, ships, light), "
               f"camera framing and lens, weather. Composition: {espacio}, because text will appear there. "
-              "Faces must never be where the text goes. No text, no logos, no modern objects, no gore.")
+              "Faces must never be where the text goes. No text, no logos, no modern objects, no gore, no blood, "
+              "no dead bodies, no weapons pointed at people.")
     try:
         r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"prompt {escena['id']}")
         _guardar(ruta, r)
@@ -185,7 +186,9 @@ def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_i
               f"What the narrator says during THIS shot (Spanish): {frase}\n\n"
               f"Write shot number {k + 1} of the scene: same place, time, weather and people, but a {plano} that "
               "shows exactly what the narrator is saying in that sentence. Concrete period-accurate details. "
-              "No text, no logos, no modern objects, no gore.")
+              "No text, no logos, no modern objects, no gore, no blood, no dead bodies, no weapons pointed at people. "
+              "If the sentence is about a death or a crime, show the place, an object, documents or the "
+              "investigation instead of the act.")
     try:
         r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"toma {escena['id']}_{k}")
         _guardar(ruta, r)
@@ -203,7 +206,7 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
     pedido = (f"Shot description: {escena['imagen'].get('prompt', '')}\n"
               f"What the narrator says while this image is on screen (Spanish): {escena.get('voz', '')}\n"
               "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, modern objects "
-              "or clothing, wrong era, gore, and above all whether it shows what the narrator is saying (for example, "
+              "or clothing, wrong era, gore, blood, wounds, dead bodies, weapons pointed at people, and above all whether it shows what the narrator is saying (for example, "
               "if he talks about exhausted starving castaways, clean well-dressed men are wrong). "
               "Return {\"ok\": true/false, \"puntaje\": 1-10, \"problemas\": [\"...\"]}. "
               "ok=false for problems a viewer would notice or when the image does not match the narration.")
