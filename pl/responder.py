@@ -28,10 +28,12 @@ AYUDA_PROPUESTAS = ("Respondé este mail (o comentá acá) con una de estas opci
                     "- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).\n"
                     "- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.")
 AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
-               "- `guion:` y pegá el texto corregido (descargalo del link 📄 de arriba y no borres las marcas "
-               "[entre corchetes]): tomo tu versión y rearmo la pauta.\n"
-               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.\n"
-               "- `aprobar`: empiezo las imágenes y el video (con la cuota gratis puede tardar 2 o 3 días).")
+               "- `aprobar` (o `seguir`): sigo con este guion y empiezo las imágenes y el video (con la cuota gratis "
+               "puede tardar 2 o 3 días).\n"
+               "- `guion:` y pegá tu versión (copiá el bloque ✏️ de arriba y no borres las marcas [entre corchetes]). "
+               "También podés adjuntar un .txt comentando en GitHub. La optimizo: verifico los datos con las "
+               "fuentes y corrijo lo necesario sin cambiar tu estilo, y te la devuelvo para aprobar.\n"
+               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.")
 AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso o la idea (podés sumar links).\n"
                "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.")
 
@@ -44,13 +46,30 @@ def gh(*args, entrada: str | None = None) -> str:
     return r.stdout.strip()
 
 
+def texto_adjunto(cuerpo: str) -> str | None:
+    """Si el comentario trae un .txt adjunto (subido en GitHub), devuelve su contenido."""
+    import requests
+    for url in re.findall(r"https://github\.com/user-attachments/files/\S+?\.txt|https://\S+?\.txt", cuerpo or ""):
+        try:
+            r = requests.get(url.rstrip(")>]"), timeout=30)
+            if r.ok and len(r.text) > 50:
+                return r.content.decode("utf-8", errors="replace")
+        except Exception:  # noqa: BLE001
+            continue
+    return None
+
+
 def comentar(numero: int, texto: str) -> None:
+    if len(texto) > 64000:  # límite de GitHub para un comentario
+        texto = texto[:63000] + "\n\n…(recortado: el resto está en el guion.txt del episodio)"
     gh("issue", "comment", str(numero), "--body-file", "-", entrada=texto)
 
 
 def nuevo_aviso(titulo: str, cuerpo: str, etiqueta: str) -> str:
     gh("label", "create", etiqueta, "--force", "--color", {"propuestas": "1f6feb", "guion": "8957e5",
                                                           "video": "2ea043", "esperando-cupo": "d29922"}.get(etiqueta, "ededed"))
+    if len(cuerpo) > 64000:
+        cuerpo = cuerpo[:63000] + "\n\n…(recortado: el resto está en el guion.txt del episodio)"
     return gh("issue", "create", "--title", titulo, "--label", etiqueta, "--body-file", "-", entrada=cuerpo)
 
 
@@ -129,6 +148,9 @@ def main() -> None:
     numero, cuerpo_issue = issue["number"], issue.get("body") or ""
     etiquetas = {l["name"] for l in issue.get("labels", [])}
     texto = limpiar(evento["comment"]["body"])
+    adjunto = texto_adjunto(evento["comment"]["body"])
+    if adjunto and not re.match(r"^\s*gui[oó]n:", texto, re.I):
+        texto = "guion: " + adjunto  # un .txt adjunto cuenta como "guion:" con ese texto
     orden = texto.lower().strip()
     print(f"Issue #{numero} {etiquetas}: {orden[:80]!r}")
 
@@ -167,7 +189,8 @@ def main() -> None:
                 comentar(numero, "No encuentro el archivo del episodio en este aviso.")
                 return
             if orden.startswith("guion:") or orden.startswith("guión:"):
-                comentar(numero, "Recibido ✅ Tomo tu versión del guion y rearmo la pauta. Te aviso por mail.")
+                comentar(numero, "Recibido ✅ Optimizo tu versión: verifico los datos con las fuentes y corrijo solo "
+                                 "lo necesario, sin cambiar tu estilo. Te la devuelvo por mail para aprobar.")
                 open("guion_editado.txt", "w", encoding="utf-8").write(texto.split(":", 1)[1])
                 if re.search(r"^\s*\[[\w-]+\]\s*$", texto, re.M):
                     ruta, md = guionista("--revisar", ruta, "--editado", "guion_editado.txt")
@@ -176,8 +199,8 @@ def main() -> None:
                                          "Reemplazá toda la narración por este texto del dueño, respetándolo casi "
                                          "literal, y rearmá la pauta: " + texto.split(":", 1)[1])
                 commit([os.path.dirname(ruta)], "Guion corregido por el dueño")
-                comentar(numero, f"@{DUENO} Versión con tus correcciones:\n\n{md}\n\n---\n{AYUDA_GUION}")
-            elif re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí)\b", orden):
+                comentar(numero, f"@{DUENO} Tu versión, optimizada:\n\n{md}\n\n---\n{AYUDA_GUION}")
+            elif re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí|seguir|sigue|seguimos|adelante)\b", orden):
                 if "guion" in etiquetas:
                     if producir(ruta) == "cola":
                         comentar(numero, "Aprobado ✅ Hay otro video en producción: este queda en la cola y arranca "
