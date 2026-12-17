@@ -15,15 +15,17 @@ jobs:
   continuar:
     runs-on: ubuntu-latest
     steps:
-      - name: Retomar
+      - name: "Retomar la producción más vieja de la cola (una por vez, comparten la cuota diaria)"
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: |
-          for n in $(gh issue list --label esperando-cupo --state open --json number --jq '.[].number'); do
-            EP=$(gh issue view $n --json body --jq '.body' | sed -n 's/.*<!--EPISODIO:\(.*\)-->.*/\1/p' | head -1)
-            [ -z "$EP" ] && continue
-            gh workflow run prueba.yml -f episodio="$EP" -f ia=true
-            gh issue comment $n --body "Se renovó la cuota: retomo la producción de \`$EP\` desde donde quedó."
-            gh issue close $n
-          done
+          EN_CURSO=$(gh api "repos/$GH_REPO/actions/workflows/prueba.yml/runs?status=in_progress" --jq .total_count)
+          if [ "$EN_CURSO" != "0" ]; then echo "Hay una producción en curso; sigue mañana."; exit 0; fi
+          n=$(gh api "repos/$GH_REPO/issues?labels=esperando-cupo&state=open&sort=created&direction=asc&per_page=1" --jq '.[0].number // empty')
+          [ -z "$n" ] && { echo "No hay producciones en espera."; exit 0; }
+          EP=$(gh api "repos/$GH_REPO/issues/$n" --jq '.body' | sed -n 's/.*<!--EPISODIO:\(.*\)-->.*/\1/p' | head -1)
+          [ -z "$EP" ] && { gh issue close $n; exit 0; }
+          gh workflow run prueba.yml -f episodio="$EP" -f ia=true
+          gh issue comment $n --body "Se renovó la cuota: sigo con \`$EP\` desde donde quedó."
+          gh issue close $n

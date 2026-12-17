@@ -20,6 +20,7 @@ jobs:
       github.event.comment.user.login == github.repository_owner &&
       !github.event.issue.pull_request &&
       (contains(github.event.issue.labels.*.name, 'propuestas') ||
+       contains(github.event.issue.labels.*.name, 'buzon') ||
        contains(github.event.issue.labels.*.name, 'guion') ||
        contains(github.event.issue.labels.*.name, 'video'))
     runs-on: ubuntu-latest
