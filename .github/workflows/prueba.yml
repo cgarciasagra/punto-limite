@@ -1,5 +1,9 @@
 name: Producir prueba
 
+# Tres etapas:
+#   1. preparar: verificación, imágenes, profundidad, voz, sonido y línea de tiempo (una máquina)
+#   2. filmar:   el video se reparte en tramos que filman varias máquinas a la vez
+#   3. unir:     se juntan los tramos con el sonido y se publica para tu aprobación
 on:
   workflow_dispatch:
     inputs:
@@ -26,10 +30,14 @@ concurrency:
   group: produccion
   cancel-in-progress: false
 
+env:
+  FPS: "30"
+  TRAMOS: "8"
+
 jobs:
-  producir:
+  preparar:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
 
@@ -37,7 +45,6 @@ jobs:
         env:
           CF_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          PEXELS: ${{ secrets.PEXELS_API_KEY }}
           GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_KEY: ${{ secrets.OPENROUTER_API_KEY }}
@@ -45,7 +52,6 @@ jobs:
           falta=0
           [ -n "$CF_ID" ] && echo "✅ CLOUDFLARE_ACCOUNT_ID" || { echo "❌ Falta CLOUDFLARE_ACCOUNT_ID"; falta=1; }
           [ -n "$CF_TOKEN" ] && echo "✅ CLOUDFLARE_API_TOKEN" || { echo "❌ Falta CLOUDFLARE_API_TOKEN"; falta=1; }
-          [ -n "$PEXELS" ] && echo "✅ PEXELS_API_KEY" || echo "➖ PEXELS_API_KEY no está (se usa Wikimedia Commons, sin clave)"
           for k in GEMINI GROQ OPENROUTER; do v="${k}_KEY"; [ -n "${!v}" ] && echo "✅ ${k}_API_KEY" || echo "➖ ${k}_API_KEY no está (su rol lo toma otro servicio)"; done
           if [ "$falta" = 1 ] && [ "${{ inputs.permitir_reemplazo }}" != "true" ]; then
             echo "::error::Sin las claves de Cloudflare el video sale con imágenes de reemplazo. Cargalas en Settings → Secrets and variables → Actions."
@@ -94,7 +100,7 @@ jobs:
           key: episodio-${{ hashFiles(inputs.episodio) }}-${{ github.run_id }}
           restore-keys: episodio-${{ hashFiles(inputs.episodio) }}-
 
-      - name: Producir video
+      - name: Preparar imágenes, voz, sonido y línea de tiempo
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -113,8 +119,8 @@ jobs:
         run: |
           IA=$([ "${{ inputs.ia }}" = "true" ] && echo "--ia")
           EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
-          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras $EXIGIR $IA
-          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png personaje_*.jpg || true
+          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" \
+            --fps $FPS --muestras --fase preparar $EXIGIR $IA
 
       - name: Guardar imágenes generadas (aunque la corrida falle por cupo)
         if: always()
@@ -128,6 +134,73 @@ jobs:
             salida/*_voz.*
             salida/ia_cache
           key: episodio-${{ hashFiles(inputs.episodio) }}-${{ github.run_id }}
+
+      - name: Pasar el material a las máquinas de filmación
+        uses: actions/upload-artifact@v4
+        with:
+          name: material
+          path: salida
+          retention-days: 3
+
+  filmar:
+    needs: preparar
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: true
+      matrix:
+        tramo: [0, 1, 2, 3, 4, 5, 6, 7]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install -q pyyaml numpy pillow requests playwright opencv-python-headless
+          python -m playwright install --with-deps chromium
+      - uses: actions/download-artifact@v4
+        with:
+          name: material
+          path: salida
+      - name: Filmar tramo ${{ matrix.tramo }}
+        run: |
+          python -m pl.producir "${{ inputs.episodio }}" --salida salida --fps $FPS \
+            --fase tramo --tramo ${{ matrix.tramo }} --tramos $TRAMOS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tramo-${{ matrix.tramo }}
+          path: salida/tramo_*.mp4
+          retention-days: 3
+
+  unir:
+    needs: filmar
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip
+          pip install -q pyyaml numpy pillow requests
+      - uses: actions/download-artifact@v4
+        with:
+          name: material
+          path: salida
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: tramo-*
+          path: salida
+          merge-multiple: true
+      - name: Unir tramos y sonido
+        run: |
+          python -m pl.producir "${{ inputs.episodio }}" --salida salida --fase unir
+          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg personaje_*.jpg || true
 
       - name: Publicar para revisión
         env:
@@ -162,7 +235,7 @@ jobs:
           - Muestras de voz para comparar:
           $VOCES
 
-          **Para responder:** contestá este mail o comentá acá con
+          **Para responder:** comentá acá con
           - \`aprobar\` si está bien, o
           - \`cambios: ...\` con lo que quieras modificar.
           EOF

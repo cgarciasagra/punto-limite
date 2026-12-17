@@ -7,7 +7,7 @@ estirar cupos gratis: eso viola los términos y pone en riesgo todas las cuentas
 
 Rol             Qué hace                                         Orden
 investigador    Lee las fuentes largas y verifica cada dato      gemini > openrouter > groq
-critico         Revisa el guion como un editor (otra "mirada")  openrouter > groq > gemini
+critico         Revisa el guion como un editor exigente           gemini > groq > openrouter
 redactor        Prompts de imagen precisos de época, títulos     groq > gemini > openrouter
 ojo             Revisa cada imagen generada (errores, anacron.)  gemini > openrouter
 
@@ -25,7 +25,7 @@ import requests
 
 ROLES = {
     "investigador": ["gemini", "openrouter", "groq"],
-    "critico": ["openrouter", "groq", "gemini"],
+    "critico": ["gemini", "groq", "openrouter"],
     "redactor": ["groq", "gemini", "openrouter"],
     "ojo": ["gemini", "openrouter"],
 }
@@ -119,7 +119,7 @@ def _gemini(modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_j
     if como_json:
         cuerpo["generationConfig"]["responseMimeType"] = "application/json"
     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
-                      headers={"x-goog-api-key": clave}, json=cuerpo, timeout=240)
+                      headers={"x-goog-api-key": clave}, json=cuerpo, timeout=90 if imagenes else 180)
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
     c = r.json()["candidates"][0]

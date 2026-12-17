@@ -229,26 +229,44 @@ def _filmar_tramo(args) -> str:
     return destino
 
 
-def filmar(tl: dict, salida_mp4: str, fps: int = 30, procesos: int | None = None) -> None:
-    """Divide el video en tramos y los filma en paralelo (uno por núcleo), después los une sin recodificar."""
-    tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
-    total = int(tl["duracion"] * fps)
-    procesos = max(1, min(procesos or os.cpu_count() or 1, 8, total // fps or 1))
-    cortes = [round(total * k / procesos) for k in range(procesos + 1)]
-    base = salida_mp4.replace(".mp4", "")
-    tramos = [(tl_js, cortes[k], cortes[k + 1], fps, f"{base}_tramo{k:02d}.mp4") for k in range(procesos)]
-    print(f"  filmando {total} cuadros en {procesos} procesos")
-    t0 = time.time()
-    with ProcessPoolExecutor(max_workers=procesos) as ex:
-        archivos = list(ex.map(_filmar_tramo, tramos))
-    lista = base + "_tramos.txt"
+def _unir_mp4(archivos: list, destino: str) -> None:
+    lista = destino + ".txt"
     with open(lista, "w") as f:
         f.writelines(f"file '{os.path.abspath(a)}'\n" for a in archivos)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista,
-                    "-c", "copy", salida_mp4], check=True)
-    for a in archivos + [lista]:
+                    "-c", "copy", destino], check=True)
+    os.remove(lista)
+
+
+def filmar_rango(tl_js: dict, desde: int, hasta: int, fps: int, salida_mp4: str, procesos: int | None = None) -> None:
+    """Filma los cuadros [desde, hasta) repartidos en procesos (uno por núcleo) y los une sin recodificar."""
+    total = hasta - desde
+    procesos = max(1, min(procesos or os.cpu_count() or 1, 8, total // fps or 1))
+    cortes = [desde + round(total * k / procesos) for k in range(procesos + 1)]
+    base = salida_mp4.replace(".mp4", "")
+    tramos = [(tl_js, cortes[k], cortes[k + 1], fps, f"{base}_p{k:02d}.mp4") for k in range(procesos)]
+    print(f"  filmando cuadros {desde}-{hasta} ({total}) en {procesos} procesos")
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=procesos) as ex:
+        archivos = list(ex.map(_filmar_tramo, tramos))
+    _unir_mp4(archivos, salida_mp4)
+    for a in archivos:
         os.remove(a)
     print(f"  filmación lista en {time.time() - t0:.0f}s")
+
+
+def filmar(tl: dict, salida_mp4: str, fps: int = 30, procesos: int | None = None) -> None:
+    tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
+    filmar_rango(tl_js, 0, int(tl["duracion"] * fps), fps, salida_mp4, procesos)
+
+
+def montar(dir_sal: str, muda: str) -> str:
+    """Video final: imagen + mezcla de sonido normalizada para YouTube (-14 LUFS)."""
+    final = os.path.join(dir_sal, "video.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", muda, "-i", os.path.join(dir_sal, "mezcla.wav"),
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest", final], check=True)
+    return final
 
 
 def cuadros_de_control(tl: dict, dir_sal: str, momentos: list) -> None:
@@ -293,7 +311,25 @@ def main() -> None:
                     help="usar las etapas de calidad con IA: verificación, revisión, prompts, control visual y de voz")
     ap.add_argument("--exigir-ia", action="store_true",
                     help="cortar si alguna escena quedó con imagen de reemplazo (evita publicar un video roto)")
+    ap.add_argument("--fase", choices=["todo", "preparar", "tramo", "unir"], default="todo",
+                    help="preparar: imágenes, sonido y línea de tiempo · tramo: filmar una parte · unir: video final")
+    ap.add_argument("--tramo", type=int, default=0)
+    ap.add_argument("--tramos", type=int, default=1)
     a = ap.parse_args()
+
+    if a.fase == "tramo":  # una de varias máquinas: filma solo su parte del video
+        tl_js = json.load(open(os.path.join(a.salida, "linea.json"), encoding="utf-8"))
+        total = int(tl_js["duracion"] * a.fps)
+        desde, hasta = total * a.tramo // a.tramos, total * (a.tramo + 1) // a.tramos
+        filmar_rango(tl_js, desde, hasta, a.fps, os.path.join(a.salida, f"tramo_{a.tramo:02d}.mp4"), a.procesos)
+        return
+    if a.fase == "unir":
+        import glob
+        partes = sorted(glob.glob(os.path.join(a.salida, "tramo_*.mp4")))
+        muda = os.path.join(a.salida, "imagen.mp4")
+        _unir_mp4(partes, muda)
+        print("Listo:", montar(a.salida, muda), f"({len(partes)} tramos)")
+        return
 
     ep = yaml.safe_load(open(a.episodio, encoding="utf-8"))
     os.makedirs(a.salida, exist_ok=True)
@@ -342,14 +378,13 @@ def main() -> None:
         informe.append("## Qué servicio hizo cada tarea\n\n" + ia.informe_uso())
         with open(os.path.join(a.salida, "informe_ia.md"), "w", encoding="utf-8") as f:
             f.write("\n\n".join(x for x in informe if x))
-    filmar(tl, muda, a.fps, a.procesos)
-    final = os.path.join(a.salida, "video.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", muda, "-i", wav, "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
-                    "-shortest", final], check=True)
     if a.muestras and not a.sin_red:
         muestras_de_voz(ep, a.salida)
-    print("Listo:", final, f"({tl['duracion']:.1f} s)")
+    if a.fase == "preparar":
+        print(f"Preparado: {tl['duracion']:.1f} s, {int(tl['duracion'] * a.fps)} cuadros para filmar")
+        return
+    filmar(tl, muda, a.fps, a.procesos)
+    print("Listo:", montar(a.salida, muda), f"({tl['duracion']:.1f} s)")
 
 
 if __name__ == "__main__":

@@ -35,8 +35,20 @@ def _guardar(ruta: str, datos) -> None:
     json.dump(datos, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 
 
+NAVEGADOR = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
+             "Chrome/130.0 Safari/537.36")
+
+
 def _texto_de_url(url: str) -> str:
-    r = requests.get(url, timeout=60, headers={"User-Agent": "PuntoLimite/1.0 (documental educativo)"})
+    m = re.match(r"https?://(\w+)\.wikipedia\.org/wiki/(.+)", url)
+    if m:  # Wikipedia: texto plano por su API, más limpio y confiable
+        r = requests.get(f"https://{m.group(1)}.wikipedia.org/w/api.php", timeout=60,
+                         headers={"User-Agent": "PuntoLimite/1.0 (documental educativo)"},
+                         params={"action": "query", "prop": "extracts", "explaintext": 1, "format": "json",
+                                 "titles": requests.utils.unquote(m.group(2)).replace("_", " ")})
+        paginas = r.json()["query"]["pages"].values()
+        return re.sub(r"\s+", " ", " ".join(p.get("extract", "") for p in paginas))[:LIMITE_FUENTE]
+    r = requests.get(url, timeout=60, headers={"User-Agent": NAVEGADOR, "Accept-Language": "en,es;q=0.8"})
     r.raise_for_status()
     t = r.text
     if "html" in r.headers.get("content-type", ""):
@@ -53,13 +65,17 @@ def _guion(ep: dict) -> str:
 # ---------- 1. verificación de datos
 def verificar(ep: dict, dir_sal: str) -> str:
     urls = ep.get("fuentes_url") or []
-    textos = []
+    textos, fallidas = [], []
     for u in urls:
         try:
-            textos.append(f"=== FUENTE: {u}\n{_texto_de_url(u)}")
+            t = _texto_de_url(u)
+            if len(t) < 800:
+                raise ValueError(f"solo {len(t)} caracteres (página bloqueada o vacía)")
+            textos.append(f"=== FUENTE: {u}\n{t}")
         except Exception as e:  # noqa: BLE001
-            textos.append(f"=== FUENTE: {u}\n(no se pudo descargar: {e})")
-    ruta, previo = _cache(dir_sal, "verificar", _guion(ep) + "".join(urls))
+            fallidas.append(f"- {u}: {str(e)[:120]}")
+    print(f"  fuentes descargadas: {len(textos)} de {len(urls)}")
+    ruta, previo = _cache(dir_sal, "verificar", _guion(ep) + "".join(urls) + str(len(textos)))
     if previo is None:
         sistema = ("Sos un verificador de datos de un documental histórico. Solo podés usar las FUENTES dadas. "
                    "No inventes. Respondé en español y en JSON.")
@@ -77,6 +93,8 @@ def verificar(ep: dict, dir_sal: str) -> str:
     md = [f"## Verificación de datos ({len(datos)} datos, {len(malos)} para revisar)", ""]
     if not urls:
         md += ["⚠️ El episodio no tiene `fuentes_url`: se verificó solo con el conocimiento del modelo.", ""]
+    if fallidas:
+        md += ["⚠️ Fuentes que no se pudieron leer:", ""] + fallidas + [""]
     md += ["| | Escena | Dato | Evidencia / corrección |", "|---|---|---|---|"]
     for d in sorted(datos, key=lambda d: ["contradicho", "dudoso", "sin_fuente", "confirmado"].index(
             d.get("estado", "sin_fuente")) if d.get("estado") in iconos else 9):
@@ -117,14 +135,25 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", ""))
     if previo:
         return previo["prompt"]
-    lado = "right" if any(a.get("tipo") in ("ficha", "palabras", "rotulo") for a in escena.get("agregados", [])) \
-        else "center"
+    tipos = {a.get("tipo") for a in escena.get("agregados", [])}
+    izq = bool(tipos & {"ficha", "palabras", "rotulo", "fecha", "cita"})
+    der = bool(tipos & {"contador", "recuadro", "mapa"})
+    if izq and der:
+        espacio = "keep the main subject small in the center, with calm empty areas on both the left and right thirds"
+    elif der:
+        espacio = "place the main subject in the left half and keep the right third calm and empty (sky, sea, wall)"
+    elif izq:
+        espacio = "place the main subject in the right half and keep the left third calm and empty"
+    elif tipos & {"lista", "titulo", "comparacion", "sello"}:
+        espacio = "keep the center of the frame darker and uncluttered, subjects towards the edges"
+    else:
+        espacio = "classic cinematic composition"
     sistema = ("You write prompts for a photorealistic image model for a historical documentary. English only. "
                "One paragraph, max 90 words. Return JSON {\"prompt\": \"...\"}.")
     pedido = (f"Documentary: {ep.get('titulo', '')}\nNarration of this shot (Spanish): {escena['voz']}\n"
               f"Draft prompt: {base}\n\nRewrite it: concrete period-accurate details (clothing, tools, ships, light), "
-              f"camera framing and lens, weather. Leave calm negative space on the left for on-screen text and keep "
-              f"the main subject {lado}. No text, no logos, no modern objects, no gore.")
+              f"camera framing and lens, weather. Composition: {espacio}, because text will appear there. "
+              "Faces must never be where the text goes. No text, no logos, no modern objects, no gore.")
     try:
         r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"prompt {escena['id']}")
         _guardar(ruta, r)
@@ -171,10 +200,13 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
     with open(imagen_jpg, "rb") as f:
         datos = f.read()
     sistema = ("You are a strict photo editor for a historical documentary set in 1864. Return JSON only.")
-    pedido = (f"Shot description: {escena['imagen']['prompt']}\nCheck this image for: deformed hands or faces, extra "
-              "limbs, visible text or watermarks, modern objects or clothing, wrong era, gore, and whether it matches "
-              "the description. Return {\"ok\": true/false, \"puntaje\": 1-10, \"problemas\": [\"...\"]}. "
-              "ok=false only for problems a viewer would notice.")
+    pedido = (f"Shot description: {escena['imagen'].get('prompt', '')}\n"
+              f"What the narrator says while this image is on screen (Spanish): {escena.get('voz', '')}\n"
+              "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, modern objects "
+              "or clothing, wrong era, gore, and above all whether it shows what the narrator is saying (for example, "
+              "if he talks about exhausted starving castaways, clean well-dressed men are wrong). "
+              "Return {\"ok\": true/false, \"puntaje\": 1-10, \"problemas\": [\"...\"]}. "
+              "ok=false for problems a viewer would notice or when the image does not match the narration.")
     try:
         return ia.pedir("ojo", sistema, pedido, imagenes=[datos], como_json=True, tarea=f"control {escena['id']}")
     except ia.SinServicio:
@@ -214,7 +246,13 @@ def oido(audio: str, ep: dict) -> str:
         return f"## Control de pronunciación\n\nNo se pudo transcribir: {e}\n"
     ia.USO.append({"tarea": "control de pronunciación", "servicio": "groq", "modelo": "whisper", "segundos": 0})
     guion = set(_norm(" ".join(e["voz"] for e in ep["escenas"])).split())
-    raras = sorted(w for w in guion - oido_txt if len(w) > 4)
+    # Whisper escribe los números en cifras ("1864"): las palabras numéricas no cuentan como error
+    numeros = set(_norm("uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis "
+                        "diecisiete dieciocho diecinueve veinte veinti treinta cuarenta cincuenta sesenta setenta "
+                        "ochenta noventa cien ciento doscientos trescientos cuatrocientos quinientos seiscientos "
+                        "setecientos ochocientos novecientos mil millon millones").split())
+    raras = sorted(w for w in guion - oido_txt if len(w) > 4 and w not in numeros
+                   and not any(w.startswith(n) for n in ("veinti", "dieci")))
     if not raras:
         return "## Control de pronunciación\n\n✅ Whisper entendió todas las palabras del guion.\n"
     return ("## Control de pronunciación\n\nPalabras que Whisper no reconoció (posible mala pronunciación; si es un "
