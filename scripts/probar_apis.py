@@ -17,12 +17,22 @@ def modelos(url, cabeceras, clave_lista, filtro=""):
     return [n for n in nombres if filtro in n]
 
 
-if os.environ.get("CLOUDFLARE_API_TOKEN"):
-    r = requests.get("https://api.cloudflare.com/client/v4/user/tokens/verify",
-                     headers={"Authorization": f"Bearer {os.environ['CLOUDFLARE_API_TOKEN']}"}, timeout=30)
-    fila("Cloudflare", r.ok and r.json().get("success"), "token válido" if r.ok else r.text[:200])
+cf_id, cf_tok = os.environ.get("CLOUDFLARE_ACCOUNT_ID", ""), os.environ.get("CLOUDFLARE_API_TOKEN", "")
+if cf_id and cf_tok:
+    # pedido real y barato a Workers AI: sirve para tokens de usuario y de cuenta
+    r = requests.get(f"https://api.cloudflare.com/client/v4/accounts/{cf_id}/ai/models/search?per_page=50",
+                     headers={"Authorization": f"Bearer {cf_tok}"}, timeout=30)
+    ok = r.ok and r.json().get("success")
+    if ok:
+        nombres = [m.get("name", "") for m in r.json().get("result", [])]
+        flux = [n for n in nombres if "flux" in n]
+        fila("Cloudflare Workers AI", True, f"acceso correcto. Modelos de imagen FLUX: {', '.join(flux) or '(ver lista completa)'}")
+    else:
+        errores = r.json().get("errors") if r.headers.get("content-type", "").startswith("application/json") else r.text[:200]
+        fila("Cloudflare Workers AI", False, f"HTTP {r.status_code}: {errores}. Revisá que el token tenga permiso "
+             "Workers AI (Read y Edit) y que CLOUDFLARE_ACCOUNT_ID sea de la misma cuenta.")
 else:
-    fila("Cloudflare", False, "falta CLOUDFLARE_API_TOKEN")
+    fila("Cloudflare", False, "falta CLOUDFLARE_ACCOUNT_ID o CLOUDFLARE_API_TOKEN")
 
 for servicio, url, cab, lista, filtro in [
     ("gemini", "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
@@ -39,6 +49,7 @@ for servicio, url, cab, lista, filtro in [
         continue
     try:
         disp = modelos(url, cab, lista, filtro)
+        print(f"   {servicio}: modelos que va a usar el sistema → {', '.join(ia.modelos_de(servicio)[:4])}")
         ia.ROLES = {"prueba": [servicio]}
         resp = ia.pedir("prueba", "Respondé con una sola palabra.", "Decí: listo", tarea="prueba")
         fila(servicio, True, f"responde «{resp[:20]}» con {ia.USO[-1]['modelo']}. Modelos: {', '.join(disp[:12])}")

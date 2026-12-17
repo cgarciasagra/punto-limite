@@ -187,6 +187,16 @@ def _norm(s: str) -> str:
     return "".join(c for c in s if c.isalnum() or c == " ")
 
 
+def _whisper(clave: str) -> str:
+    try:
+        ids = [m["id"] for m in requests.get("https://api.groq.com/openai/v1/models", timeout=30,
+                                             headers={"Authorization": f"Bearer {clave}"}).json().get("data", [])]
+        w = sorted([i for i in ids if "whisper" in i], key=lambda i: ("turbo" not in i, i))
+        return w[0] if w else "whisper-large-v3-turbo"
+    except Exception:  # noqa: BLE001
+        return "whisper-large-v3-turbo"
+
+
 def oido(audio: str, ep: dict) -> str:
     clave = os.environ.get("GROQ_API_KEY")
     if not clave:
@@ -196,7 +206,7 @@ def oido(audio: str, ep: dict) -> str:
             r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions",
                               headers={"Authorization": f"Bearer {clave}"},
                               files={"file": ("voz.mp3", f, "audio/mpeg")},
-                              data={"model": os.environ.get("PL_WHISPER_MODELO", "whisper-large-v3-turbo"),
+                              data={"model": os.environ.get("PL_WHISPER_MODELO") or _whisper(clave),
                                     "language": "es", "response_format": "json"}, timeout=300)
         r.raise_for_status()
         oido_txt = set(_norm(r.json()["text"]).split())

@@ -45,6 +45,47 @@ CLAVES = {
     "openrouter": "OPENROUTER_API_KEY",
 }
 
+# Si un modelo configurado ya no existe, se busca uno disponible en la lista del servicio, en este orden.
+PREFERENCIAS = {
+    "groq": [r"gpt-oss-120b", r"llama-4.*maverick", r"llama-4.*scout", r"llama-3\.3-70b", r"qwen.*32b", r"70b",
+             r"gpt-oss-20b", r"llama"],
+    "gemini": [r"^gemini-flash-latest$", r"^gemini-3[\.\d]*-flash$", r"^gemini-2\.5-flash$", r"flash-lite"],
+}
+_DISPONIBLES = {}
+
+
+def disponibles(servicio: str) -> list[str]:
+    """Modelos de texto que el servicio ofrece hoy (se consulta una vez por corrida)."""
+    if servicio in _DISPONIBLES:
+        return _DISPONIBLES[servicio]
+    ids = []
+    try:
+        c = claves(servicio)[0]
+        if servicio == "groq":
+            r = requests.get("https://api.groq.com/openai/v1/models", headers={"Authorization": f"Bearer {c}"}, timeout=30)
+            ids = [m["id"] for m in r.json().get("data", []) if not re.search(r"whisper|tts|guard|playai|orpheus", m["id"])]
+        elif servicio == "gemini":
+            r = requests.get("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                             headers={"x-goog-api-key": c}, timeout=30)
+            ids = [m["name"].split("/")[-1] for m in r.json().get("models", [])
+                   if "generateContent" in m.get("supportedGenerationMethods", [])]
+    except Exception:  # noqa: BLE001
+        pass
+    _DISPONIBLES[servicio] = ids
+    return ids
+
+
+def modelos_de(servicio: str) -> list[str]:
+    configurados = MODELOS.get(servicio, [])
+    hay = disponibles(servicio) if servicio in PREFERENCIAS else []
+    if not hay:
+        return configurados
+    lista = [m for m in configurados if m in hay]
+    for patron in PREFERENCIAS[servicio]:
+        lista += [m for m in hay if re.search(patron, m) and m not in lista and "preview" not in m][:1]
+    return lista or configurados
+
+
 AGOTADOS = set()  # (servicio, modelo) que ya dieron cupo agotado en esta corrida
 USO = []  # registro de qué servicio hizo cada tarea, para el informe
 
@@ -131,9 +172,10 @@ def pedir(rol: str, sistema: str, texto: str, imagenes: list[bytes] | None = Non
             continue
         if imagenes and servicio == "groq":
             continue  # los modelos de Groq que usamos no ven imágenes
-        modelos = MODELOS[servicio]
+        modelos = modelos_de(servicio)
         if servicio == "gemini" and rol in ("investigador", "ojo"):
-            modelos = MODELOS["gemini_pro"] + modelos
+            pro = [m for m in MODELOS["gemini_pro"] if not disponibles("gemini") or m in disponibles("gemini")]
+            modelos = pro + modelos
         for modelo in modelos:
             if (servicio, modelo) in AGOTADOS:
                 continue
