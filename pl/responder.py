@@ -9,7 +9,7 @@ En el aviso de GUION (Etapa 4):
   aprobar                       → produce el video (si hay otro en curso, queda en la cola)
   cambios: <qué cambiar>        → reescribe y te manda la versión nueva
 En el aviso de VIDEO:
-  aprobar                       → queda aprobado para publicar
+  aprobar                       → publica en Facebook (video + Reel) e Instagram (Reel); YouTube lo sube el dueño
   cambios: <qué cambiar>        → corrige el guion y vuelve a producir
 
 Seguridad: el repositorio es público, así que solo se obedece al dueño (lo verifica el workflow y este script).
@@ -214,9 +214,16 @@ def main() -> None:
                         comentar(numero, "Aprobado ✅ Arranqué las imágenes y el video. Con la cuota gratis puede "
                                          "tardar 2 o 3 días; sigue solo cada noche. Te aviso por mail cuando esté.")
                 else:
-                    comentar(numero, "Aprobado ✅ El video queda listo para publicar. Antes de subirlo revisá la "
-                                     "lista de control de `publicacion.md` (casilla de contenido sintético, "
-                                     "subtítulos y miniaturas).")
+                    tag = dato_oculto(cuerpo_issue, "TAG")
+                    if tag:
+                        gh("workflow", "run", "publicar.yml", "-f", f"tag={tag}", "-f", f"aviso={numero}")
+                        comentar(numero, "Aprobado ✅ Estoy publicando el video completo en Facebook y el Reel en "
+                                         "Facebook e Instagram. Te aviso por mail con los links en unos minutos.\n\n"
+                                         "YouTube lo seguís subiendo vos (casilla de contenido sintético: Sí, "
+                                         "subtítulos y las 3 portadas).")
+                    else:
+                        comentar(numero, "Aprobado ✅ No encontré el release de este video, así que no pude "
+                                         "publicarlo en Facebook e Instagram. Subilo a mano con los archivos de arriba.")
                 gh("issue", "close", str(numero))
             elif orden.startswith("cambios:") or orden.startswith("cambio:"):
                 cambios = texto.split(":", 1)[1].strip()

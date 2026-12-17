@@ -79,3 +79,18 @@ jobs:
             echo "<!--DATOS:$DATOS-->"
           } > cuerpo.md
           gh issue create --title "🗳️ Elegí el tema ($(TZ=America/Argentina/Buenos_Aires date +%d/%m))" --label propuestas --body-file cuerpo.md
+
+      - name: Avisar si vence la conexión con Facebook e Instagram
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_USER_TOKEN: ${{ secrets.META_USER_TOKEN }}
+        run: |
+          [ -z "$META_USER_TOKEN" ] && exit 0
+          set +e; python -m pl.meta vencimiento; R=$?; set -e
+          if [ "$R" = "3" ] || [ "$R" = "2" ]; then
+            printf '%s\n' "@${{ github.repository_owner }} 🔑 La conexión con Facebook e Instagram vence en menos de 10 días (o ya venció)." "" \
+              "Para renovarla: seguí los pasos 3 a 5 de CONECTAR_META.md y reemplazá el secreto META_USER_TOKEN." \
+              "${{ github.server_url }}/${{ github.repository }}/blob/main/CONECTAR_META.md" > aviso_meta.md
+            gh issue create --title "🔑 Renovar conexión con Facebook e Instagram" --body-file aviso_meta.md
+          fi

@@ -1,0 +1,71 @@
+name: Publicar en Facebook e Instagram
+
+# Lo lanza el sistema cuando respondés `aprobar` en el aviso del video final.
+# También se puede correr a mano (Actions → este workflow → Run workflow) con el tag del release.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag del release con el video (ej. prueba-12)"
+        required: true
+      aviso:
+        description: "Número del aviso donde informar el resultado"
+        required: false
+        default: ""
+      solo_comprobar:
+        description: "Solo comprobar la conexión con Meta (no publica nada)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: publicar-meta
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GH_TOKEN: ${{ github.token }}
+      META_USER_TOKEN: ${{ secrets.META_USER_TOKEN }}
+      META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+      META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests
+
+      - name: Comprobar conexión con Meta
+        run: python -m pl.meta comprobar
+
+      - name: Bajar el video, el Reel y los textos
+        if: ${{ !inputs.solo_comprobar }}
+        run: |
+          mkdir -p descargas
+          gh release download "${{ inputs.tag }}" --dir descargas \
+            -p video_facebook.mp4 -p reel_instagram.mp4 -p texto_facebook.txt -p texto_instagram.txt \
+            -p titulos_youtube.txt
+          ls -la descargas
+
+      - name: Publicar
+        id: publicar
+        if: ${{ !inputs.solo_comprobar }}
+        run: python -m pl.meta publicar --dir descargas --informe informe_meta.md
+
+      - name: Avisarte el resultado
+        if: ${{ always() && inputs.aviso != '' }}
+        run: |
+          {
+            echo "@${{ github.repository_owner }} Publicación en Facebook e Instagram:"
+            echo
+            if [ -f informe_meta.md ]; then cat informe_meta.md; else echo "- ❌ No llegó a publicar (mirá el registro de la corrida)."; fi
+            echo
+            echo "Registro: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > resultado.md
+          gh issue comment "${{ inputs.aviso }}" --body-file resultado.md
