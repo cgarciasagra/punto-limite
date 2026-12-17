@@ -125,7 +125,8 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             fin += 2.2
         # ---- tomas: una imagen cada ~5 segundos, cada una para la frase que se escucha
         tomas = [{"ini": ini, "img": img, "prof": prof, "mov": e.get("movimiento", "zoom_in")}]
-        if e.get("tomas") != 1:  # "tomas: 1" deja la escena con una sola imagen
+        # "tomas: 1" deja la escena con una sola imagen; las fotos de archivo reales no se subdividen
+        if e.get("tomas") != 1 and (not e["imagen"].get("commons") or isinstance(e.get("tomas"), list)):
             segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
             pedidas = e.get("tomas") if isinstance(e.get("tomas"), list) else []
             m0 = MOVIMIENTOS.index(tomas[0]["mov"]) if tomas[0]["mov"] in MOVIMIENTOS else 0

@@ -32,11 +32,14 @@ La filmación se reparte en varios procesos (uno por núcleo) y después se une 
 
 ## Cómo se usa (todo por mail)
 
-1. **Lunes 9:40:** te llega un mail de GitHub con 3 oportunidades (Etapa 1), detectadas midiendo videos de los
-   últimos 60 días contra la mediana y el promedio de su canal.
+1. **Lunes 9:40:** te llega un mail de GitHub con 3 oportunidades (Etapa 1) de **historia narrativa** y **crimen**
+   (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus historias de vida), detectadas midiendo
+   videos de los últimos 60 días contra la mediana y el promedio de su canal.
 2. **Respondés ese mail** con `1`, `2` o `3`, o con `tema: ...` (un caso tuyo, con links si querés),
    o con `guion: ...` (tu propio guion). El sistema investiga, verifica con fuentes y arma guion y pauta.
-3. **Te llega el guion para aprobar** (Etapa 4): título, alternativa A/B, miniatura, guion y pauta de agregados.
+3. **Te llega el guion para aprobar** (Etapa 4). Se escribe por bloques con estructura fija: gancho (30-45 s) →
+   contexto → primer giro → segundo giro/resolución → desenlace y cierre seco, ~300-350 palabras por bloque,
+   sin relleno y con imagen, agregado y sonido por escena. Incluye: título, alternativa A/B, miniatura, guion y pauta de agregados.
    Respondés `aprobar` o `cambios: ...`.
 4. **Se produce el video.** Si la cuota gratis de imágenes del día no alcanza, queda en pausa y sigue solo a las 21:25.
 5. **Te llega el video para revisar.** Respondés `aprobar` o `cambios: ...`.

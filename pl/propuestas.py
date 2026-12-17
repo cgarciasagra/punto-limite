@@ -1,8 +1,9 @@
 """Etapa 1 · Búsqueda de competencia y oportunidades (automática).
 
 1. Busca en YouTube (YouTube Data API) videos largos en español de los últimos 60 días en los dos rubros:
-   (A) negocios, estafas, caídas de empresas y psicología del dinero;
-   (B) historia narrativa: casos reales, giros históricos, personajes y episodios atrapantes.
+   (A) Historia narrativa: casos reales, supervivencia, giros históricos, personajes y episodios atrapantes;
+   (B) Crimen: robos y estafas emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus
+       historias de vida.
 2. Para cada canal toma sus últimos 30 videos y mide cada video contra la mediana y el promedio del canal.
    Se queda con los outliers claros (5 veces la mediana o más).
 3. Un modelo de IA analiza los mejores: qué ángulo usaron, por qué funcionó, qué dejaron sin profundizar
@@ -24,12 +25,13 @@ from . import ia
 
 API = "https://www.googleapis.com/youtube/v3"
 CONSULTAS = {
-    "Negocios/Dinero": ["la caída de la empresa", "estafa millonaria historia", "cómo quebró", "esquema ponzi",
-                        "el error que hundió", "millonario que lo perdió todo", "marcas que desaparecieron",
-                        "psicología del dinero historia", "fraude empresa documental"],
     "Historia": ["historia real increíble", "naufragio historia real", "sobrevivió historia real",
-                 "vida cotidiana edad media", "expedición perdida", "historia que nadie te contó",
-                 "misterio histórico documental", "el peor error de la historia", "rescate imposible historia"],
+                 "expedición perdida", "historia que nadie te contó", "misterio histórico documental",
+                 "rescate imposible historia", "vida cotidiana edad media", "el peor error de la historia"],
+    "Crimen": ["el robo del siglo", "atraco más grande de la historia", "estafa más grande de la historia",
+               "estafador legendario", "historia de la mafia", "capo de la mafia historia real",
+               "narcotraficante historia de vida", "cártel documental historia", "fuga de prisión historia real",
+               "caso criminal real documental"],
 }
 MIN_DURACION = 8 * 60
 FACTOR_OUTLIER = 5
@@ -116,12 +118,15 @@ def buscar(dias: int = 60) -> list[dict]:
 
 def analizar(outliers: list[dict], hechos: list[str]) -> dict:
     sistema = ("Sos estratega de contenido de un canal de YouTube en español de documentales largos (8 a 12 min) "
-               "con formato de imágenes realistas + agregados en pantalla (cifras, contrastes, fechas). Objetivo: "
-               "máxima monetización a costo cero. Nada de política, actualidad ni temas que dividan. Respondé en "
+               "con formato de imágenes realistas + agregados en pantalla (cifras, contrastes, fechas). Rubros: "
+               "historia narrativa y crimen (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus "
+               "historias de vida). Objetivo: máxima monetización a costo cero, apto para anunciantes: nada de "
+               "política ni actualidad, nada que glorifique el delito (la historia muestra el costo y la caída), "
+               "nada de casos con víctimas menores ni crímenes recientes de personas privadas. Respondé en "
                "español y en JSON.")
     pedido = (
         "Estos son videos recientes (últimos 60 días) que rindieron muy por encima de su canal. Elegí las 3 MEJORES "
-        "oportunidades para nosotros (pueden ser de Negocios/Dinero o de Historia; idealmente mezclá). Para cada una:\n"
+        "oportunidades para nosotros (de Historia o de Crimen; idealmente mezclá). Para cada una:\n"
         "- rubro, referencia (canal, título, url, vistas, x_mediana, x_promedio, suscriptores)\n"
         "- por_que_funciono (ángulo, título, emoción)\n- que_les_falto (lo que no profundizaron o no bajaron a tierra)\n"
         "- vuelta_de_rosca: un CASO REAL DISTINTO, documentado, con fuentes públicas, que use el mismo patrón y "

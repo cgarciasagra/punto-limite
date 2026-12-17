@@ -7,9 +7,13 @@ Entradas posibles:
   --revisar episodios/x/episodio.yaml --cambios "texto"   pedido de cambios sobre un guion ya armado
 
 Reglas fijas del canal (las del brief):
+  - Rubros: historia narrativa y crimen (robos, estafas emblemáticas, mafia, narcotráfico, historias de vida).
   - Español claro, directo y con ritmo; nada de tono académico ni relleno. 1.300 a 1.700 palabras (8-12 min).
-  - Gancho fuerte en los primeros 30-45 s: conflicto, contradicción o pérdida concreta.
-  - Bloques claros con ejemplos reales, giros y cierre seco, sin pedidos pesados.
+  - Estructura fija en 5 bloques: gancho (30-45 s) → contexto → primer giro → segundo giro/resolución →
+    desenlace y cierre seco. Cada bloque se escribe por separado con su meta de palabras (~300-350) y con
+    todo lo ya narrado a la vista, para que el guion no se caiga a la mitad.
+  - El largo sale de hechos, decisiones, contradicciones, cronología y consecuencias: se detecta y se corrige
+    el relleno (frases de manual e ideas repetidas).
   - Cada bloque: imagen principal con movimiento suave y el agregado exacto en pantalla.
   - Solo hechos que estén en las fuentes. Lo dudoso se dice con cautela o se deja afuera.
 Salida: episodios/<slug>/episodio.yaml + aprobacion.md (título, miniatura, guion y pauta para revisar).
@@ -26,17 +30,45 @@ import yaml
 from . import etapas, ia
 
 REGLAS = """REGLAS DEL CANAL (obligatorias):
-- Español rioplatense neutro, claro, directo y con ritmo. Frases cortas. Nada de tono académico ni relleno vacío.
+- Rubros: historia narrativa (casos reales, supervivencia, giros históricos) y crimen (robos y estafas
+  emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus historias de vida).
+- Español rioplatense neutro, claro, directo y con ritmo. Frases cortas. Nada de tono académico.
 - Entre 1.300 y 1.700 palabras de narración en total (8 a 12 minutos).
-- Gancho fuerte en los primeros 30 a 45 segundos (unas 80 a 110 palabras): conflicto, contradicción o pérdida
-  concreta, con una cifra brutal y una pregunta que el espectador no se pueda sacar de la cabeza.
-- Desarrollo por bloques claros (capítulos) con ejemplos reales, giros y una pregunta abierta cada 60-90 segundos.
-- Cierre seco: la lección bajada a la vida del espectador en 2 o 3 frases, sin pedir likes ni suscripciones.
-- SOLO hechos que estén en las FUENTES. Si algo es dudoso, decilo con cautela o dejalo afuera. Nunca inventes
-  cifras, fechas, nombres ni citas.
-- Nada de violencia explícita ni morbo: lo terrible se insinúa (apto para anunciantes). Nada de política actual.
-- Números escritos con letras en la narración (la voz los lee mejor): "mil ochocientos sesenta y cuatro".
+- ESTRUCTURA FIJA EN 5 BLOQUES:
+  1. GANCHO (30-45 s, 90-110 palabras): conflicto, contradicción o pérdida concreta, con una cifra brutal y una
+     pregunta que el espectador no se pueda sacar de la cabeza.
+  2. CONTEXTO / PLIEGUE INICIAL (300-350 palabras): quiénes, dónde, cuándo y qué estaba en juego.
+  3. PRIMER GIRO O COMPLICACIÓN (300-350 palabras).
+  4. SEGUNDO GIRO, RESOLUCIÓN O INVESTIGACIÓN (300-350 palabras).
+  5. DESENLACE Y CIERRE SECO (180-230 palabras): consecuencias y la lección bajada a la vida del espectador en
+     2 o 3 frases, sin pedir likes ni suscripciones.
+- PROHIBIDO EL RELLENO: el largo sale de hechos, decisiones, contradicciones, cronología y consecuencias. Nunca
+  repetir la misma idea con otras palabras. Nada de frases de manual ("cabe destacar", "es importante mencionar",
+  "a lo largo de la historia", "sin lugar a dudas", "en conclusión", "como veremos").
+- Una pregunta abierta o un adelanto cada 60-90 segundos ("pero lo que encontraron en el norte era peor").
+- SOLO hechos que estén en las FUENTES. Lo dudoso se dice con cautela o se deja afuera. Nunca inventes cifras,
+  fechas, nombres ni citas.
+- Apto para anunciantes: nada de violencia explícita ni morbo (lo terrible se insinúa), nada que glorifique el
+  delito (se muestra el costo y la caída), nada de cómo cometer delitos, nada de política actual.
+- PERSONAS REALES DEL SIGLO XX EN ADELANTE (capos, narcos, estafadores, policías): nunca una cara inventada que
+  pase por la persona real. Usá foto de archivo con "imagen": {"commons": "nombre y contexto"} o escenas de IA
+  sin rostros reconocibles (de espaldas, silueta, manos, objetos, lugares).
+- Números escritos con letras en la narración (la voz los lee mejor): "mil novecientos ochenta y nueve".
+- GUION Y MONTAJE ACOPLADOS: cada escena trae su imagen, su movimiento, su agregado exacto (fecha, cifra, mapa,
+  contraste) cuando corresponde y un ambiente sonoro sutil acorde al lugar.
 """
+
+BLOQUES = [
+    ("gancho", "Gancho", 90, 110),
+    ("contexto", "Contexto", 300, 350),
+    ("giro1", "Primer giro", 300, 350),
+    ("giro2", "Segundo giro", 300, 350),
+    ("cierre", "Desenlace y cierre", 180, 230),
+]
+FRASES_RELLENO = ["cabe destacar", "es importante mencionar", "a lo largo de la historia", "sin lugar a dudas",
+                  "en conclusión", "como veremos", "vale la pena mencionar", "no es para menos",
+                  "en este video", "hoy te voy a contar", "sin más preámbulos", "dicho esto"]
+
 
 FORMATO = """FORMATO DE SALIDA (JSON):
 {
@@ -51,7 +83,8 @@ FORMATO = """FORMATO DE SALIDA (JSON):
   {"id": "g_algo", "capitulo": "Nombre del capítulo (solo en la primera escena de cada bloque)",
    "voz": "1 a 4 frases de narración",
    "pauta": "qué se ve, en español, una línea",
-   "imagen": {"prompt": "photorealistic shot in English: subject, action, place, light, framing"},
+   "imagen": {"prompt": "photorealistic shot in English: subject, action, place, light, framing"}
+             o, para una persona real o un documento: {"commons": "términos para buscar la foto de archivo"},
    "personajes": ["id_corto"],
    "movimiento": "zoom_in | zoom_out | pan_derecha | pan_izquierda | grua | orbita",
    "atmosfera": "niebla | bruma | lluvia | tormenta | brasas | fuego | interior | mar | ninguna",
@@ -78,6 +111,7 @@ AGREGADOS (cifras, contrastes, fechas y recuadros breves; uno o dos por escena c
  La última escena lleva {"tipo": "marca", "al_fin": true}.
  "al_decir" es una palabra que aparece TAL CUAL en la "voz" de esa escena: ahí aparece el agregado.
 Entre 40 y 60 escenas. Cada escena dura lo que su "voz" (el sistema la divide sola en tomas de ~5 s).
+La primera escena de cada uno de los 5 bloques lleva "capitulo" con un nombre atractivo (no "Bloque 2").
 """
 
 TIPOS = {"palabras", "rotulo", "ficha", "contador", "comparacion", "recuadro", "lista", "fecha", "linea_tiempo",
@@ -151,7 +185,8 @@ def validar(ep: dict) -> list[str]:
     """Corrige lo que se puede y devuelve observaciones para el dueño."""
     obs = []
     personajes = ep.get("personajes") or {}
-    escenas = [e for e in ep.get("escenas", []) if e.get("voz") and (e.get("imagen") or {}).get("prompt")]
+    escenas = [e for e in ep.get("escenas", []) if e.get("voz") and ((e.get("imagen") or {}).get("prompt")
+                                                                      or (e.get("imagen") or {}).get("commons"))]
     ids = set()
     for k, e in enumerate(escenas):
         e["id"] = slug(e.get("id") or f"e{k}").replace("-", "_")[:30] or f"e{k}"
@@ -194,11 +229,20 @@ def validar(ep: dict) -> list[str]:
         obs.append(f"El guion tiene {palabras} palabras (la regla pide 1.300 a 1.700).")
     gancho = 0
     for e in escenas:
-        gancho += len(e["voz"].split())
         if e is not escenas[0] and e.get("capitulo"):
             break
+        gancho += len(e["voz"].split())
     if not 70 <= gancho <= 130:
         obs.append(f"El gancho tiene {gancho} palabras (~{round(gancho / 2.4)} s; la regla pide 30 a 45 s).")
+    caps = [i for i, e in enumerate(escenas) if e.get("capitulo")]
+    if len(caps) != 5:
+        obs.append(f"El guion tiene {len(caps)} bloques (la estructura fija pide 5).")
+    else:
+        for n, (i, j) in enumerate(zip(caps, caps[1:] + [len(escenas)])):
+            p = sum(len(e["voz"].split()) for e in escenas[i:j])
+            _, nombre, lo, hi = BLOQUES[n]
+            if not lo * 0.85 <= p <= hi * 1.15:
+                obs.append(f"Bloque {n + 1} ({nombre}): {p} palabras (meta {lo}-{hi}).")
     return obs
 
 
@@ -236,12 +280,16 @@ def aprobacion_md(ep: dict, obs: list[str], verificacion: str, ruta_yaml: str) -
         if e.get("capitulo"):
             md += ["", f"**[{e['capitulo'].upper()}]**", ""]
         md.append(e["voz"])
-    md += ["", "### Pauta de imágenes + agregados", "", "| Escena | Imagen (movimiento) | Agregado en pantalla |",
-           "|---|---|---|"]
+    md += ["", "### Pauta de imágenes + agregados + sonido", "",
+           "| Escena | Imagen (movimiento) | Agregado en pantalla | Sonido |", "|---|---|---|---|"]
     for e in ep["escenas"]:
+        if e.get("capitulo"):
+            md.append(f"| **{e['capitulo']}** | | | |")
         ag = " · ".join(_desc_agregado(a) for a in e.get("agregados", []) if a.get("tipo") != "marca") or "—"
-        md.append(f"| {e['id']} | {e.get('pauta') or e['imagen']['prompt'][:90]} ({e.get('movimiento')}, "
-                  f"{e.get('atmosfera')}) | {ag} |")
+        img = e.get("pauta") or (e["imagen"].get("prompt") or f"archivo: {e['imagen'].get('commons', '')}")[:90]
+        son = " · ".join(x for x in [e.get("ambiente"), e.get("musica") and f"música {e['musica']}",
+                                    *(f"golpe en «{g.split('@')[1]}»" for g in e.get("sonido", []))] if x) or "—"
+        md.append(f"| {e['id']} | {img} ({e.get('movimiento')}, {e.get('atmosfera')}) | {ag} | {son} |")
     md += ["", verificacion or "", "", f"Archivo del episodio: `{ruta_yaml}`"]
     return "\n".join(md)
 
@@ -272,18 +320,115 @@ def guardar(ep: dict, carpeta: str | None = None) -> str:
     return ruta
 
 
+# ---------------------------------------------------------------- escritura por bloques
+def _palabras(escenas: list) -> int:
+    return sum(len(e.get("voz", "").split()) for e in escenas)
+
+
+def detectar_relleno(escenas: list) -> list[str]:
+    """Frases de manual e ideas repetidas con otras palabras (solapamiento de palabras de contenido)."""
+    problemas = []
+    frases = []
+    for e in escenas:
+        for f in re.split(r"(?<=[.!?])\s+", e.get("voz", "")):
+            if len(f.split()) >= 6:
+                frases.append(f)
+        baja = e.get("voz", "").lower()
+        for r in FRASES_RELLENO:
+            if r in baja:
+                problemas.append(f"frase de relleno «{r}»")
+    vacias = {"que", "de", "la", "el", "en", "y", "a", "los", "las", "un", "una", "se", "lo", "por", "con", "no",
+              "su", "sus", "del", "al", "es", "fue", "era", "más", "pero", "como", "para", "le", "ya"}
+    conj = [{_norm(w) for w in f.split() if _norm(w) not in vacias and len(_norm(w)) > 3} for f in frases]
+    for i in range(len(conj)):
+        for k in range(i + 1, min(len(conj), i + 12)):
+            a, b = conj[i], conj[k]
+            if len(a) >= 4 and len(b) >= 4 and len(a & b) / len(a | b) > 0.5:
+                problemas.append(f"idea repetida: «{frases[i][:60]}…» / «{frases[k][:60]}…»")
+    return problemas
+
+
+def planificar(base: str, ftxt: str) -> dict:
+    sistema = ("Sos guionista jefe de un canal de documentales de YouTube en español. Antes de escribir, armás la "
+               "escaleta con la cronología real del caso. Respondé solo JSON.")
+    pedido = (f"{base}\n\n{REGLAS}\n"
+              "Armá la ESCALETA del episodio. Formato JSON:\n"
+              "{\"titulo\": \"\", \"titulo_b\": \"\", \"miniatura\": \"\", \"estilo_imagen\": \"\",\n"
+              " \"personajes\": {\"id\": {\"descripcion\": \"aspecto fijo en inglés (solo personajes sin foto real)\"}},\n"
+              " \"fuentes\": [], \"publicacion\": {\"gancho\": \"\", \"hashtags\": [], \"etiquetas\": []}, \"notas\": \"\",\n"
+              " \"bloques\": [{\"clave\": \"gancho|contexto|giro1|giro2|cierre\", \"capitulo\": \"nombre atractivo\",\n"
+              "   \"hechos\": [\"hecho concreto con fecha/cifra, en orden cronológico\"], \"decision_o_contradiccion\": \"\",\n"
+              "   \"pregunta_abierta\": \"lo que deja al espectador esperando el bloque siguiente\",\n"
+              "   \"agregados_clave\": [\"cifra, fecha, mapa o contraste que se verá en pantalla\"],\n"
+              "   \"ambiente\": \"lugar y sonido sutil\"}]}\n"
+              "Exactamente 5 bloques, en este orden: gancho, contexto, giro1, giro2, cierre. Cada bloque de desarrollo "
+              "con al menos 6 hechos distintos, para que el largo salga de hechos y no de relleno.\n\n"
+              f"FUENTES:\n{ftxt}")
+    return ia.pedir("investigador", sistema, pedido, como_json=True, tarea="escaleta")
+
+
+def escribir_bloque(plan: dict, k: int, escritas: list, ftxt: str, aviso: str = "") -> list:
+    clave, nombre, minimo, maximo = BLOQUES[k]
+    bloque = next((b for b in plan.get("bloques", []) if b.get("clave") == clave), plan["bloques"][k])
+    anterior = "\n".join(e["voz"] for e in escritas) or "(es el primer bloque)"
+    sistema = ("Sos guionista jefe de un canal de documentales de YouTube en español. Escribís con tensión, "
+               "precisión y ritmo, un bloque por vez, sin perder el hilo de lo ya narrado. Respondé solo JSON.")
+    pedido = (f"Escribí SOLO el bloque {k + 1} de 5: {nombre.upper()} — entre {minimo} y {maximo} palabras de narración.\n"
+              f"{aviso}\n"
+              f"ESCALETA DE ESTE BLOQUE:\n{json.dumps(bloque, ensure_ascii=False)}\n\n"
+              f"TÍTULO: {plan.get('titulo', '')}\nPERSONAJES CON ASPECTO FIJO: {json.dumps(plan.get('personajes', {}), ensure_ascii=False)}\n"
+              f"LO QUE YA SE NARRÓ (no repetir; continuar el hilo y responder las preguntas que quedaron abiertas):\n{anterior}\n\n"
+              f"{REGLAS}\n{FORMATO}\n"
+              "Devolvé {\"escenas\": [...]} solo con las escenas de este bloque (la primera con \"capitulo\": "
+              f"\"{bloque.get('capitulo', nombre)}\").\n\nFUENTES:\n{ftxt}")
+    r = ia.pedir("investigador", sistema, pedido, como_json=True, tarea=f"bloque {k + 1}: {nombre}")
+    escenas = r.get("escenas", r if isinstance(r, list) else [])
+    if escenas:
+        escenas[0]["capitulo"] = bloque.get("capitulo") or nombre
+    return escenas
+
+
+def escribir_por_bloques(base: str, ftxt: str) -> dict:
+    plan = planificar(base, ftxt)
+    if len(plan.get("bloques", [])) < 5:
+        raise SystemExit("La escaleta no salió con los 5 bloques; volvé a intentarlo.")
+    escritas = []
+    for k, (clave, nombre, minimo, maximo) in enumerate(BLOQUES):
+        escenas = escribir_bloque(plan, k, escritas, ftxt)
+        previos = set(detectar_relleno(escritas))
+        n, relleno = _palabras(escenas), [p for p in detectar_relleno(escritas + escenas) if p not in previos][:3]
+        if not (minimo * 0.9 <= n <= maximo * 1.1) or relleno:
+            aviso = (f"ATENCIÓN: la versión anterior tenía {n} palabras" +
+                     (f" y estos problemas de relleno: {'; '.join(relleno)}" if relleno else "") +
+                     f". Ajustala a {minimo}-{maximo} palabras sumando hechos de la escaleta y las fuentes, no adjetivos.")
+            otra = escribir_bloque(plan, k, escritas, ftxt, aviso)
+            if abs(_palabras(otra) - (minimo + maximo) / 2) < abs(n - (minimo + maximo) / 2) or relleno:
+                escenas = otra
+        print(f"  bloque {k + 1} ({nombre}): {_palabras(escenas)} palabras, {len(escenas)} escenas")
+        escritas += escenas
+    ep = {k: v for k, v in plan.items() if k != "bloques"}
+    ep["escenas"] = escritas
+    ep["_escaleta"] = plan.get("bloques")
+    return ep
+
+
 # ---------------------------------------------------------------- principal
-def armar(base: str, consultas: list[str], urls: list[str], extra: str = "", carpeta: str | None = None):
+def armar(base: str, consultas: list[str], urls: list[str], extra: str = "", carpeta: str | None = None,
+          por_bloques: bool = True):
     fuentes = investigar(consultas, urls)
     if not fuentes:
         raise SystemExit("No encontré fuentes confiables para este caso. Probá con otro tema o mandá links.")
     ftxt = _texto_fuentes(fuentes)
-    pedido = f"{base}\n\n{extra}\n\n{REGLAS}\n{FORMATO}\n\nFUENTES:\n{ftxt}"
-    ep = _pedir_guion(pedido)
+    if por_bloques:
+        ep = escribir_por_bloques(f"{base}\n\n{extra}", ftxt)
+    else:
+        ep = _pedir_guion(f"{base}\n\n{extra}\n\n{REGLAS}\n{FORMATO}\n\nFUENTES:\n{ftxt}")
     ep.setdefault("fuentes_url", [u for u, _ in fuentes])
     obs = validar(ep)
-    ep = _ajustar_largo(ep, ftxt)
-    obs = validar(ep)
+    if not por_bloques:
+        ep = _ajustar_largo(ep, ftxt)
+        obs = validar(ep)
+    obs += sorted(set(detectar_relleno(ep["escenas"])))[:5]
     ruta = guardar(ep, carpeta)
     try:
         verif = etapas.verificar(ep, os.path.dirname(ruta))
@@ -310,7 +455,7 @@ def main() -> None:
                 f"Devolvé el JSON completo actualizado.\nCAMBIOS: {a.cambios}\n\nGUION ACTUAL:\n"
                 f"{json.dumps(actual, ensure_ascii=False)}")
         ep, obs, verif, ruta = armar(base, [actual.get("titulo", "")], (actual.get("fuentes_url") or []) + urls,
-                                     carpeta=os.path.dirname(a.revisar))
+                                     carpeta=os.path.dirname(a.revisar), por_bloques=False)
     elif a.guion:
         texto = open(a.guion, encoding="utf-8").read()
         base = ("El dueño del canal escribió este GUION. Respetá su texto casi literal (podés corregir errores y "
@@ -318,7 +463,9 @@ def main() -> None:
                 "y agregados. Si un dato no está en las fuentes, dejalo pero anotalo en 'notas'.\n\n"
                 f"GUION DEL DUEÑO:\n{texto}")
         primera = re.sub(r"\s+", " ", texto)[:200]
-        ep, obs, verif, ruta = armar(base, [primera[:120]], urls)
+        base += ("\nOrganizalo en los 5 bloques de la estructura fija (gancho, contexto, primer giro, segundo giro, "
+                 "desenlace y cierre), poniendo 'capitulo' en la primera escena de cada uno.")
+        ep, obs, verif, ruta = armar(base, [primera[:120]], urls, por_bloques=False)
     elif a.tema:
         base = (f"Escribí un episodio sobre este TEMA propuesto por el dueño del canal: {a.tema}\n"
                 "Buscá el ángulo con más tensión (contraste, pérdida, error de decisión) y una lección concreta.")
