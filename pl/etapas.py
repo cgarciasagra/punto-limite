@@ -133,6 +133,38 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
         return base
 
 
+PLANOS = ["wide establishing shot", "medium shot", "close-up detail shot", "low angle shot",
+          "over-the-shoulder shot", "high angle shot"]
+
+
+def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_ia: bool) -> str:
+    """Prompt de imagen para la toma k de una escena: lo que se ve mientras la voz dice `frase`.
+
+    Con IA, el redactor escribe una toma nueva y concreta para esa frase, del mismo lugar y momento.
+    Sin IA, se varía el plano de la imagen principal (como un montaje con varios ángulos).
+    """
+    base = escena["imagen"].get("prompt", "")
+    plano = PLANOS[k % len(PLANOS)]
+    if not usar_ia:
+        return f"{plano} of the same scene: {base}"
+    ruta, previo = _cache(dir_sal, "toma", f"{base}|{frase}|{k}")
+    if previo:
+        return previo["prompt"]
+    sistema = ("You write prompts for a photorealistic image model for a historical documentary. English only. "
+               "One paragraph, max 70 words. Return JSON {\"prompt\": \"...\"}.")
+    pedido = (f"Documentary: {ep.get('titulo', '')}\nMain shot of this scene: {base}\n"
+              f"What the narrator says during THIS shot (Spanish): {frase}\n\n"
+              f"Write shot number {k + 1} of the scene: same place, time, weather and people, but a {plano} that "
+              "shows exactly what the narrator is saying in that sentence. Concrete period-accurate details. "
+              "No text, no logos, no modern objects, no gore.")
+    try:
+        r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"toma {escena['id']}_{k}")
+        _guardar(ruta, r)
+        return r["prompt"]
+    except (ia.SinServicio, KeyError):
+        return f"{plano} of the same scene: {base}"
+
+
 # ---------- 4. control visual
 def ojo(imagen_jpg: str, escena: dict) -> dict:
     """{'ok': bool, 'puntaje': 1-10, 'problemas': [...]}. Si no hay servicio, aprueba."""

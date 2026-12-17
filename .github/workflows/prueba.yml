@@ -81,6 +81,19 @@ jobs:
           path: ~/.u2net
           key: u2net-isnet-v1
 
+      - name: Recuperar imágenes ya generadas (de corridas anteriores)
+        uses: actions/cache/restore@v4
+        with:
+          path: |
+            salida/*.jpg
+            salida/*.png
+            salida/*.origen
+            salida/*.credito
+            salida/*_voz.*
+            salida/ia_cache
+          key: episodio-${{ hashFiles(inputs.episodio) }}-${{ github.run_id }}
+          restore-keys: episodio-${{ hashFiles(inputs.episodio) }}-
+
       - name: Producir video
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
@@ -102,6 +115,19 @@ jobs:
           EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
           python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras $EXIGIR $IA
           cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png personaje_*.jpg || true
+
+      - name: Guardar imágenes generadas (aunque la corrida falle por cupo)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: |
+            salida/*.jpg
+            salida/*.png
+            salida/*.origen
+            salida/*.credito
+            salida/*_voz.*
+            salida/ia_cache
+          key: episodio-${{ hashFiles(inputs.episodio) }}-${{ github.run_id }}
 
       - name: Publicar para revisión
         env:

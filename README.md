@@ -22,6 +22,12 @@ Sistema de producción de documentales de historia real para el canal de YouTube
    (GitHub te avisa por mail). Si faltan las claves de Cloudflare, el trabajo se frena antes de
    gastar tiempo, en vez de entregar un video con imágenes de reemplazo.
 
+**Ritmo de imágenes:** cada escena se divide sola en tomas de ~5 segundos (variable `PL_DURACION_TOMA`),
+cortadas donde la voz hace una pausa. Cada toma tiene su propia imagen, escrita por la IA para la frase que
+se escucha en ese momento. Un video de 10 minutos lleva ~100 imágenes. En el YAML, `tomas: [...]` fija los
+prompts a mano y `tomas: 1` deja una escena con una sola imagen. Si el cupo diario de Cloudflare se agota,
+las imágenes hechas quedan en caché y la corrida siguiente continúa desde ahí.
+
 La filmación se reparte en varios procesos (uno por núcleo) y después se une sin recodificar.
 
 ## Reparto del trabajo entre servicios

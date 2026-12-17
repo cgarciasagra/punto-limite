@@ -61,6 +61,36 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     return o
 
 
+DURACION_TOMA = float(os.environ.get("PL_DURACION_TOMA", "5"))
+MOVIMIENTOS = ["zoom_in", "pan_derecha", "zoom_out", "pan_izquierda", "grua", "orbita"]
+
+
+def cortes_de_tomas(texto: str, palabras: list, duracion: float, objetivo: float = DURACION_TOMA) -> list:
+    """Divide la narración de una escena en tomas de ~`objetivo` segundos.
+
+    Corta en el inicio de una palabra, preferentemente después de un punto o una coma, para que
+    la imagen cambie cuando la voz respira. Devuelve [(inicio, frase)] con tiempos relativos a la voz.
+    """
+    n = max(1, round(duracion / objetivo))
+    if n == 1 or not palabras:
+        return [(0.0, texto)]
+    escritas = texto.split()
+    tiempos = [p[1] for p in palabras]
+    if len(escritas) != len(tiempos):  # edge-tts a veces junta o separa palabras: repartimos proporcionalmente
+        tiempos = [duracion * i / len(escritas) for i in range(len(escritas))]
+    cortes = [0]
+    for k in range(1, n):
+        meta = duracion * k / n
+        candidatos = [i for i in range(cortes[-1] + 2, len(escritas) - 1) if abs(tiempos[i] - meta) < 1.6]
+        if not candidatos:
+            continue
+        pausa = [i for i in candidatos if escritas[i - 1][-1] in ".,;:?!"]
+        mejor = min(pausa or candidatos, key=lambda i: abs(tiempos[i] - meta))
+        cortes.append(mejor)
+    cortes.append(len(escritas))
+    return [(tiempos[a], " ".join(escritas[a:b])) for a, b in zip(cortes, cortes[1:])]
+
+
 def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
     escenas, voces, ambientes, golpes, roces, tics, origenes, frases = [], [], [], [], [], [], {}, []
     controles = {}
@@ -93,6 +123,26 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         fin = t_voz + n["duracion"] + 0.55
         if i == len(ep["escenas"]) - 1:
             fin += 2.2
+        # ---- tomas: una imagen cada ~5 segundos, cada una para la frase que se escucha
+        tomas = [{"ini": ini, "img": img, "prof": prof, "mov": e.get("movimiento", "zoom_in")}]
+        if e.get("tomas") != 1:  # "tomas: 1" deja la escena con una sola imagen
+            segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
+            pedidas = e.get("tomas") if isinstance(e.get("tomas"), list) else []
+            m0 = MOVIMIENTOS.index(tomas[0]["mov"]) if tomas[0]["mov"] in MOVIMIENTOS else 0
+            for k, (t_rel, frase) in enumerate(segmentos[1:], start=1):
+                p_k = pedidas[k - 1] if k - 1 < len(pedidas) else etapas.prompt_toma(e, ep, frase, k, dir_sal,
+                                                                                     usar_ia and not sin_red)
+                if isinstance(p_k, str):
+                    p_k = {"prompt": p_k}
+                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase)
+                img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
+                origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
+                                                          i * 10 + k, controles)
+                prof_k = profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png")) if e.get("profundidad", True) else None
+                tomas.append({"ini": t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k,
+                              "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)]})
+        for a_, b_ in zip(tomas, tomas[1:] + [{"ini": fin}]):
+            a_["fin"] = b_["ini"]
         voces.append((n["wav"], t_voz))
         frases.append({"t": t_voz, "dur": n["duracion"], "texto": e["voz"], "palabras": n["palabras"],
                        "capitulo": e.get("capitulo"), "ini": ini})
@@ -139,7 +189,9 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                         "atm": atm, "img": url(img), "prof": url(prof), "img2": url(img2), "prof2": url(prof2),
                         "tono": e.get("tono", TONO_POR_ATM.get(atm, "neutro")), "intensidad": e.get("intensidad", 1),
                         "foco": e.get("foco", 0.35), "sacudida": e.get("sacudida", False),
-                        "saturacion": e.get("saturacion", 0.72), "agregados": ags})
+                        "saturacion": e.get("saturacion", 0.72), "agregados": ags,
+                        "tomas": [dict(tm, img=url(tm["img"]), prof=url(tm["prof"])) for tm in tomas]})
+        escenas[-1]["tomas"][-1]["fin"] = fin
         t = fin
     dur = t + 0.4
     return {"duracion": dur, "escenas": escenas, "logo": "file://" + LOGO,
@@ -261,7 +313,9 @@ def main() -> None:
     malas = [k for k, v in tl["_origenes"].items() if v == "reemplazo"]
     if a.exigir_ia and malas:
         sys.exit(f"ERROR: {len(malas)} escenas sin imagen real ({', '.join(malas)}). "
-                 "Revisá los secretos CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN. Detalle en salida/imagenes.md")
+                 "Si es cupo diario agotado, volvé a correr mañana: las imágenes ya hechas quedan guardadas y "
+                 "el sistema sigue desde ahí. Si no, revisá CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN. "
+                 "Detalle en salida/imagenes.md")
     publicacion.subtitulos(tl["_frases"], os.path.join(a.salida, "subtitulos.srt"))
     import glob
     creditos = [open(c, encoding="utf-8").read().strip() for c in sorted(glob.glob(os.path.join(a.salida, "*.credito")))]
