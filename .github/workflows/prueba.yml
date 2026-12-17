@@ -9,6 +9,10 @@ on:
       voz:
         description: "Voz principal (edge-tts)"
         default: "es-MX-JorgeNeural"
+      permitir_reemplazo:
+        description: "Permitir imágenes de reemplazo (solo para probar el montaje)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -24,6 +28,21 @@ jobs:
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
+
+      - name: Chequeo de claves
+        env:
+          CF_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PEXELS: ${{ secrets.PEXELS_API_KEY }}
+        run: |
+          falta=0
+          [ -n "$CF_ID" ] && echo "✅ CLOUDFLARE_ACCOUNT_ID" || { echo "❌ Falta CLOUDFLARE_ACCOUNT_ID"; falta=1; }
+          [ -n "$CF_TOKEN" ] && echo "✅ CLOUDFLARE_API_TOKEN" || { echo "❌ Falta CLOUDFLARE_API_TOKEN"; falta=1; }
+          [ -n "$PEXELS" ] && echo "✅ PEXELS_API_KEY" || echo "➖ PEXELS_API_KEY (opcional) no está"
+          if [ "$falta" = 1 ] && [ "${{ inputs.permitir_reemplazo }}" != "true" ]; then
+            echo "::error::Sin las claves de Cloudflare el video sale con imágenes de reemplazo. Cargalas en Settings → Secrets and variables → Actions."
+            exit 1
+          fi
 
       - uses: actions/setup-python@v5
         with:
@@ -48,15 +67,16 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
         run: |
-          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras
-          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png || true
+          EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
+          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras $EXIGIR
+          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png personaje_*.jpg || true
 
       - name: Publicar para revisión
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="prueba-${{ github.run_number }}"
-          ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip"
+          ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip salida/subtitulos.srt salida/publicacion.md salida/imagenes.md"
           [ -f salida/imagenes.zip ] && ARCHIVOS="$ARCHIVOS salida/imagenes.zip"
           for f in salida/voz_*.mp3; do [ -f "$f" ] && ARCHIVOS="$ARCHIVOS $f"; done
           gh release create "$TAG" $ARCHIVOS --title "Prueba ${{ github.run_number }} · ${{ inputs.episodio }}" \
@@ -69,11 +89,15 @@ jobs:
           **Episodio:** \`${{ inputs.episodio }}\`
           **Voz principal:** ${{ inputs.voz }}
 
+          $(cat salida/imagenes.md)
+
           👉 **Ver y descargar:** $URL
 
           Incluye:
           - \`video.mp4\`: la prueba completa en 1080p.
           - \`cuadros_de_control.zip\`: un cuadro de cada escena.
+          - \`subtitulos.srt\`: subtítulos sincronizados para subir a YouTube.
+          - \`publicacion.md\`: descripción con capítulos y fuentes, etiquetas y lista de control.
           - Muestras de voz para comparar:
           $VOCES
 
