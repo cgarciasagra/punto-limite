@@ -62,6 +62,17 @@ def _videos(ids: list[str]) -> list[dict]:
     return salida
 
 
+def es_espanol(v: dict) -> bool:
+    sn = v.get("snippet", {})
+    idioma = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
+    if idioma:
+        return idioma.startswith("es")
+    t = f" {sn.get('title', '')} {sn.get('description', '')[:300]} ".lower()
+    es = sum(t.count(w) for w in (" de ", " la ", " el ", " que ", " los ", " en ", " y ", " del ", " una ", "ó", "í", "ñ"))
+    en = sum(t.count(w) for w in (" the ", " of ", " and ", " to ", " how ", " what ", " his ", " was "))
+    return es > en
+
+
 def buscar(dias: int = 60) -> list[dict]:
     desde = (dt.datetime.utcnow() - dt.timedelta(days=dias)).strftime("%Y-%m-%dT%H:%M:%SZ")
     candidatos = {}
@@ -78,7 +89,7 @@ def buscar(dias: int = 60) -> list[dict]:
     print(f"  videos encontrados: {len(candidatos)}")
     videos = [v for v in _videos(list(candidatos))
               if _segundos(v.get("contentDetails", {}).get("duration", "")) >= MIN_DURACION
-              and v.get("snippet", {}).get("liveBroadcastContent", "none") == "none"]
+              and v.get("snippet", {}).get("liveBroadcastContent", "none") == "none" and es_espanol(v)]
     canales = {v["snippet"]["channelId"] for v in videos}
     info_canal = {}
     for cid in canales:
@@ -175,6 +186,14 @@ def main() -> None:
     if not outliers:
         raise SystemExit("No se encontraron outliers claros esta semana.")
     datos = analizar(outliers, hechos)
+    por_url = {o["url"]: o for o in outliers}
+    for o in datos.get("oportunidades", []):  # completar los números con los datos reales medidos
+        ref = o.setdefault("referencia", {})
+        real = por_url.get(ref.get("url", "")) or next((x for x in outliers if x["titulo"] == ref.get("titulo")), None)
+        if real:
+            ref.update({"titulo": real["titulo"], "canal": real["canal"], "suscriptores": f"{real['subs']:,}".replace(",", "."),
+                        "vistas": f"{real['vistas']:,}".replace(",", "."), "x_mediana": real["x_mediana"],
+                        "x_promedio": real["x_promedio"]})
     datos["_outliers"] = outliers
     json.dump(datos, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(a.salida, "w", encoding="utf-8").write(a_markdown(datos))
