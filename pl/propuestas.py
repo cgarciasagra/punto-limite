@@ -21,7 +21,7 @@ import statistics
 
 import requests
 
-from . import ia
+from . import banco, ia
 
 API = "https://www.googleapis.com/youtube/v3"
 CONSULTAS = {
@@ -226,6 +226,8 @@ def main() -> None:
     ap.add_argument("--json", default="propuestas.json")
     a = ap.parse_args()
     hechos = sorted(os.listdir("episodios")) if os.path.isdir("episodios") else []
+    guardados = banco.pendientes()
+    hechos += [f"{t.get('titulo_propuesto', '')} (ya está en el banco)" for t in guardados]
     outliers = buscar()
     if not outliers:
         raise SystemExit("No se encontraron outliers claros esta semana.")
@@ -243,8 +245,14 @@ def main() -> None:
             o["cobertura_es"] = cobertura_es(o["caso_en_espanol"])
     datos["_outliers"] = outliers
     json.dump(datos, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-    open(a.salida, "w", encoding="utf-8").write(a_markdown(datos))
-    print(a_markdown(datos))
+    # del banco: primero los que tienen hueco en español, después los más nuevos
+    orden = sorted(guardados, key=lambda t: (not (t.get("cobertura_es") or {}).get("mayor", 1e9) < 50_000,
+                                             t.get("guardado", "")), reverse=False)
+    texto = a_markdown(datos) + "\n" + banco.a_markdown(orden[:banco.MOSTRAR])
+    if len(guardados) > banco.MOSTRAR:
+        texto += f"\n_Hay {len(guardados)} temas en el banco: respondé `banco` en el buzón para verlos todos._\n"
+    open(a.salida, "w", encoding="utf-8").write(texto)
+    print(texto)
 
 
 if __name__ == "__main__":

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 jobs:
@@ -20,6 +20,30 @@ jobs:
         with:
           python-version: "3.11"
       - run: pip install -q requests pyyaml
+      - name: Guardar en el banco las propuestas anteriores que no elegiste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          python - <<'PY'
+          import base64, json, re, subprocess
+          from pl import banco
+          abiertos = json.loads(subprocess.check_output(["gh", "api", f"repos/{__import__('os').environ['GH_REPO']}/issues?labels=propuestas&state=open&per_page=20"]))
+          for issue in abiertos:
+              m = re.search(r"<!--DATOS:(.*?)-->", issue.get("body") or "", re.S)
+              if m:
+                  datos = json.loads(base64.b64decode(m.group(1)).decode())
+                  nuevos = banco.agregar(datos.get("oportunidades", []))
+                  msg = f"Llegaron propuestas nuevas. Los temas de este aviso quedaron guardados en el banco ({', '.join(nuevos) or 'ya estaban'})."
+              else:
+                  msg = "Llegaron propuestas nuevas."
+              subprocess.run(["gh", "issue", "comment", str(issue["number"]), "--body", msg], check=True)
+              subprocess.run(["gh", "issue", "close", str(issue["number"])], check=True)
+          PY
+          git config user.name "Punto Límite"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add temas 2>/dev/null && git diff --cached --quiet || { git commit -qm "Banco de temas actualizado" && git push -q; }
+
       - name: Buscar outliers y analizar oportunidades
         env:
           YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
@@ -47,7 +71,8 @@ jobs:
             echo
             echo "---"
             echo "**Respondé este mail (o comentá acá) con una de estas opciones:**"
-            echo '- `1`, `2` o `3`, o varias (por ejemplo `1 y 3`): armo el guion de cada una. Ritmo del canal: hasta 3 videos por semana.'
+            echo '- `1`, `2` o `3`, o varias (por ejemplo `1 y 3`), o temas del banco (`B2`, o `1 y B4`): armo el guion de cada uno. Ritmo del canal: hasta 3 videos por semana.'
+            echo '- Los que no elijas quedan guardados en el banco para las próximas semanas.'
             echo '- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).'
             echo '- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.'
             echo
