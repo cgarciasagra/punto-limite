@@ -24,6 +24,27 @@ Sistema de producción de documentales de historia real para el canal de YouTube
 
 La filmación se reparte en varios procesos (uno por núcleo) y después se une sin recodificar.
 
+## Reparto del trabajo entre servicios
+
+Cada servicio hace lo que mejor hace y, si falla, su tarea la toma otro (`pl/ia.py`):
+
+| Tarea | Primero | Si falla |
+|---|---|---|
+| Imágenes 16:9 con personajes fijos | Cloudflare FLUX.2 klein | FLUX.1 schnell → Pexels |
+| Verificar cada dato contra las fuentes | Gemini (lee textos largos) | OpenRouter → Groq |
+| Revisión editorial del guion (otra mirada) | OpenRouter | Groq → Gemini |
+| Prompts de imagen precisos de época | Groq (rápido) | Gemini → OpenRouter |
+| Control visual de cada imagen (manos, anacronismos, texto) | Gemini | OpenRouter |
+| Control de pronunciación de la voz | Groq Whisper | — |
+| Títulos y miniaturas para prueba A/B | Groq | Gemini → OpenRouter |
+| Voz | edge-tts | — |
+
+No se rotan cuentas del mismo servicio para estirar cupos gratis: viola los términos y arriesga las cuentas.
+Los modelos se cambian sin tocar código con las variables `PL_GEMINI_MODELO`, `PL_GROQ_MODELO` y
+`PL_OPENROUTER_MODELO` (Settings → Secrets and variables → Actions → Variables).
+
+Para comprobar las claves: **Actions → Probar claves y servicios → Run workflow**.
+
 ## Producir una prueba
 
 Pestaña **Actions** → **Producir prueba** → **Run workflow**.
@@ -35,6 +56,9 @@ Pestaña **Actions** → **Producir prueba** → **Run workflow**.
 | `CLOUDFLARE_ACCOUNT_ID` | Generación de imágenes |
 | `CLOUDFLARE_API_TOKEN` | Generación de imágenes (permiso *Workers AI*) |
 | `PEXELS_API_KEY` | Respaldo de imágenes (opcional) |
+| `GEMINI_API_KEY` | Verificación de datos y control visual |
+| `GROQ_API_KEY` | Prompts, títulos y control de pronunciación |
+| `OPENROUTER_API_KEY` | Revisión editorial |
 
 La voz no necesita clave.
 

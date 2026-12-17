@@ -14,7 +14,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import yaml
 
-from . import audio, capas, imagenes, publicacion, voz
+from . import audio, capas, etapas, ia, imagenes, publicacion, voz
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESCENA_HTML = os.path.join(RAIZ, "pl", "render", "escena.html")
@@ -22,8 +22,42 @@ LOGO = os.path.join(RAIZ, "assets", "brand", "PuntoLimite_logo.png")
 ATM_AUDIO = {"lluvia": "lluvia", "niebla": "niebla", "brasas": "brasas", "ninguna": "ninguna"}
 
 
-def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str) -> dict:
+def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: bool, personajes: dict, refs: dict,
+                        semilla: int, controles: dict) -> str:
+    """Genera la imagen; con IA, mejora el prompt y la revisa. Si el control la rechaza, prueba otra variante."""
+    estilo = ep.get("estilo_imagen", "")
+    if usar_ia and not sin_red:
+        e = dict(e, imagen=dict(e["imagen"], prompt=etapas.mejorar_prompt(e, ep, os.path.dirname(img))))
+    origen = imagenes.conseguir(e, estilo, img, semilla=semilla, sin_red=sin_red, personajes=personajes, refs=refs)
+    if not usar_ia or sin_red or origen in ("reemplazo", "pexels"):
+        return origen
+    mejor = None
+    for variante in range(3):
+        if variante:
+            alt = img.replace(".jpg", f"_v{variante}.jpg")
+            o = imagenes.conseguir(e, estilo, alt, semilla=semilla, sin_red=sin_red, personajes=personajes,
+                                   refs=refs, variante=variante)
+            if o == "reemplazo":
+                break
+        else:
+            alt, o = img, origen
+        nota = etapas.ojo(alt, e)
+        puntaje = nota.get("puntaje") or (10 if nota.get("ok") else 0)
+        if mejor is None or puntaje > mejor[0]:
+            mejor = (puntaje, alt, o, nota)
+        if nota.get("ok"):
+            break
+    puntaje, alt, o, nota = mejor
+    if alt != img:
+        os.replace(alt, img)
+        os.replace(alt + ".origen", img + ".origen")
+    controles[e["id"]] = nota
+    return o
+
+
+def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
     escenas, voces, ambientes, golpes, roces, tics, origenes, frases = [], [], [], [], [], [], {}, []
+    controles = {}
     estilo = ep.get("estilo_imagen", "")
     personajes = ep.get("personajes") or {}
     refs = {}
@@ -34,8 +68,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     for i, e in enumerate(ep["escenas"]):
         print(f"[{i + 1}/{len(ep['escenas'])}] {e['id']}")
         img = os.path.join(dir_sal, f"{i:02d}_{e['id']}.jpg")
-        origenes[e["id"]] = imagenes.conseguir(e, estilo, img, semilla=i, sin_red=sin_red,
-                                               personajes=personajes, refs=refs)
+        origenes[e["id"]] = _imagen_con_control(e, ep, img, sin_red, usar_ia, personajes, refs, i, controles)
         print("  imagen:", origenes[e["id"]])
         pp = fondo = None
         if e.get("capas"):
@@ -89,7 +122,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     dur = t + 0.4
     return {"duracion": dur, "escenas": escenas, "logo": "file://" + LOGO,
             "_audio": {"voces": voces, "ambientes": ambientes, "golpes": golpes, "roces": roces, "tics": tics},
-            "_origenes": origenes, "_frases": frases}
+            "_origenes": origenes, "_frases": frases, "_controles": controles}
 
 
 def _filmar_tramo(args) -> str:
@@ -181,13 +214,24 @@ def main() -> None:
     ap.add_argument("--solo-control", action="store_true", help="solo cuadros de muestra, sin video")
     ap.add_argument("--muestras", action="store_true", help="también exportar la narración con varias voces")
     ap.add_argument("--procesos", type=int, default=None, help="procesos de filmación en paralelo")
+    ap.add_argument("--ia", action="store_true",
+                    help="usar las etapas de calidad con IA: verificación, revisión, prompts, control visual y de voz")
     ap.add_argument("--exigir-ia", action="store_true",
                     help="cortar si alguna escena quedó con imagen de reemplazo (evita publicar un video roto)")
     a = ap.parse_args()
 
     ep = yaml.safe_load(open(a.episodio, encoding="utf-8"))
     os.makedirs(a.salida, exist_ok=True)
-    tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz)
+    informe = []
+    if a.ia and not a.sin_red:
+        for nombre, etapa in [("verificación", etapas.verificar), ("revisión", etapas.revisar),
+                              ("empaque", etapas.empaque)]:
+            try:
+                informe.append(etapa(ep, a.salida))
+                print(f"  {nombre}: lista")
+            except ia.SinServicio as e:
+                informe.append(f"## {nombre.capitalize()}\n\nNo se pudo hacer: {e}\n")
+    tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
     json.dump({k: v for k, v in tl.items() if not k.startswith("_")}, open(os.path.join(a.salida, "linea.json"), "w"),
               ensure_ascii=False, indent=1)
     publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
@@ -205,6 +249,19 @@ def main() -> None:
     wav = os.path.join(a.salida, "mezcla.wav")
     audio.mezclar(tl["duracion"], au["voces"], au["ambientes"], au["golpes"], au["roces"], au["tics"], wav)
     muda = os.path.join(a.salida, "imagen.mp4")
+    if a.ia and not a.sin_red:
+        mp3 = os.path.join(a.salida, "control_voz.mp3")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-b:a", "48k",
+                        mp3], check=True)
+        informe.append(etapas.oido(mp3, ep))
+    if tl["_controles"]:
+        informe.append("## Control visual\n\n| Escena | Puntaje | Observaciones |\n|---|---|---|\n" + "\n".join(
+            f"| {k} | {v.get('puntaje', '')} | {'; '.join(v.get('problemas') or []) or 'ok'} |"
+            for k, v in tl["_controles"].items()))
+    if informe:
+        informe.append("## Qué servicio hizo cada tarea\n\n" + ia.informe_uso())
+        with open(os.path.join(a.salida, "informe_ia.md"), "w", encoding="utf-8") as f:
+            f.write("\n\n".join(x for x in informe if x))
     filmar(tl, muda, a.fps, a.procesos)
     final = os.path.join(a.salida, "video.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", muda, "-i", wav, "-map", "0:v", "-map", "1:a",

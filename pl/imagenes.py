@@ -168,7 +168,7 @@ def reemplazo(texto: str, semilla: int) -> Image.Image:
 
 
 def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bool = False,
-              personajes: dict | None = None, refs: dict | None = None) -> str:
+              personajes: dict | None = None, refs: dict | None = None, variante: int = 0) -> str:
     marca = destino + ".origen"
     if os.path.exists(destino):
         return open(marca).read().strip() if os.path.exists(marca) else "cache"
@@ -181,7 +181,7 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
             prompt += f". Characters (keep identical to the reference images): {descr}"
         prompt += f", {estilo}"
         referencias = [refs[p] for p in quienes if refs and refs.get(p)]
-        img, origen = cloudflare(prompt, semilla_fija(escena["id"] + escena["imagen"]["prompt"]), referencias)
+        img, origen = cloudflare(prompt, semilla_fija(escena["id"] + escena["imagen"]["prompt"] + str(variante or "")), referencias)
         if img is None:
             img, origen = pexels(escena["imagen"].get("pexels", "")), "pexels"
     if img is None:

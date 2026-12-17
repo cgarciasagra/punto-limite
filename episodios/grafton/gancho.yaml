@@ -26,6 +26,11 @@ fuentes:
   - "François Raynal, Wrecked on a Reef (1874), archive.org"
   - "Joan Druett, Island of the Lost (2007)"
 
+# Textos que la etapa de verificación descarga y contra los que chequea cada dato del guion.
+fuentes_url:
+  - "https://teara.govt.nz/en/castaways/print"
+  - "https://teara.govt.nz/en/castaways/page-1"
+
 publicacion:
   titulo_b: "19 contra 5: el naufragio que demostró qué separa a los que sobreviven"
   gancho: >-
