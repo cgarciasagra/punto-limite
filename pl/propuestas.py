@@ -76,7 +76,9 @@ def buscar(dias: int = 60) -> list[dict]:
             for it in res.get("items", []):
                 candidatos.setdefault(it["id"]["videoId"], rubro)
     print(f"  videos encontrados: {len(candidatos)}")
-    videos = [v for v in _videos(list(candidatos)) if _segundos(v["contentDetails"]["duration"]) >= MIN_DURACION]
+    videos = [v for v in _videos(list(candidatos))
+              if _segundos(v.get("contentDetails", {}).get("duration", "")) >= MIN_DURACION
+              and v.get("snippet", {}).get("liveBroadcastContent", "none") == "none"]
     canales = {v["snippet"]["channelId"] for v in videos}
     info_canal = {}
     for cid in canales:
@@ -85,7 +87,7 @@ def buscar(dias: int = 60) -> list[dict]:
             subidas = c["contentDetails"]["relatedPlaylists"]["uploads"]
             ultimos = _get("playlistItems", part="contentDetails", playlistId=subidas, maxResults=30)
             ids = [i["contentDetails"]["videoId"] for i in ultimos.get("items", [])]
-            vistas = [int(v["statistics"].get("viewCount", 0)) for v in _videos(ids)]
+            vistas = [int(v.get("statistics", {}).get("viewCount", 0)) for v in _videos(ids)]
             if len(vistas) < 8:
                 continue
             info_canal[cid] = {"nombre": c["snippet"]["title"], "url": c["snippet"].get("customUrl", ""),
@@ -99,7 +101,7 @@ def buscar(dias: int = 60) -> list[dict]:
         c = info_canal.get(v["snippet"]["channelId"])
         if not c or c["subs"] > 1_500_000:
             continue
-        vistas = int(v["statistics"].get("viewCount", 0))
+        vistas = int(v.get("statistics", {}).get("viewCount", 0))
         x_med = vistas / max(c["mediana"], 1)
         if x_med < FACTOR_OUTLIER or vistas < 20_000:
             continue
@@ -110,7 +112,7 @@ def buscar(dias: int = 60) -> list[dict]:
             "subs": c["subs"], "vistas": vistas, "x_mediana": round(x_med, 1),
             "x_promedio": round(vistas / max(c["promedio"], 1), 1),
             "publicado": v["snippet"]["publishedAt"][:10],
-            "minutos": round(_segundos(v["contentDetails"]["duration"]) / 60),
+            "minutos": round(_segundos(v.get("contentDetails", {}).get("duration", "")) / 60),
             "descripcion": v["snippet"].get("description", "")[:500],
         })
     outliers.sort(key=lambda o: o["x_mediana"], reverse=True)
