@@ -1,0 +1,167 @@
+"""Reparto del trabajo entre los servicios de IA.
+
+Cada tarea del video tiene un ROL y cada rol tiene una lista ordenada de servicios:
+se usa el primero que esté configurado y, si falla (caída, error, cupo agotado),
+pasa al siguiente servicio. Nunca se rota entre cuentas del mismo servicio para
+estirar cupos gratis: eso viola los términos y pone en riesgo todas las cuentas.
+
+Rol             Qué hace                                         Orden
+investigador    Lee las fuentes largas y verifica cada dato      gemini > openrouter > groq
+critico         Revisa el guion como un editor (otra "mirada")  openrouter > groq > gemini
+redactor        Prompts de imagen precisos de época, títulos     groq > gemini > openrouter
+ojo             Revisa cada imagen generada (errores, anacron.)  gemini > openrouter
+
+Los modelos se pueden cambiar sin tocar código con variables de entorno
+(PL_GEMINI_MODELO, PL_GROQ_MODELO, PL_OPENROUTER_MODELO), porque los nombres
+de modelos cambian seguido.
+"""
+import base64
+import json
+import os
+import re
+import time
+
+import requests
+
+ROLES = {
+    "investigador": ["gemini", "openrouter", "groq"],
+    "critico": ["openrouter", "groq", "gemini"],
+    "redactor": ["groq", "gemini", "openrouter"],
+    "ojo": ["gemini", "openrouter"],
+}
+
+MODELOS = {
+    "gemini": [m for m in [os.environ.get("PL_GEMINI_MODELO"), "gemini-flash-latest", "gemini-flash-lite-latest"] if m],
+    # para verificar datos y revisar imágenes se prueba primero el modelo más capaz; si el plan gratis no
+    # lo incluye (404/429) se pasa solo al siguiente
+    "gemini_pro": [m for m in [os.environ.get("PL_GEMINI_MODELO_PRO"), "gemini-pro-latest"] if m],
+    "groq": [m for m in [os.environ.get("PL_GROQ_MODELO"), "llama-3.3-70b-versatile", "llama-3.1-8b-instant"] if m],
+    "openrouter": [m for m in [os.environ.get("PL_OPENROUTER_MODELO"), "openrouter/free"] if m],
+}
+
+CLAVES = {
+    "gemini": "GEMINI_API_KEY",
+    "groq": "GROQ_API_KEY",
+    "openrouter": "OPENROUTER_API_KEY",
+}
+
+AGOTADOS = set()  # (servicio, modelo) que ya dieron cupo agotado en esta corrida
+USO = []  # registro de qué servicio hizo cada tarea, para el informe
+
+
+class SinServicio(RuntimeError):
+    pass
+
+
+def claves(servicio: str) -> list[str]:
+    """Clave principal y de respaldo (GEMINI_API_KEY, GEMINI_API_KEY_2, ...).
+
+    Las de respaldo se usan solo si la principal está caída, revocada o rechazada (errores 401/403/5xx),
+    nunca para seguir pidiendo cuando se agotó el cupo gratis (429): eso sería esquivar el límite del
+    servicio y va contra sus términos.
+    """
+    base = CLAVES[servicio]
+    lista = [os.environ.get(base)] + [os.environ.get(f"{base}_{i}") for i in range(2, 10)]
+    return [c for c in lista if c]
+
+
+def disponible(servicio: str) -> bool:
+    return bool(claves(servicio))
+
+
+def _gemini(modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_json: bool, clave: str) -> str:
+    partes = [{"text": texto}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(i).decode()}}
+                                  for i in imagenes]
+    cuerpo = {"contents": [{"role": "user", "parts": partes}],
+              "systemInstruction": {"parts": [{"text": sistema}]},
+              "generationConfig": {"temperature": 0.4}}
+    if como_json:
+        cuerpo["generationConfig"]["responseMimeType"] = "application/json"
+    r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                      headers={"x-goog-api-key": clave}, json=cuerpo, timeout=240)
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+    c = r.json()["candidates"][0]
+    return "".join(p.get("text", "") for p in c["content"]["parts"])
+
+
+def _openai_compatible(url: str, clave: str, modelo: str, sistema: str, texto: str, imagenes: list[bytes],
+                       como_json: bool) -> str:
+    contenido = [{"type": "text", "text": texto}] + [
+        {"type": "image_url", "image_url": {"url": "data:image/jpeg;base64," + base64.b64encode(i).decode()}}
+        for i in imagenes]
+    cuerpo = {"model": modelo, "temperature": 0.4,
+              "messages": [{"role": "system", "content": sistema},
+                           {"role": "user", "content": contenido if imagenes else texto}]}
+    if como_json:
+        cuerpo["response_format"] = {"type": "json_object"}
+    r = requests.post(url, headers={"Authorization": f"Bearer {clave}"}, json=cuerpo, timeout=240)
+    if r.status_code != 200:
+        raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
+    return r.json()["choices"][0]["message"]["content"]
+
+
+def _llamar(servicio: str, modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_json: bool,
+            clave: str) -> str:
+    if servicio == "gemini":
+        return _gemini(modelo, sistema, texto, imagenes, como_json, clave)
+    if servicio == "groq":
+        return _openai_compatible("https://api.groq.com/openai/v1/chat/completions", clave,
+                                  modelo, sistema, texto, imagenes, como_json)
+    return _openai_compatible("https://openrouter.ai/api/v1/chat/completions", clave,
+                              modelo, sistema, texto, imagenes, como_json)
+
+
+def _a_json(texto: str):
+    texto = texto.strip()
+    m = re.search(r"```(?:json)?\s*(.*?)```", texto, re.S)
+    if m:
+        texto = m.group(1)
+    ini = min([i for i in (texto.find("{"), texto.find("[")) if i >= 0], default=0)
+    return json.loads(texto[ini:])
+
+
+def pedir(rol: str, sistema: str, texto: str, imagenes: list[bytes] | None = None, como_json: bool = False,
+          tarea: str = ""):
+    """Pide la tarea al mejor servicio disponible para ese rol, con reemplazo automático."""
+    imagenes = imagenes or []
+    errores = []
+    for servicio in ROLES[rol]:
+        if not disponible(servicio):
+            continue
+        if imagenes and servicio == "groq":
+            continue  # los modelos de Groq que usamos no ven imágenes
+        modelos = MODELOS[servicio]
+        if servicio == "gemini" and rol in ("investigador", "ojo"):
+            modelos = MODELOS["gemini_pro"] + modelos
+        for modelo in modelos:
+            if (servicio, modelo) in AGOTADOS:
+                continue
+            for clave in claves(servicio):
+                try:
+                    t0 = time.time()
+                    salida = _llamar(servicio, modelo, sistema, texto, imagenes, como_json, clave)
+                    resultado = _a_json(salida) if como_json else salida.strip()
+                    USO.append({"tarea": tarea or rol, "servicio": servicio, "modelo": modelo,
+                                "segundos": round(time.time() - t0, 1)})
+                    return resultado
+                except Exception as e:  # noqa: BLE001
+                    msg = str(e)
+                    errores.append(f"{servicio}/{modelo}: {msg[:160]}")
+                    if "HTTP 429" in msg:
+                        AGOTADOS.add((servicio, modelo))
+                        break  # cupo agotado: otro modelo u otro servicio, no otra clave
+                    if "HTTP 404" in msg or ("HTTP 400" in msg and "API key" not in msg):
+                        break  # el modelo no existe o el pedido es inválido: siguiente modelo
+                    if any(c in msg for c in ("HTTP 401", "HTTP 403", "API key")):
+                        continue  # clave revocada o rechazada: probar la de respaldo
+                    time.sleep(3)  # caída momentánea (5xx, red): un reintento con la siguiente clave
+    raise SinServicio(f"Ningún servicio pudo hacer '{tarea or rol}'. " + " | ".join(errores[-4:]))
+
+
+def informe_uso() -> str:
+    if not USO:
+        return "No se usó ningún servicio de IA de texto."
+    filas = ["| Tarea | Servicio | Modelo | Segundos |", "|---|---|---|---|"]
+    filas += [f"| {u['tarea']} | {u['servicio']} | {u['modelo']} | {u['segundos']} |" for u in USO]
+    return "\n".join(filas)

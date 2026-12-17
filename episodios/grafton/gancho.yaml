@@ -5,8 +5,44 @@ estilo_imagen: >-
   cinematic still from a historical documentary film, year 1864, subantarctic Auckland Islands,
   overcast sky, muted desaturated colors, 35mm film grain, dramatic natural light,
   photorealistic, highly detailed, no text, no watermark
+
+# Personajes fijos: se genera un retrato de referencia por personaje y se reutiliza en
+# cada escena donde aparece, para que tengan siempre la misma cara y ropa.
+# Si existe un retrato real de época, poner su ruta en "retrato" y se usa ese.
+personajes:
+  grafton:
+    descripcion: >-
+      a group of five 1860s sailors: a tall captain in his thirties with a dark full beard and a worn navy wool
+      coat; a slim Frenchman in his thirties with a thin moustache and a dark knit cap; a stocky red-bearded
+      Scottish sailor; a clean-shaven twenty-year-old youth; a weathered older cook with grey stubble
+  invercauld:
+    descripcion: >-
+      a group of ragged 1860s merchant sailors in torn grey and brown wool clothes, gaunt faces, long matted
+      hair and beards, thin blankets over their shoulders
+
+fuentes:
+  - "Te Ara, Encyclopedia of New Zealand: «Castaways» (teara.govt.nz)"
+  - "Thomas Musgrave, Castaway on the Auckland Isles (1866), NZETC"
+  - "François Raynal, Wrecked on a Reef (1874), archive.org"
+  - "Joan Druett, Island of the Lost (2007)"
+
+# Textos que la etapa de verificación descarga y contra los que chequea cada dato del guion.
+fuentes_url:
+  - "https://teara.govt.nz/en/castaways/print"
+  - "https://teara.govt.nz/en/castaways/page-1"
+
+publicacion:
+  titulo_b: "19 contra 5: el naufragio que demostró qué separa a los que sobreviven"
+  gancho: >-
+    En 1864 dos barcos naufragaron en la misma isla, con meses de diferencia. Del primero
+    sobrevivieron todos. Del segundo, casi nadie. Nunca supieron que el otro grupo existía.
+  hashtags: ["#historia", "#naufragio", "#supervivencia"]
+  etiquetas: [naufragio, islas auckland, grafton, invercauld, supervivencia, historia real, documental,
+              liderazgo, 1864, nueva zelanda]
+
 escenas:
   - id: tormenta
+    capitulo: "Dos naufragios, una isla"
     voz: "En mil ochocientos sesenta y cuatro, dos barcos naufragaron en la misma isla del fin del mundo."
     imagen:
       prompt: "a wooden sailing ship wrecked against black cliffs during a violent storm at night, huge waves, rain"
@@ -37,6 +73,7 @@ escenas:
       pexels: "campfire night men"
     movimiento: pan_derecha
     capas: true
+    personajes: [grafton]
     atmosfera: brasas
     agregados:
       - {tipo: ficha, texto: "GRAFTON", sub: "5 HOMBRES · ENERO 1864", al_decir: "primero"}
@@ -49,6 +86,7 @@ escenas:
       pexels: "foggy rocky shore cold"
     movimiento: zoom_in
     capas: true
+    personajes: [invercauld]
     atmosfera: niebla
     sonido: [golpe@quedaban]
     agregados:
@@ -78,6 +116,7 @@ escenas:
       - {tipo: frase, texto: "NUNCA SUPIERON DEL OTRO", al_decir: "jamás"}
 
   - id: pregunta
+    capitulo: "La pregunta"
     voz: "Entonces, ¿qué los separó?"
     imagen:
       prompt: "split image: left a warm glowing hut with fire at night, right a dark cold empty foggy shore, cinematic contrast"

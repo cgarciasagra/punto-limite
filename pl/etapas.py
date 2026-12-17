@@ -1,0 +1,197 @@
+"""Etapas de calidad repartidas entre los servicios de IA (ver pl/ia.py).
+
+1. verificar   (investigador): descarga las fuentes del episodio y chequea cada dato del guion contra ellas.
+2. revisar     (critico):      un segundo modelo, de otra familia, revisa el guion como editor de YouTube.
+3. prompt      (redactor):     convierte cada escena en un prompt de imagen preciso de época.
+4. ojo         (ojo):          mira cada imagen generada y la rechaza si tiene errores; se regenera.
+5. oido        (Groq Whisper): transcribe la voz final y marca palabras mal pronunciadas.
+6. empaque     (redactor):     títulos y conceptos de miniatura para prueba A/B.
+
+Todas devuelven Markdown para el informe de aprobación. Si no hay ninguna clave,
+cada etapa se saltea sin cortar la producción.
+"""
+import hashlib
+import html
+import json
+import os
+import re
+import unicodedata
+
+import requests
+
+from . import ia
+
+LIMITE_FUENTE = 60_000  # caracteres por fuente
+
+
+# ---------- utilidades
+def _cache(dir_sal: str, nombre: str, clave: str):
+    ruta = os.path.join(dir_sal, "ia_cache", f"{nombre}_{hashlib.sha1(clave.encode()).hexdigest()[:12]}.json")
+    return ruta, (json.load(open(ruta, encoding="utf-8")) if os.path.exists(ruta) else None)
+
+
+def _guardar(ruta: str, datos) -> None:
+    os.makedirs(os.path.dirname(ruta), exist_ok=True)
+    json.dump(datos, open(ruta, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+
+
+def _texto_de_url(url: str) -> str:
+    r = requests.get(url, timeout=60, headers={"User-Agent": "PuntoLimite/1.0 (documental educativo)"})
+    r.raise_for_status()
+    t = r.text
+    if "html" in r.headers.get("content-type", ""):
+        t = re.sub(r"(?is)<(script|style|nav|footer|header).*?</\1>", " ", t)
+        t = re.sub(r"(?s)<[^>]+>", " ", t)
+        t = html.unescape(t)
+    return re.sub(r"\s+", " ", t).strip()[:LIMITE_FUENTE]
+
+
+def _guion(ep: dict) -> str:
+    return "\n".join(f"[{e['id']}] {e['voz']}" for e in ep["escenas"])
+
+
+# ---------- 1. verificación de datos
+def verificar(ep: dict, dir_sal: str) -> str:
+    urls = ep.get("fuentes_url") or []
+    textos = []
+    for u in urls:
+        try:
+            textos.append(f"=== FUENTE: {u}\n{_texto_de_url(u)}")
+        except Exception as e:  # noqa: BLE001
+            textos.append(f"=== FUENTE: {u}\n(no se pudo descargar: {e})")
+    ruta, previo = _cache(dir_sal, "verificar", _guion(ep) + "".join(urls))
+    if previo is None:
+        sistema = ("Sos un verificador de datos de un documental histórico. Solo podés usar las FUENTES dadas. "
+                   "No inventes. Respondé en español y en JSON.")
+        pedido = ("Extraé cada afirmación verificable del GUION (fechas, cifras, nombres, lugares, hechos) y "
+                  "clasificala contra las FUENTES como: confirmado, dudoso (las fuentes no coinciden o es ambiguo), "
+                  "contradicho (las fuentes dicen otra cosa) o sin_fuente. Para cada una: escena, afirmacion, estado, "
+                  "evidencia (cita textual breve de la fuente, máx. 25 palabras), fuente (url), correccion "
+                  "(solo si no está confirmado). Formato: {\"datos\": [...]}\n\n"
+                  f"GUION:\n{_guion(ep)}\n\nFUENTES:\n" + "\n\n".join(textos))
+        previo = ia.pedir("investigador", sistema, pedido, como_json=True, tarea="verificar datos")
+        _guardar(ruta, previo)
+    datos = previo.get("datos", []) if isinstance(previo, dict) else previo
+    iconos = {"confirmado": "✅", "dudoso": "🟡", "contradicho": "❌", "sin_fuente": "⚪"}
+    malos = [d for d in datos if d.get("estado") in ("contradicho", "dudoso")]
+    md = [f"## Verificación de datos ({len(datos)} datos, {len(malos)} para revisar)", ""]
+    if not urls:
+        md += ["⚠️ El episodio no tiene `fuentes_url`: se verificó solo con el conocimiento del modelo.", ""]
+    md += ["| | Escena | Dato | Evidencia / corrección |", "|---|---|---|---|"]
+    for d in sorted(datos, key=lambda d: ["contradicho", "dudoso", "sin_fuente", "confirmado"].index(
+            d.get("estado", "sin_fuente")) if d.get("estado") in iconos else 9):
+        nota = d.get("correccion") or d.get("evidencia") or ""
+        md.append(f"| {iconos.get(d.get('estado'), '?')} | {d.get('escena', '')} | {d.get('afirmacion', '')} | {nota} |")
+    return "\n".join(md)
+
+
+# ---------- 2. revisión editorial
+def revisar(ep: dict, dir_sal: str) -> str:
+    ruta, previo = _cache(dir_sal, "revisar", _guion(ep))
+    if previo is None:
+        sistema = ("Sos editor jefe de un canal de documentales de historia en YouTube en español. Sos exigente y "
+                   "concreto. Respondé en español y en JSON.")
+        pedido = ("Revisá este guion. Devolvé: retencion (1 a 10), resumen (1 frase), problemas: lista de "
+                  "{escena, problema, propuesta} (frases flojas, explicaciones largas, tramos sin pregunta abierta, "
+                  "datos que confunden), riesgos: lista de {escena, riesgo} (violencia explícita, afirmaciones sin "
+                  "respaldo, algo que no sea apto para anunciantes), mejor_momento (escena) y cierre (cómo llevar al "
+                  "próximo video). Formato JSON con esas claves.\n\nTÍTULO: " + ep.get("titulo", "") +
+                  "\n\nGUION:\n" + _guion(ep))
+        previo = ia.pedir("critico", sistema, pedido, como_json=True, tarea="revisión editorial")
+        _guardar(ruta, previo)
+    r = previo
+    md = [f"## Revisión editorial · retención estimada {r.get('retencion', '?')}/10", "", r.get("resumen", ""), ""]
+    if r.get("problemas"):
+        md += ["**Para mejorar**", ""] + [f"- `{p.get('escena')}` {p.get('problema')} → {p.get('propuesta')}"
+                                           for p in r["problemas"]] + [""]
+    if r.get("riesgos"):
+        md += ["**Riesgos**", ""] + [f"- `{p.get('escena')}` {p.get('riesgo')}" for p in r["riesgos"]] + [""]
+    if r.get("cierre"):
+        md += [f"**Cierre sugerido:** {r['cierre']}", ""]
+    return "\n".join(md)
+
+
+# ---------- 3. prompts de imagen
+def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
+    base = escena["imagen"]["prompt"]
+    ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", ""))
+    if previo:
+        return previo["prompt"]
+    lado = "right" if any(a.get("tipo") in ("ficha", "palabras", "rotulo") for a in escena.get("agregados", [])) \
+        else "center"
+    sistema = ("You write prompts for a photorealistic image model for a historical documentary. English only. "
+               "One paragraph, max 90 words. Return JSON {\"prompt\": \"...\"}.")
+    pedido = (f"Documentary: {ep.get('titulo', '')}\nNarration of this shot (Spanish): {escena['voz']}\n"
+              f"Draft prompt: {base}\n\nRewrite it: concrete period-accurate details (clothing, tools, ships, light), "
+              f"camera framing and lens, weather. Leave calm negative space on the left for on-screen text and keep "
+              f"the main subject {lado}. No text, no logos, no modern objects, no gore.")
+    try:
+        r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"prompt {escena['id']}")
+        _guardar(ruta, r)
+        return r["prompt"]
+    except (ia.SinServicio, KeyError):
+        return base
+
+
+# ---------- 4. control visual
+def ojo(imagen_jpg: str, escena: dict) -> dict:
+    """{'ok': bool, 'puntaje': 1-10, 'problemas': [...]}. Si no hay servicio, aprueba."""
+    with open(imagen_jpg, "rb") as f:
+        datos = f.read()
+    sistema = ("You are a strict photo editor for a historical documentary set in 1864. Return JSON only.")
+    pedido = (f"Shot description: {escena['imagen']['prompt']}\nCheck this image for: deformed hands or faces, extra "
+              "limbs, visible text or watermarks, modern objects or clothing, wrong era, gore, and whether it matches "
+              "the description. Return {\"ok\": true/false, \"puntaje\": 1-10, \"problemas\": [\"...\"]}. "
+              "ok=false only for problems a viewer would notice.")
+    try:
+        return ia.pedir("ojo", sistema, pedido, imagenes=[datos], como_json=True, tarea=f"control {escena['id']}")
+    except ia.SinServicio:
+        return {"ok": True, "puntaje": None, "problemas": ["sin control (no hay servicio de visión)"]}
+
+
+# ---------- 5. control de pronunciación
+def _norm(s: str) -> str:
+    s = unicodedata.normalize("NFD", s.lower())
+    return "".join(c for c in s if c.isalnum() or c == " ")
+
+
+def oido(audio: str, ep: dict) -> str:
+    clave = os.environ.get("GROQ_API_KEY")
+    if not clave:
+        return ""
+    try:
+        with open(audio, "rb") as f:
+            r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions",
+                              headers={"Authorization": f"Bearer {clave}"},
+                              files={"file": ("voz.mp3", f, "audio/mpeg")},
+                              data={"model": os.environ.get("PL_WHISPER_MODELO", "whisper-large-v3-turbo"),
+                                    "language": "es", "response_format": "json"}, timeout=300)
+        r.raise_for_status()
+        oido_txt = set(_norm(r.json()["text"]).split())
+    except Exception as e:  # noqa: BLE001
+        return f"## Control de pronunciación\n\nNo se pudo transcribir: {e}\n"
+    ia.USO.append({"tarea": "control de pronunciación", "servicio": "groq", "modelo": "whisper", "segundos": 0})
+    guion = set(_norm(" ".join(e["voz"] for e in ep["escenas"])).split())
+    raras = sorted(w for w in guion - oido_txt if len(w) > 4)
+    if not raras:
+        return "## Control de pronunciación\n\n✅ Whisper entendió todas las palabras del guion.\n"
+    return ("## Control de pronunciación\n\nPalabras que Whisper no reconoció (posible mala pronunciación; si es un "
+            "nombre propio, escribirlo como se pronuncia en el campo `voz`):\n\n" + ", ".join(f"`{w}`" for w in raras)
+            + "\n")
+
+
+# ---------- 6. empaque
+def empaque(ep: dict, dir_sal: str) -> str:
+    ruta, previo = _cache(dir_sal, "empaque", _guion(ep) + ep.get("titulo", ""))
+    if previo is None:
+        sistema = ("Sos estratega de empaque de YouTube para documentales de historia en español rioplatense neutro. "
+                   "Nada de clickbait falso: todo lo que promete el título tiene que estar en el video. JSON.")
+        pedido = ("Proponé 5 títulos (máx. 60 caracteres, con una cifra o contraste fuerte) y 3 conceptos de "
+                  "miniatura (máx. 3 palabras de texto, qué se ve, colores). Formato {\"titulos\": [...], "
+                  "\"miniaturas\": [{\"texto\": \"\", \"imagen\": \"\"}]}.\n\nTÍTULO ACTUAL: " +
+                  ep.get("titulo", "") + "\n\nGUION:\n" + _guion(ep))
+        previo = ia.pedir("redactor", sistema, pedido, como_json=True, tarea="títulos y miniaturas")
+        _guardar(ruta, previo)
+    md = ["## Títulos y miniaturas para probar", ""] + [f"- {t}" for t in previo.get("titulos", [])] + [""]
+    md += [f"- **{m.get('texto')}**: {m.get('imagen')}" for m in previo.get("miniaturas", [])]
+    return "\n".join(md) + "\n"

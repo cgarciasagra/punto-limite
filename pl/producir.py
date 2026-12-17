@@ -10,29 +10,83 @@ import os
 import subprocess
 import sys
 import time
+from concurrent.futures import ProcessPoolExecutor
 
 import yaml
 
-from . import audio, capas, imagenes, voz
+from . import audio, etapas, ia, imagenes, profundidad, publicacion, voz
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESCENA_HTML = os.path.join(RAIZ, "pl", "render", "escena.html")
 LOGO = os.path.join(RAIZ, "assets", "brand", "PuntoLimite_logo.png")
-ATM_AUDIO = {"lluvia": "lluvia", "niebla": "niebla", "brasas": "brasas", "ninguna": "ninguna"}
+# Ambiente sonoro por defecto según la atmósfera visual (cada escena puede pedir otro con "ambiente:").
+ATM_AUDIO = {"lluvia": "lluvia", "niebla": "viento", "bruma": "mar", "brasas": "fuego", "fuego": "fuego",
+             "interior": "interior", "mar": "mar", "tormenta": "tormenta", "ninguna": "ninguna"}
+TONO_POR_ATM = {"brasas": "calido", "fuego": "calido", "interior": "calido", "niebla": "frio", "bruma": "frio",
+                "mar": "frio", "lluvia": "gris", "tormenta": "noche"}
+CHROME_ARGS = ["--allow-file-access-from-files", "--force-device-scale-factor=1", "--use-angle=swiftshader",
+               "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
 
 
-def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str) -> dict:
-    escenas, voces, ambientes, golpes, roces, tics = [], [], [], [], [], []
+def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: bool, personajes: dict, refs: dict,
+                        semilla: int, controles: dict) -> str:
+    """Genera la imagen; con IA, mejora el prompt y la revisa. Si el control la rechaza, prueba otra variante."""
+    estilo = ep.get("estilo_imagen", "")
+    if usar_ia and not sin_red and e["imagen"].get("prompt"):
+        e = dict(e, imagen=dict(e["imagen"], prompt=etapas.mejorar_prompt(e, ep, os.path.dirname(img))))
+    origen = imagenes.conseguir(e, estilo, img, semilla=semilla, sin_red=sin_red, personajes=personajes, refs=refs)
+    if not usar_ia or sin_red or origen in ("reemplazo", "pexels", "commons"):
+        return origen
+    mejor = None
+    for variante in range(3):
+        if variante:
+            alt = img.replace(".jpg", f"_v{variante}.jpg")
+            o = imagenes.conseguir(e, estilo, alt, semilla=semilla, sin_red=sin_red, personajes=personajes,
+                                   refs=refs, variante=variante)
+            if o == "reemplazo":
+                break
+        else:
+            alt, o = img, origen
+        nota = etapas.ojo(alt, e)
+        puntaje = nota.get("puntaje") or (10 if nota.get("ok") else 0)
+        if mejor is None or puntaje > mejor[0]:
+            mejor = (puntaje, alt, o, nota)
+        if nota.get("ok"):
+            break
+    puntaje, alt, o, nota = mejor
+    if alt != img:
+        os.replace(alt, img)
+        os.replace(alt + ".origen", img + ".origen")
+    controles[e["id"]] = nota
+    return o
+
+
+def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
+    escenas, voces, ambientes, golpes, roces, tics, origenes, frases = [], [], [], [], [], [], {}, []
+    controles = {}
+    musicas, clima = [], "ninguna"
+    estilo = ep.get("estilo_imagen", "")
+    personajes = ep.get("personajes") or {}
+    refs = {}
+    for pid, datos in personajes.items():
+        refs[pid] = imagenes.retrato_personaje(pid, datos, estilo, dir_sal, sin_red)
+        print(f"  personaje {pid}: {'listo' if refs[pid] else 'sin retrato'}")
     t = 0.6
     for i, e in enumerate(ep["escenas"]):
         print(f"[{i + 1}/{len(ep['escenas'])}] {e['id']}")
         img = os.path.join(dir_sal, f"{i:02d}_{e['id']}.jpg")
-        print("  imagen:", imagenes.conseguir(e, ep.get("estilo_imagen", ""), img, semilla=i, sin_red=sin_red))
-        pp = fondo = None
-        if e.get("capas"):
-            r = capas.separar(img, dir_sal, f"{i:02d}_{e['id']}")
-            if r:
-                pp, fondo = r
+        origenes[e["id"]] = _imagen_con_control(e, ep, img, sin_red, usar_ia, personajes, refs, i, controles)
+        print("  imagen:", origenes[e["id"]])
+        prof = img2 = prof2 = None
+        if e.get("profundidad", True):
+            prof = profundidad.mapa(img, img.replace(".jpg", "_prof.png"))
+        if e.get("imagen2"):
+            e2 = dict(e, id=e["id"] + "_b", imagen=e["imagen2"], personajes=e.get("personajes2", e.get("personajes")))
+            img2 = os.path.join(dir_sal, f"{i:02d}_{e['id']}_b.jpg")
+            origenes[e2["id"]] = _imagen_con_control(e2, ep, img2, sin_red, usar_ia, personajes, refs, i + 500,
+                                                     controles)
+            if e.get("profundidad", True):
+                prof2 = profundidad.mapa(img2, img2.replace(".jpg", "_prof.png"))
         n = voz.narrar(e["voz"], os.path.join(dir_sal, f"{i:02d}_{e['id']}_voz"), voz=voz_nombre, sin_red=sin_red)
         ini = t
         t_voz = ini + 0.25
@@ -40,6 +94,8 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         if i == len(ep["escenas"]) - 1:
             fin += 2.2
         voces.append((n["wav"], t_voz))
+        frases.append({"t": t_voz, "dur": n["duracion"], "texto": e["voz"], "palabras": n["palabras"],
+                       "capitulo": e.get("capitulo"), "ini": ini})
 
         def momento(clave, defecto=0.0):
             w = voz.cuando_dice(n["palabras"], clave) if clave else None
@@ -60,59 +116,94 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                 tics += [a["t"] + 0.35 + 1.3 * k / pasos for k in range(1, pasos + 1)]
             ags.append(a)
 
+        # la escena no se corta hasta que termine de animarse su último agregado
+        if ags:
+            ultimo = max(max(a.get("ts") or [a["t"]]) for a in ags if not a.get("al_fin"))  if any(
+                not a.get("al_fin") for a in ags) else ini
+            extra = 2.0 if any(a["tipo"] in ("contador", "linea_tiempo", "mapa", "cita") for a in ags) else 1.2
+            fin = max(fin, ultimo + extra)
         atm = e.get("atmosfera", "ninguna")
         sonidos = e.get("sonido") or []
-        ambientes.append(("tormenta" if "tormenta" in sonidos else ATM_AUDIO.get(atm, "ninguna"), ini, fin))
+        ambientes.append((e.get("ambiente") or ("tormenta" if "tormenta" in sonidos else ATM_AUDIO.get(atm, "ninguna")),
+                          ini, fin))
+        clima = e.get("musica", clima)  # la música sigue igual hasta que una escena pida otro clima
+        musicas.append((clima, ini, fin))
         for s in sonidos:
             if s.startswith("golpe@"):
                 golpes.append(momento(s.split("@", 1)[1]))
         if i > 0:
             roces.append(ini)
 
+        url = (lambda r: "file://" + os.path.abspath(r) if r else None)
         escenas.append({"id": e["id"], "ini": ini, "fin": fin, "mov": e.get("movimiento", "zoom_in"),
-                        "atm": atm, "img": "file://" + os.path.abspath(img),
-                        "pp": "file://" + os.path.abspath(pp) if pp else None,
-                        "fondo": "file://" + os.path.abspath(fondo) if fondo else None,
-                        "agregados": ags})
+                        "atm": atm, "img": url(img), "prof": url(prof), "img2": url(img2), "prof2": url(prof2),
+                        "tono": e.get("tono", TONO_POR_ATM.get(atm, "neutro")), "intensidad": e.get("intensidad", 1),
+                        "foco": e.get("foco", 0.35), "sacudida": e.get("sacudida", False),
+                        "saturacion": e.get("saturacion", 0.72), "agregados": ags})
         t = fin
     dur = t + 0.4
     return {"duracion": dur, "escenas": escenas, "logo": "file://" + LOGO,
-            "_audio": {"voces": voces, "ambientes": ambientes, "golpes": golpes, "roces": roces, "tics": tics}}
+            "_audio": {"voces": voces, "ambientes": ambientes, "golpes": golpes, "roces": roces, "tics": tics,
+                       "musicas": musicas},
+            "_origenes": origenes, "_frases": frases, "_controles": controles}
 
 
-def filmar(tl: dict, salida_mp4: str, fps: int = 30) -> None:
+def _filmar_tramo(args) -> str:
+    """Filma los cuadros [desde, hasta) en un navegador propio. Corre en un proceso aparte."""
+    tl_js, desde, hasta, fps, destino = args
     from playwright.sync_api import sync_playwright
-    tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
-    tmp = salida_mp4.replace(".mp4", "_tmp.mp4")
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps),
-                           "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "19",
-                           "-pix_fmt", "yuv420p", "-r", str(fps), tmp], stdin=subprocess.PIPE)
+                           "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                           "-pix_fmt", "yuv420p", "-r", str(fps), destino], stdin=subprocess.PIPE)
     with sync_playwright() as p:
-        nav = p.chromium.launch(executable_path=os.environ.get("PL_CHROME") or None, args=["--allow-file-access-from-files", "--force-device-scale-factor=1"])
+        nav = p.chromium.launch(executable_path=os.environ.get("PL_CHROME") or None,
+                                args=CHROME_ARGS)
         pag = nav.new_page(viewport={"width": 1920, "height": 1080})
         pag.add_init_script("window.TL = " + json.dumps(tl_js) + ";")
         pag.goto("file://" + ESCENA_HTML)
         pag.wait_for_function("window.listo === true")
-        pag.wait_for_timeout(800)
-        total = int(tl["duracion"] * fps)
+        pag.evaluate("Promise.all([...document.images].map(i => i.decode().catch(() => 0)))")
+        pag.wait_for_timeout(500)
         t0 = time.time()
-        for i in range(total):
+        for i in range(desde, hasta):
             pag.evaluate(f"render({i / fps})")
             ff.stdin.write(pag.screenshot(type="jpeg", quality=92))
-            if i % 150 == 0:
-                print(f"  cuadro {i}/{total} ({time.time() - t0:.0f}s)")
+            if (i - desde) % 300 == 0:
+                print(f"  tramo {desde}: cuadro {i - desde}/{hasta - desde} ({time.time() - t0:.0f}s)", flush=True)
         nav.close()
     ff.stdin.close()
     if ff.wait() != 0:
-        sys.exit("ffmpeg falló al codificar el video")
-    os.replace(tmp, salida_mp4)
+        raise RuntimeError(f"ffmpeg falló en el tramo {desde}")
+    return destino
+
+
+def filmar(tl: dict, salida_mp4: str, fps: int = 30, procesos: int | None = None) -> None:
+    """Divide el video en tramos y los filma en paralelo (uno por núcleo), después los une sin recodificar."""
+    tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
+    total = int(tl["duracion"] * fps)
+    procesos = max(1, min(procesos or os.cpu_count() or 1, 8, total // fps or 1))
+    cortes = [round(total * k / procesos) for k in range(procesos + 1)]
+    base = salida_mp4.replace(".mp4", "")
+    tramos = [(tl_js, cortes[k], cortes[k + 1], fps, f"{base}_tramo{k:02d}.mp4") for k in range(procesos)]
+    print(f"  filmando {total} cuadros en {procesos} procesos")
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=procesos) as ex:
+        archivos = list(ex.map(_filmar_tramo, tramos))
+    lista = base + "_tramos.txt"
+    with open(lista, "w") as f:
+        f.writelines(f"file '{os.path.abspath(a)}'\n" for a in archivos)
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista,
+                    "-c", "copy", salida_mp4], check=True)
+    for a in archivos + [lista]:
+        os.remove(a)
+    print(f"  filmación lista en {time.time() - t0:.0f}s")
 
 
 def cuadros_de_control(tl: dict, dir_sal: str, momentos: list) -> None:
     from playwright.sync_api import sync_playwright
     tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
     with sync_playwright() as p:
-        nav = p.chromium.launch(executable_path=os.environ.get("PL_CHROME") or None, args=["--allow-file-access-from-files"])
+        nav = p.chromium.launch(executable_path=os.environ.get("PL_CHROME") or None, args=CHROME_ARGS)
         pag = nav.new_page(viewport={"width": 1920, "height": 1080})
         pag.add_init_script("window.TL = " + json.dumps(tl_js) + ";")
         pag.goto("file://" + ESCENA_HTML)
@@ -145,22 +236,59 @@ def main() -> None:
     ap.add_argument("--voz", default=os.environ.get("PL_VOZ", voz.VOZ_POR_DEFECTO))
     ap.add_argument("--solo-control", action="store_true", help="solo cuadros de muestra, sin video")
     ap.add_argument("--muestras", action="store_true", help="también exportar la narración con varias voces")
+    ap.add_argument("--procesos", type=int, default=None, help="procesos de filmación en paralelo")
+    ap.add_argument("--ia", action="store_true",
+                    help="usar las etapas de calidad con IA: verificación, revisión, prompts, control visual y de voz")
+    ap.add_argument("--exigir-ia", action="store_true",
+                    help="cortar si alguna escena quedó con imagen de reemplazo (evita publicar un video roto)")
     a = ap.parse_args()
 
     ep = yaml.safe_load(open(a.episodio, encoding="utf-8"))
     os.makedirs(a.salida, exist_ok=True)
-    tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz)
+    informe = []
+    if a.ia and not a.sin_red:
+        for nombre, etapa in [("verificación", etapas.verificar), ("revisión", etapas.revisar),
+                              ("empaque", etapas.empaque)]:
+            try:
+                informe.append(etapa(ep, a.salida))
+                print(f"  {nombre}: lista")
+            except ia.SinServicio as e:
+                informe.append(f"## {nombre.capitalize()}\n\nNo se pudo hacer: {e}\n")
+    tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
     json.dump({k: v for k, v in tl.items() if not k.startswith("_")}, open(os.path.join(a.salida, "linea.json"), "w"),
               ensure_ascii=False, indent=1)
-    momentos = [round((e["ini"] + e["fin"]) / 2 + 0.8, 1) for e in tl["escenas"]]
+    publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
+    malas = [k for k, v in tl["_origenes"].items() if v == "reemplazo"]
+    if a.exigir_ia and malas:
+        sys.exit(f"ERROR: {len(malas)} escenas sin imagen real ({', '.join(malas)}). "
+                 "Revisá los secretos CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN. Detalle en salida/imagenes.md")
+    publicacion.subtitulos(tl["_frases"], os.path.join(a.salida, "subtitulos.srt"))
+    import glob
+    creditos = [open(c, encoding="utf-8").read().strip() for c in sorted(glob.glob(os.path.join(a.salida, "*.credito")))]
+    publicacion.ficha_youtube(ep, tl["_frases"], tl["duracion"], os.path.join(a.salida, "publicacion.md"), creditos)
+    momentos = [round(e["fin"] - 0.45, 2) for e in tl["escenas"]]  # final de cada escena: todos los agregados ya visibles
     cuadros_de_control(tl, a.salida, momentos)
     if a.solo_control:
         return
     au = tl["_audio"]
     wav = os.path.join(a.salida, "mezcla.wav")
-    audio.mezclar(tl["duracion"], au["voces"], au["ambientes"], au["golpes"], au["roces"], au["tics"], wav)
+    audio.mezclar(tl["duracion"], au["voces"], au["ambientes"], au["golpes"], au["roces"], au["tics"], wav,
+                  au["musicas"])
     muda = os.path.join(a.salida, "imagen.mp4")
-    filmar(tl, muda, a.fps)
+    if a.ia and not a.sin_red:
+        mp3 = os.path.join(a.salida, "control_voz.mp3")
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-b:a", "48k",
+                        mp3], check=True)
+        informe.append(etapas.oido(mp3, ep))
+    if tl["_controles"]:
+        informe.append("## Control visual\n\n| Escena | Puntaje | Observaciones |\n|---|---|---|\n" + "\n".join(
+            f"| {k} | {v.get('puntaje', '')} | {'; '.join(v.get('problemas') or []) or 'ok'} |"
+            for k, v in tl["_controles"].items()))
+    if informe:
+        informe.append("## Qué servicio hizo cada tarea\n\n" + ia.informe_uso())
+        with open(os.path.join(a.salida, "informe_ia.md"), "w", encoding="utf-8") as f:
+            f.write("\n\n".join(x for x in informe if x))
+    filmar(tl, muda, a.fps, a.procesos)
     final = os.path.join(a.salida, "video.mp4")
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", muda, "-i", wav, "-map", "0:v", "-map", "1:a",
                     "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",

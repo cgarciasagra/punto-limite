@@ -5,10 +5,18 @@ on:
     inputs:
       episodio:
         description: "Archivo del episodio"
-        default: "episodios/grafton/gancho.yaml"
+        default: "episodios/grafton/episodio.yaml"
       voz:
         description: "Voz principal (edge-tts)"
         default: "es-MX-JorgeNeural"
+      ia:
+        description: "Etapas de calidad con IA (verificación, revisión, control visual y de voz)"
+        type: boolean
+        default: true
+      permitir_reemplazo:
+        description: "Permitir imágenes de reemplazo (solo para probar el montaje)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -25,6 +33,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Chequeo de claves
+        env:
+          CF_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PEXELS: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          falta=0
+          [ -n "$CF_ID" ] && echo "✅ CLOUDFLARE_ACCOUNT_ID" || { echo "❌ Falta CLOUDFLARE_ACCOUNT_ID"; falta=1; }
+          [ -n "$CF_TOKEN" ] && echo "✅ CLOUDFLARE_API_TOKEN" || { echo "❌ Falta CLOUDFLARE_API_TOKEN"; falta=1; }
+          [ -n "$PEXELS" ] && echo "✅ PEXELS_API_KEY" || echo "➖ PEXELS_API_KEY no está (se usa Wikimedia Commons, sin clave)"
+          for k in GEMINI GROQ OPENROUTER; do v="${k}_KEY"; [ -n "${!v}" ] && echo "✅ ${k}_API_KEY" || echo "➖ ${k}_API_KEY no está (su rol lo toma otro servicio)"; done
+          if [ "$falta" = 1 ] && [ "${{ inputs.permitir_reemplazo }}" != "true" ]; then
+            echo "::error::Sin las claves de Cloudflare el video sale con imágenes de reemplazo. Cargalas en Settings → Secrets and variables → Actions."
+            exit 1
+          fi
+
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -35,6 +62,18 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
+
+      - name: Modelo de profundidad en caché
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/punto-limite
+          key: depth-anything-v2-small-v1
+
+      - name: Bajar modelo de profundidad (una sola vez)
+        run: |
+          mkdir -p ~/.cache/punto-limite
+          F=~/.cache/punto-limite/depth_anything_v2_small.onnx
+          [ -f "$F" ] || curl -sSfL -o "$F" https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx || echo "::warning::No se pudo bajar el modelo de profundidad; se usa la estimación propia"
 
       - name: Modelos de recorte en caché
         uses: actions/cache@v4
@@ -47,16 +86,30 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          PL_GEMINI_MODELO: ${{ vars.PL_GEMINI_MODELO }}
+          PL_GROQ_MODELO: ${{ vars.PL_GROQ_MODELO }}
+          PL_OPENROUTER_MODELO: ${{ vars.PL_OPENROUTER_MODELO }}
         run: |
-          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras
-          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png || true
+          IA=$([ "${{ inputs.ia }}" = "true" ] && echo "--ia")
+          EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
+          python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" --muestras $EXIGIR $IA
+          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg [0-9][0-9]_*_pp.png personaje_*.jpg || true
 
       - name: Publicar para revisión
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="prueba-${{ github.run_number }}"
-          ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip"
+          ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip salida/subtitulos.srt salida/publicacion.md salida/imagenes.md"
+          [ -f salida/informe_ia.md ] && ARCHIVOS="$ARCHIVOS salida/informe_ia.md"
           [ -f salida/imagenes.zip ] && ARCHIVOS="$ARCHIVOS salida/imagenes.zip"
           for f in salida/voz_*.mp3; do [ -f "$f" ] && ARCHIVOS="$ARCHIVOS $f"; done
           gh release create "$TAG" $ARCHIVOS --title "Prueba ${{ github.run_number }} · ${{ inputs.episodio }}" \
@@ -69,11 +122,17 @@ jobs:
           **Episodio:** \`${{ inputs.episodio }}\`
           **Voz principal:** ${{ inputs.voz }}
 
+          $(cat salida/imagenes.md)
+
+          $(cat salida/informe_ia.md 2>/dev/null)
+
           👉 **Ver y descargar:** $URL
 
           Incluye:
           - \`video.mp4\`: la prueba completa en 1080p.
           - \`cuadros_de_control.zip\`: un cuadro de cada escena.
+          - \`subtitulos.srt\`: subtítulos sincronizados para subir a YouTube.
+          - \`publicacion.md\`: descripción con capítulos y fuentes, etiquetas y lista de control.
           - Muestras de voz para comparar:
           $VOCES
 
