@@ -8,57 +8,61 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#07090b;font-fam
 canvas{position:absolute;left:0;top:0}
 #grano{opacity:.10;mix-blend-mode:overlay}
 #flash{position:absolute;inset:0;background:#dfe8ff;opacity:0;mix-blend-mode:screen}
-.ag{position:absolute;opacity:0;color:#EEEBE5;will-change:transform,opacity}
-.sombra{text-shadow:0 6px 34px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.5)}
-.cifra{left:150px;top:300px;font-weight:800;font-size:250px;letter-spacing:.06em}
-.rotulo{left:156px;top:600px;font-weight:600;font-size:34px;letter-spacing:.42em}
-.linea{height:4px;background:#E5452F;margin-top:22px;width:0}
-.ficha{left:120px;top:110px;padding:26px 36px 26px 40px;background:rgba(8,10,12,.62);border-left:8px solid #E5452F;backdrop-filter:blur(3px)}
-.ficha .t1{font-weight:800;font-size:64px;letter-spacing:.14em}
-.ficha .t2{font-weight:500;font-size:28px;letter-spacing:.3em;margin-top:8px;opacity:.85}
-.contador{right:130px;top:260px;text-align:center;padding:40px 60px;background:radial-gradient(ellipse at center,rgba(5,7,9,.62) 0,rgba(5,7,9,.38) 45%,rgba(5,7,9,0) 72%)}
-.contador .num{font-weight:800;font-size:300px;line-height:1}
-.contador .lab{font-weight:600;font-size:30px;letter-spacing:.45em;margin-top:10px}
-.lista{left:0;right:0;top:330px;text-align:center}
-.lista div{font-weight:800;font-size:96px;letter-spacing:.12em;opacity:0;margin:12px 0}
-.lista.check{left:140px;right:auto;top:230px;text-align:left}
-.lista.check div{font-size:62px;letter-spacing:.06em;margin:20px 0;padding:10px 26px 10px 18px;background:rgba(8,10,12,.55);border-left:6px solid #45C27E}
-.lista.check div b{color:#45C27E;margin-right:22px}
-.lista.final{top:300px}
-.lista.final div{font-size:104px;letter-spacing:.08em}
-.frase{left:0;right:0;top:820px;text-align:center;font-weight:700;font-size:58px;letter-spacing:.32em}
-.frase .linea{margin:24px auto 0}
-.titulo{left:0;right:0;top:400px;text-align:center;font-weight:800;font-size:150px;letter-spacing:.05em}
-.marca{right:80px;bottom:70px;display:flex;align-items:center;gap:22px;font-weight:800;font-size:40px;letter-spacing:.3em}
-.marca img{width:84px;height:84px;border-radius:50%}
-.mapa{right:150px;top:150px;width:620px;height:780px;background:rgba(8,10,12,.70);border:2px solid rgba(238,235,229,.18);padding:30px}
-.mapa .cab{font-weight:600;font-size:26px;letter-spacing:.4em;opacity:.8}
-.recuadro{right:110px;top:130px;width:780px;padding:34px 40px;background:rgba(8,10,12,.66);border-top:6px solid #E5452F;backdrop-filter:blur(3px)}
-.recuadro .cab{font-weight:600;font-size:24px;letter-spacing:.42em;opacity:.7;margin-bottom:16px}
-.recuadro .it{white-space:nowrap;font-weight:700;font-size:36px;letter-spacing:.04em;margin:18px 0;opacity:0}
-.recuadro .it em{font-style:normal;color:#E5452F;font-weight:800;margin-right:14px}
-.comparacion{left:0;right:0;top:300px;display:flex;justify-content:center;align-items:center;gap:140px}
-.comparacion .lado{text-align:center;min-width:420px}
-.comparacion .n{font-weight:800;font-size:260px;line-height:1}
-.comparacion .l{font-weight:600;font-size:30px;letter-spacing:.42em;margin-top:14px}
-.comparacion .vs{font-weight:300;font-size:70px;letter-spacing:.2em;opacity:.7}
-.sello{left:50%;top:50%;width:0;height:0}
-.sello div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:22px 52px;border:9px solid currentColor;font-weight:900;font-size:110px;letter-spacing:.12em;color:#E5452F;background:rgba(10,8,8,.25)}
-.sello.verde div{color:#45C27E}
-.tl{left:160px;right:160px;bottom:120px;height:190px;padding:0}
-.tl .eje{position:absolute;left:0;top:88px;height:5px;box-shadow:0 2px 14px rgba(0,0,0,.6);background:rgba(238,235,229,.85);width:0}
-.tl .m{position:absolute;top:18px;opacity:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
-.tl .m i{display:block;width:28px;height:28px;border-radius:50%;background:#E5452F;margin:12px auto 12px;box-shadow:0 0 18px rgba(229,69,47,.8)}
-.tl .m.verde i{background:#45C27E;box-shadow:0 0 18px rgba(69,194,126,.8)}
-.tl .m b{display:block;font-weight:800;font-size:38px;text-shadow:0 4px 20px rgba(0,0,0,.7);letter-spacing:.18em}
-.tl .m span{display:block;font-weight:600;font-size:26px;text-shadow:0 4px 20px rgba(0,0,0,.7);letter-spacing:.2em;opacity:.8;margin-top:6px}
-
-.fecha{left:150px;bottom:150px;font-weight:800;font-size:120px;letter-spacing:.1em}
-.fecha small{display:block;font-weight:600;font-size:30px;letter-spacing:.45em;opacity:.8;margin-top:8px}
-.cita{left:160px;top:250px;width:1000px;padding:46px 56px;background:rgba(236,228,210,.94);color:#1b1713;font-family:'PLserif',serif;font-size:50px;line-height:1.35;box-shadow:0 30px 80px rgba(0,0,0,.55)}
-.cita mark{background:linear-gradient(90deg,rgba(229,186,47,.75) 0,rgba(229,186,47,.75) var(--p,0%),transparent var(--p,0%));color:inherit;padding:0 4px}
-.cita .fuente{font-family:'PL';font-weight:600;font-size:22px;letter-spacing:.3em;margin-top:26px;color:#6b5d4b}
-.verde{color:#45C27E}.rojo{color:#E5452F}
+/* Diseño sobrio: los datos viven en los bordes y en el tercio inferior, nunca sobre el sujeto principal.
+   Paleta contenida: blanco hueso + un solo acento ladrillo apagado; "verde" es un gris cálido, no un color vivo. */
+:root{--hueso:#E9E4DA;--acento:#A9503F;--calmo:#B9B3A6;--panel:rgba(7,8,10,.46)}
+.ag{position:absolute;opacity:0;color:var(--hueso);will-change:transform,opacity}
+.sombra{text-shadow:0 3px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45)}
+.cifra{left:120px;bottom:170px;font-weight:700;font-size:140px;letter-spacing:.05em;line-height:1}
+.rotulo{left:122px;bottom:112px;font-weight:500;font-size:26px;letter-spacing:.42em}
+.linea{height:2px;background:var(--acento);margin-top:16px;width:0}
+.ficha{left:90px;top:78px;padding:16px 26px 16px 24px;background:var(--panel);border-left:3px solid var(--acento)}
+.ficha .t1{font-weight:700;font-size:40px;letter-spacing:.16em}
+.ficha .t2{font-weight:400;font-size:20px;letter-spacing:.32em;margin-top:6px;opacity:.8}
+.contador{right:110px;bottom:120px;text-align:right}
+.contador .num{font-weight:700;font-size:150px;line-height:1}
+.contador .lab{font-weight:500;font-size:20px;letter-spacing:.42em;margin-top:8px;opacity:.85}
+.lista{left:120px;bottom:130px;text-align:left}
+.lista div{font-weight:700;font-size:50px;letter-spacing:.1em;opacity:0;margin:8px 0}
+.lista.check{left:110px;bottom:120px}
+.lista.check div{font-size:36px;letter-spacing:.08em;margin:10px 0;padding:8px 20px 8px 14px;background:var(--panel);border-left:3px solid var(--calmo)}
+.lista.check div b{color:var(--calmo);margin-right:16px;font-weight:500}
+.lista.final{bottom:150px}
+.lista.final div{font-size:60px;letter-spacing:.08em}
+.frase{left:0;right:0;bottom:88px;text-align:center;font-weight:500;font-size:34px;letter-spacing:.32em}
+.frase .linea{margin:16px auto 0}
+.titulo{left:120px;bottom:150px;font-weight:700;font-size:78px;letter-spacing:.06em}
+.marca{right:70px;bottom:60px;display:flex;align-items:center;gap:18px;font-weight:600;font-size:30px;letter-spacing:.32em}
+.marca img{width:64px;height:64px;border-radius:50%}
+.mapa{right:80px;top:70px;width:420px;height:540px;background:rgba(7,8,10,.52);border:1px solid rgba(233,228,218,.16);padding:20px}
+.mapa .cab{font-weight:500;font-size:18px;letter-spacing:.4em;opacity:.75}
+.mapa svg{width:380px;height:460px}
+.recuadro{right:80px;top:70px;width:560px;padding:22px 28px;background:var(--panel);border-top:2px solid var(--acento)}
+.recuadro .cab{font-weight:500;font-size:18px;letter-spacing:.42em;opacity:.7;margin-bottom:10px}
+.recuadro .it{white-space:nowrap;font-weight:600;font-size:27px;letter-spacing:.04em;margin:12px 0;opacity:0}
+.recuadro .it em{font-style:normal;color:var(--hueso);font-weight:700;margin-right:12px}
+.comparacion{left:120px;bottom:120px;display:flex;align-items:flex-end;gap:70px}
+.comparacion .lado{text-align:left}
+.comparacion .n{font-weight:700;font-size:120px;line-height:1}
+.comparacion .l{font-weight:500;font-size:20px;letter-spacing:.4em;margin-top:10px;opacity:.85}
+.comparacion .vs{font-weight:300;font-size:36px;letter-spacing:.2em;opacity:.6;padding-bottom:46px}
+.sello{right:110px;top:80px;width:auto;height:auto}
+.sello div{white-space:nowrap;padding:10px 24px;border:2px solid currentColor;font-weight:700;font-size:40px;letter-spacing:.2em;color:var(--hueso);background:var(--panel)}
+.sello.rojo div{color:var(--hueso);border-color:var(--acento)}
+.sello.verde div{color:var(--hueso);border-color:var(--calmo)}
+.tl{left:160px;right:160px;bottom:90px;height:150px;padding:0}
+.tl .eje{position:absolute;left:0;top:70px;height:2px;background:rgba(233,228,218,.7);width:0}
+.tl .m{position:absolute;top:8px;opacity:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tl .m i{display:block;width:14px;height:14px;border-radius:50%;background:var(--acento);margin:12px auto 12px}
+.tl .m.verde i{background:var(--calmo)}
+.tl .m b{display:block;font-weight:700;font-size:28px;letter-spacing:.18em;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.tl .m span{display:block;font-weight:500;font-size:19px;letter-spacing:.22em;opacity:.8;margin-top:4px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
+.fecha{left:120px;bottom:120px;font-weight:700;font-size:72px;letter-spacing:.1em}
+.fecha small{display:block;font-weight:500;font-size:22px;letter-spacing:.45em;opacity:.8;margin-top:8px}
+.cita{left:110px;bottom:100px;width:760px;padding:28px 36px;background:rgba(226,218,200,.90);color:#1b1713;font-family:'PLserif',serif;font-size:34px;line-height:1.35;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cita mark{background:linear-gradient(90deg,rgba(169,80,63,.28) 0,rgba(169,80,63,.28) var(--p,0%),transparent var(--p,0%));color:inherit;padding:0 3px}
+.cita .fuente{font-family:'PL';font-weight:500;font-size:16px;letter-spacing:.3em;margin-top:16px;color:#6b5d4b}
+.verde{color:var(--calmo)}.rojo{color:var(--hueso)}
 </style></head><body>
 <canvas id="gl" width="1920" height="1080"></canvas>
 <canvas id="atmc" width="1920" height="1080"></canvas>
@@ -160,7 +164,7 @@ const ags=$('#ags');
 function crearAg(a){
   const d=document.createElement('div');d.className='ag '+a.tipo;
   const T=a.tipo;
-  if(T==='palabras'){d.className='ag cifra sombra';d.textContent=a.texto;d.style.fontSize=Math.min(250,Math.round(1500/Math.max(4,a.texto.length)))+'px';d.style.whiteSpace='nowrap';}
+  if(T==='palabras'){d.className='ag cifra sombra';d.textContent=a.texto;d.style.fontSize=Math.min(140,Math.round(900/Math.max(4,a.texto.length)))+'px';d.style.whiteSpace='nowrap';}
   if(T==='rotulo'){d.classList.add('sombra');d.innerHTML=`${a.texto}<div class="linea"></div>`;}
   if(T==='ficha')d.innerHTML=`<div class="t1">${a.texto}</div><div class="t2">${a.sub||''}</div>`;
   if(T==='contador'){d.classList.add('sombra');d.innerHTML=`<div class="num ${a.color||''}">${a.de}</div><div class="lab">${a.lab||'SOBREVIVIENTES'}</div>`;}
@@ -177,11 +181,11 @@ function crearAg(a){
   if(T==='mapa')d.innerHTML=`<div class="cab">${a.cab||'ISLA AUCKLAND'}</div>
    <svg viewBox="0 0 560 680" width="560" height="680">
     <path d="M250 40 C300 30 330 70 320 120 C345 150 360 190 350 230 C380 260 375 300 352 330 C368 370 362 410 340 440 C352 480 340 520 318 548 C300 590 270 620 238 640 C215 610 205 570 210 530 C190 500 186 460 200 430 C182 395 186 355 205 325 C190 285 196 245 215 215 C200 175 208 130 228 100 C220 75 230 52 250 40 Z" fill="rgba(238,235,229,.08)" stroke="rgba(238,235,229,.75)" stroke-width="3"/>
-    <path class="ruta" d="M262 70 C330 200 330 380 262 590" fill="none" stroke="#EEEBE5" stroke-width="4"/>
-    <circle cx="262" cy="70" r="16" fill="#E5452F"/><circle cx="262" cy="590" r="16" fill="#45C27E"/>
-    <text x="300" y="62" fill="#E5452F" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">INVERCAULD</text>
-    <text x="96" y="630" fill="#45C27E" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">GRAFTON</text>
-    <g class="km" opacity="0">${(()=>{const L=a.distancia||'≈ 40 KM',fs=L.length>10?26:32,w=Math.min(540,L.length*fs*.72+50);return `<rect x="${280-w/2}" y="300" width="${w}" height="64" fill="#E5452F"/><text x="280" y="343" text-anchor="middle" fill="#07090b" font-family="PL" font-weight="800" font-size="${fs}" letter-spacing="2">${L}</text>`})()}</g>
+    <path class="ruta" d="M262 70 C330 200 330 380 262 590" fill="none" stroke="#E9E4DA" stroke-width="3" stroke-dasharray="0" opacity=".85"/>
+    <circle cx="262" cy="70" r="16" fill="#A9503F"/><circle cx="262" cy="590" r="16" fill="#B9B3A6"/>
+    <text x="300" y="62" fill="#E9E4DA" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">INVERCAULD</text>
+    <text x="96" y="630" fill="#E9E4DA" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">GRAFTON</text>
+    <g class="km" opacity="0">${(()=>{const L=a.distancia||'≈ 40 KM',fs=L.length>10?26:32,w=Math.min(540,L.length*fs*.72+50);return `<rect x="${280-w/2}" y="300" width="${w}" height="64" fill="#A9503F"/><text x="280" y="343" text-anchor="middle" fill="#E9E4DA" font-family="PL" font-weight="800" font-size="${fs}" letter-spacing="2">${L}</text>`})()}</g>
    </svg>`;
   ags.appendChild(d);a.el=d;
   if(T==='mapa'){const r=d.querySelector('.ruta');a.L=r.getTotalLength();r.style.strokeDasharray=`${a.L}`;r.style.strokeDashoffset=a.L;}
@@ -193,23 +197,23 @@ function animarAg(a,t,salida){
   if(t>=a.t){
     const p1=eo((t-a.t)/.6),T=a.tipo;
     if(T==='palabras'){o=p1;tr=`translateX(${(1-p1)*-40}px)`;el.style.letterSpacing=(0.3-0.24*p1)+'em';el.style.filter=`blur(${(1-p1)*10}px)`;}
-    else if(T==='rotulo'){o=p1;tr=`translateY(${(1-p1)*16}px)`;el.querySelector('.linea').style.width=(eio((t-a.t-.2)/.9)*420)+'px';}
+    else if(T==='rotulo'){o=p1;tr=`translateY(${(1-p1)*16}px)`;el.querySelector('.linea').style.width=(eio((t-a.t-.2)/.9)*260)+'px';}
     else if(T==='ficha'){o=p1;tr=`translateX(${(1-p1)*-60}px)`;}
-    else if(T==='contador'){o=p1;const q=eio((t-a.t-.35)/1.3);const n=Math.round(a.de+(a.a-a.de)*q);el.querySelector('.num').textContent=a.de===a.a?`${a.a}/${a.a}`:n;tr=`scale(${.9+.1*p1})`;}
+    else if(T==='contador'){o=p1;const q=eio((t-a.t-.35)/1.3);const n=Math.round(a.de+(a.a-a.de)*q);el.querySelector('.num').textContent=a.de===a.a?`${a.a}/${a.a}`:n;tr=`translateY(${(1-p1)*12}px)`;}
     else if(T==='lista'){o=1;el.querySelectorAll(':scope>div').forEach((d,i)=>{const pi=eo((t-a.ts[i])/.45);d.style.opacity=t>=a.ts[i]?pi:0;d.style.transform=`translateY(${(1-pi)*24}px)`;});}
     else if(T==='recuadro'){o=p1;tr=`translateX(${(1-p1)*50}px)`;el.querySelectorAll('.it').forEach((d,i)=>{const ti=(a.ts||[])[i]??a.t+.4+i*.7;const pi=eo((t-ti)/.45);d.style.opacity=t>=ti?pi:0;d.style.transform=`translateX(${(1-pi)*20}px)`;});}
     else if(T==='comparacion'){o=p1;const ls=el.querySelectorAll('.lado');ls[0].style.transform=`translateX(${(1-p1)*-80}px)`;const t2=(a.ts||[])[1]??a.t+.8;const p2=eo((t-t2)/.6);ls[1].style.opacity=t>=t2?p2:0;ls[1].style.transform=`translateX(${(1-p2)*80}px)`;el.querySelector('.vs').style.opacity=t>=t2?p2*.7:0;}
-    else if(T==='sello'){const q=cl((t-a.t)/.22);o=q;const s=2.4-1.4*eo(q);tr=`rotate(${-12+4*q}deg) scale(${s})`;}
+    else if(T==='sello'){const q=eo((t-a.t)/.5);o=q;tr=`translateY(${(1-q)*-12}px)`;}
     else if(T==='linea_tiempo'){o=p1;el.querySelector('.eje').style.width=(eio((t-a.t)/1.2)*100)+'%';el.querySelectorAll('.m').forEach((d,i)=>{const ti=(a.ts||[])[i]??a.t+.3+i*.8;const pi=eo((t-ti)/.5);d.style.opacity=t>=ti?pi:0;});}
     else if(T==='fecha'){o=p1;tr=`translateY(${(1-p1)*30}px)`;}
     else if(T==='cita'){o=p1;tr=`translateY(${(1-p1)*40}px) rotate(${-1.2+.6*p1}deg)`;el.style.setProperty('--p',(eio((t-a.t-.8)/1.4)*100)+'%');}
-    else if(T==='frase'){o=p1;el.querySelector('.linea').style.width=(eio((t-a.t-.3)/1)*520)+'px';}
-    else if(T==='titulo'){o=eo((t-a.t)/.9);tr=`scale(${1.08-.08*eo((t-a.t)/1.2)})`;el.style.filter=`blur(${(1-eo((t-a.t)/.7))*8}px)`;}
+    else if(T==='frase'){o=p1;el.querySelector('.linea').style.width=(eio((t-a.t-.3)/1)*300)+'px';}
+    else if(T==='titulo'){o=eo((t-a.t)/.9);tr=`translateY(${(1-eo((t-a.t)/1))*14}px)`;el.style.filter=`blur(${(1-eo((t-a.t)/.7))*6}px)`;}
     else if(T==='marca'){o=p1;tr=`translateY(${(1-p1)*14}px)`;}
     else if(T==='mapa'){o=p1;const r=el.querySelector('.ruta');r.style.strokeDashoffset=a.L*(1-eio((t-a.t-.5)/1.6));el.querySelector('.km').setAttribute('opacity',eo((t-a.t-1.9)/.4));tr=`translateX(${(1-p1)*50}px)`;}
   }
   el.style.opacity=o*(a.tipo==='marca'||a.tipo==='titulo'?cl((TL.duracion-t)/0.6):salida);
-  if(a.tipo==='sello')el.firstChild.style.transform=`translate(-50%,-50%) ${tr}`;else el.style.transform=tr;
+  el.style.transform=tr;
 }
 
 // ================= atmósfera =================

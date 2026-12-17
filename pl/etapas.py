@@ -135,17 +135,10 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", ""))
     if previo:
         return previo["prompt"]
-    tipos = {a.get("tipo") for a in escena.get("agregados", [])}
-    izq = bool(tipos & {"ficha", "palabras", "rotulo", "fecha", "cita"})
-    der = bool(tipos & {"contador", "recuadro", "mapa"})
-    if izq and der:
-        espacio = "keep the main subject small in the center, with calm empty areas on both the left and right thirds"
-    elif der:
-        espacio = "place the main subject in the left half and keep the right third calm and empty (sky, sea, wall)"
-    elif izq:
-        espacio = "place the main subject in the right half and keep the left third calm and empty"
-    elif tipos & {"lista", "titulo", "comparacion", "sello"}:
-        espacio = "keep the center of the frame darker and uncluttered, subjects towards the edges"
+    # los agregados viven en el tercio inferior y en la esquina superior derecha: ahí no puede haber caras
+    if escena.get("agregados"):
+        espacio = ("main subject in the upper two thirds of the frame, keep the lower third and the top-right "
+                   "corner calm and dark (ground, sea, shadow), no faces there")
     else:
         espacio = "classic cinematic composition"
     sistema = ("You write prompts for a photorealistic image model for a historical documentary. English only. "
@@ -153,7 +146,8 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     pedido = (f"Documentary: {ep.get('titulo', '')}\nNarration of this shot (Spanish): {escena['voz']}\n"
               f"Draft prompt: {base}\n\nRewrite it: concrete period-accurate details (clothing, tools, ships, light), "
               f"camera framing and lens, weather. Composition: {espacio}, because text will appear there. "
-              "Faces must never be where the text goes. No text, no logos, no modern objects, no gore, no blood, "
+              "Faces must never be in the lower third. Moody, sober, desaturated color grade. No text, no logos, "
+              "no modern objects, no gore, no blood, "
               "no dead bodies, no weapons pointed at people.")
     try:
         r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"prompt {escena['id']}")
