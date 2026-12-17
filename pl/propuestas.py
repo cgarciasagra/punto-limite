@@ -148,7 +148,8 @@ def cobertura_es(caso: str) -> dict:
     try:
         res = _get("search", part="id", q=caso, type="video", relevanceLanguage="es", publishedAfter=desde,
                    order="viewCount", maxResults=10)
-        vids = [v for v in _videos([i["id"]["videoId"] for i in res.get("items", [])]) if es_espanol(v)]
+        vids = [v for v in _videos([i["id"]["videoId"] for i in res.get("items", [])]) if es_espanol(v)
+                and _segundos(v.get("contentDetails", {}).get("duration", "")) >= 240]  # sin Shorts
         vistas = sorted((int(v.get("statistics", {}).get("viewCount", 0)) for v in vids), reverse=True)
         return {"videos": len(vids), "mayor": vistas[0] if vistas else 0,
                 "top": [v["snippet"]["title"] for v in vids[:3]]}
