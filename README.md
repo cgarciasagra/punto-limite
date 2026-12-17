@@ -38,12 +38,17 @@ La filmación se reparte en varios procesos (uno por núcleo) y después se une 
    videos de los últimos 60 días contra la mediana y el promedio de su canal.
 2. **Respondés ese mail** con `1`, `2` o `3`, o con `tema: ...` (un caso tuyo, con links si querés),
    o con `guion: ...` (tu propio guion). El sistema investiga, verifica con fuentes y arma guion y pauta.
-3. **Te llega el guion para aprobar** (Etapa 4). Se escribe por bloques con estructura fija: gancho (30-45 s) →
+3. **Ritmo: hasta 3 videos por semana.** Podés elegir varias propuestas a la vez (`1 y 3`).
+4. **Te llega el guion para aprobar** (Etapa 4), con link al **guion completo en texto** (`guion.txt`). Lo corregís
+   y respondés `guion:` pegando tu versión (sin borrar las marcas `[id]`), o `cambios: ...`, o `aprobar`. Se escribe por bloques con estructura fija: gancho (30-45 s) →
    contexto → primer giro → segundo giro/resolución → desenlace y cierre seco, ~300-350 palabras por bloque,
    sin relleno y con imagen, agregado y sonido por escena. Incluye: título, alternativa A/B, miniatura, guion y pauta de agregados.
    Respondés `aprobar` o `cambios: ...`.
 4. **Se produce el video.** Si la cuota gratis de imágenes del día no alcanza, queda en pausa y sigue solo a las 21:25.
 5. **Te llega el video para revisar.** Respondés `aprobar` o `cambios: ...`.
+
+**Buzón de temas:** hay un aviso fijo "📮 Buzón de temas": respondé su mail cuando quieras con `tema: ...` o `guion: ...`.
+Las producciones van **de a una por vez** (comparten la cuota gratis diaria): si aprobás otra, queda en cola y arranca sola.
 
 Sin esperar al lunes: **Actions → Proponer un tema o guion → Run workflow**, o **Etapa 1 · Propuestas de temas → Run workflow**.
 Solo se obedecen los comentarios del dueño del repositorio.

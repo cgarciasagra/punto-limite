@@ -300,7 +300,11 @@ def aprobacion_md(ep: dict, obs: list[str], verificacion: str, ruta_yaml: str) -
         son = " · ".join(x for x in [e.get("ambiente"), e.get("musica") and f"música {e['musica']}",
                                     *(f"golpe en «{g.split('@')[1]}»" for g in e.get("sonido", []))] if x) or "—"
         md.append(f"| {e['id']} | {img} ({e.get('movimiento')}, {e.get('atmosfera')}) | {ag} | {son} |")
-    md += ["", verificacion or "", "", f"Archivo del episodio: `{ruta_yaml}`"]
+    repo = os.environ.get("GITHUB_REPOSITORY", "cgarciasagra/punto-limite")
+    txt = os.path.join(os.path.dirname(ruta_yaml), "guion.txt")
+    md += ["", verificacion or "", "",
+           f"📄 **Guion completo en texto para corregir:** https://github.com/{repo}/blob/main/{txt} "
+           f"(botón de descarga arriba a la derecha) · Archivo del episodio: `{ruta_yaml}`"]
     return "\n".join(md)
 
 
@@ -319,6 +323,39 @@ def _desc_agregado(a: dict) -> str:
     return f"{t}: {a.get('texto', '')}"
 
 
+def guion_txt(ep: dict) -> str:
+    """El guion completo en texto, para corregir a mano. Las marcas [id] permiten devolverlo editado."""
+    lineas = [f"TÍTULO: {ep.get('titulo', '')}", f"ALTERNATIVA: {ep.get('titulo_b', '')}", "",
+              "Corregí el texto que quieras debajo de cada marca [entre corchetes]. No borres las marcas:",
+              "así el sistema sabe qué imagen y qué dato en pantalla va con cada parte.",
+              "Para devolverlo, respondé el mail con:  guion:  y pegá todo este texto.", ""]
+    for e in ep["escenas"]:
+        if e.get("capitulo"):
+            lineas += ["", f"===== {e['capitulo'].upper()} =====", ""]
+        lineas += [f"[{e['id']}]", e["voz"], ""]
+    return "\n".join(lineas).rstrip() + "\n"
+
+
+def aplicar_texto(ep: dict, texto: str) -> tuple[dict, list[str]]:
+    """Toma el guion editado con marcas [id] y reemplaza la narración de cada escena (imágenes y pauta quedan)."""
+    partes = re.split(r"^\s*\[([\w-]+)\]\s*$", texto, flags=re.M)
+    nuevos = {partes[k]: re.sub(r"=+.*?=+", "", partes[k + 1]).strip() for k in range(1, len(partes) - 1, 2)}
+    cambios, faltan = [], []
+    for e in ep["escenas"]:
+        if e["id"] in nuevos:
+            nuevo = re.sub(r"\s+", " ", nuevos[e["id"]]).strip()
+            if nuevo and nuevo != e["voz"]:
+                e["voz"] = nuevo
+                cambios.append(e["id"])
+        else:
+            faltan.append(e["id"])
+    obs = [f"Escenas corregidas por vos: {len(cambios)}."]
+    if faltan:
+        obs.append(f"No encontré estas marcas en tu texto y las dejé como estaban: {', '.join(faltan[:8])}"
+                   + ("…" if len(faltan) > 8 else ""))
+    return ep, obs
+
+
 def guardar(ep: dict, carpeta: str | None = None) -> str:
     carpeta = carpeta or os.path.join("episodios", slug(ep.get("titulo", "episodio")))
     os.makedirs(carpeta, exist_ok=True)
@@ -327,6 +364,7 @@ def guardar(ep: dict, carpeta: str | None = None) -> str:
     with open(ruta, "w", encoding="utf-8") as f:
         f.write("# Generado por Punto Límite (Etapas 2-4). Se puede editar a mano antes de aprobar.\n")
         yaml.safe_dump(limpio, f, allow_unicode=True, sort_keys=False, width=110)
+    open(os.path.join(carpeta, "guion.txt"), "w", encoding="utf-8").write(guion_txt(ep))
     return ruta
 
 
@@ -455,10 +493,23 @@ def main() -> None:
     ap.add_argument("--guion")
     ap.add_argument("--revisar")
     ap.add_argument("--cambios", default="")
+    ap.add_argument("--editado", help="archivo con el guion corregido por el dueño (con marcas [id])")
     ap.add_argument("--salida-md", default="aprobacion.md")
     a = ap.parse_args()
     urls = re.findall(r"https?://\S+", (a.tema or "") + (a.cambios or "") + (open(a.guion).read() if a.guion else ""))
 
+    if a.revisar and a.editado:
+        actual = yaml.safe_load(open(a.revisar, encoding="utf-8"))
+        ep, obs1 = aplicar_texto(actual, open(a.editado, encoding="utf-8").read())
+        obs = obs1 + validar(ep) + sorted(set(detectar_relleno(ep["escenas"])))[:5]
+        ruta = guardar(ep, os.path.dirname(a.revisar))
+        try:
+            verif = etapas.verificar(ep, os.path.dirname(ruta))
+        except ia.SinServicio as e:
+            verif = f"Verificación no disponible: {e}"
+        open(a.salida_md, "w", encoding="utf-8").write(aprobacion_md(ep, obs, verif, ruta))
+        print(ruta)
+        return
     if a.revisar:
         actual = yaml.safe_load(open(a.revisar, encoding="utf-8"))
         base = ("Aplicá estos CAMBIOS que pidió el dueño del canal al guion y la pauta, sin romper las reglas. "
