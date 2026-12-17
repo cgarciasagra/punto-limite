@@ -5,7 +5,7 @@ on:
     inputs:
       episodio:
         description: "Archivo del episodio"
-        default: "episodios/grafton/gancho.yaml"
+        default: "episodios/grafton/episodio.yaml"
       voz:
         description: "Voz principal (edge-tts)"
         default: "es-MX-JorgeNeural"
@@ -45,7 +45,7 @@ jobs:
           falta=0
           [ -n "$CF_ID" ] && echo "✅ CLOUDFLARE_ACCOUNT_ID" || { echo "❌ Falta CLOUDFLARE_ACCOUNT_ID"; falta=1; }
           [ -n "$CF_TOKEN" ] && echo "✅ CLOUDFLARE_API_TOKEN" || { echo "❌ Falta CLOUDFLARE_API_TOKEN"; falta=1; }
-          [ -n "$PEXELS" ] && echo "✅ PEXELS_API_KEY" || echo "➖ PEXELS_API_KEY (opcional) no está"
+          [ -n "$PEXELS" ] && echo "✅ PEXELS_API_KEY" || echo "➖ PEXELS_API_KEY no está (se usa Wikimedia Commons, sin clave)"
           for k in GEMINI GROQ OPENROUTER; do v="${k}_KEY"; [ -n "${!v}" ] && echo "✅ ${k}_API_KEY" || echo "➖ ${k}_API_KEY no está (su rol lo toma otro servicio)"; done
           if [ "$falta" = 1 ] && [ "${{ inputs.permitir_reemplazo }}" != "true" ]; then
             echo "::error::Sin las claves de Cloudflare el video sale con imágenes de reemplazo. Cargalas en Settings → Secrets and variables → Actions."
@@ -63,6 +63,18 @@ jobs:
           pip install -r requirements.txt
           python -m playwright install --with-deps chromium
 
+      - name: Modelo de profundidad en caché
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/punto-limite
+          key: depth-anything-v2-small-v1
+
+      - name: Bajar modelo de profundidad (una sola vez)
+        run: |
+          mkdir -p ~/.cache/punto-limite
+          F=~/.cache/punto-limite/depth_anything_v2_small.onnx
+          [ -f "$F" ] || curl -sSfL -o "$F" https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx || echo "::warning::No se pudo bajar el modelo de profundidad; se usa la estimación propia"
+
       - name: Modelos de recorte en caché
         uses: actions/cache@v4
         with:
@@ -75,6 +87,11 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           PL_GEMINI_MODELO: ${{ vars.PL_GEMINI_MODELO }}

@@ -1,7 +1,11 @@
 """Consigue la imagen de cada escena.
 
 Orden: Cloudflare FLUX.2 klein (16:9 nativo y con referencias de personaje)
--> Cloudflare FLUX.1 schnell -> Pexels -> imagen de reemplazo.
+-> Cloudflare FLUX.1 schnell -> Wikimedia Commons -> Pexels (si hay clave) -> imagen de reemplazo.
+
+Una escena también puede pedir una imagen REAL de archivo (grabado, mapa, documento, foto de época)
+con `imagen: {commons: "términos de búsqueda"}`: se busca primero en Wikimedia Commons, solo con
+licencias libres (dominio público, CC0, CC BY, CC BY-SA), y el crédito queda registrado para la descripción.
 Todas las imágenes salen en 1920x1080, recortadas al centro.
 
 Personajes fijos: cada personaje del episodio tiene un retrato de referencia
@@ -12,6 +16,7 @@ import base64
 import io
 import os
 import random
+import re
 import zlib
 
 import requests
@@ -130,6 +135,42 @@ def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red:
     return destino
 
 
+LICENCIAS_LIBRES = ("public domain", "pd", "cc0", "cc by", "cc-by", "cc by-sa", "cc-by-sa", "no restrictions")
+
+
+def commons(consulta: str, destino_credito: str | None = None) -> Image.Image | None:
+    """Busca en Wikimedia Commons una imagen horizontal con licencia libre. No necesita clave."""
+    if not consulta:
+        return None
+    try:
+        r = requests.get("https://commons.wikimedia.org/w/api.php", timeout=40,
+                         headers={"User-Agent": "PuntoLimite/1.0 (documental educativo; contacto via GitHub)"},
+                         params={"action": "query", "format": "json", "generator": "search", "gsrnamespace": 6,
+                                 "gsrsearch": f"{consulta} filetype:bitmap", "gsrlimit": 15, "prop": "imageinfo",
+                                 "iiprop": "url|size|extmetadata", "iiurlwidth": 1920})
+        paginas = sorted((r.json().get("query") or {}).get("pages", {}).values(), key=lambda p: p.get("index", 99))
+        for pg in paginas:
+            info = (pg.get("imageinfo") or [{}])[0]
+            meta = info.get("extmetadata") or {}
+            licencia = (meta.get("LicenseShortName") or {}).get("value", "")
+            if not any(l in licencia.lower() for l in LICENCIAS_LIBRES):
+                continue
+            if info.get("width", 0) < 900 or info.get("width", 0) < info.get("height", 1) * 1.05:
+                continue  # muy chica o vertical
+            url = info.get("thumburl") or info.get("url")
+            img = Image.open(io.BytesIO(requests.get(url, timeout=60, headers={
+                "User-Agent": "PuntoLimite/1.0"}).content))
+            if destino_credito:
+                autor = re.sub(r"<[^>]+>", "", (meta.get("Artist") or {}).get("value", "")).strip() or "Autor desconocido"
+                with open(destino_credito, "w", encoding="utf-8") as f:
+                    f.write(f"{pg.get('title', '').replace('File:', '')} · {autor} · {licencia} · "
+                            f"{info.get('descriptionurl', '')}")
+            return img
+    except Exception as e:  # noqa: BLE001
+        print(f"  Commons falló: {e}")
+    return None
+
+
 def pexels(consulta: str) -> Image.Image | None:
     clave = os.environ.get("PEXELS_API_KEY")
     if not clave or not consulta:
@@ -176,12 +217,20 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
     if not sin_red:
         quienes = escena.get("personajes") or []
         descr = "; ".join(f"{(personajes or {})[p]['descripcion']}" for p in quienes if p in (personajes or {}))
-        prompt = escena["imagen"]["prompt"]
+        prompt = escena["imagen"].get("prompt", "")
         if descr:
             prompt += f". Characters (keep identical to the reference images): {descr}"
         prompt += f", {estilo}"
         referencias = [refs[p] for p in quienes if refs and refs.get(p)]
-        img, origen = cloudflare(prompt, semilla_fija(escena["id"] + escena["imagen"]["prompt"] + str(variante or "")), referencias)
+        credito = destino + ".credito"
+        archivo = escena["imagen"].get("commons")
+        if archivo:  # imagen real de archivo pedida a propósito
+            img, origen = commons(archivo, credito), "commons"
+        if img is None and escena["imagen"].get("prompt"):
+            img, origen = cloudflare(prompt, semilla_fija(escena["id"] + escena["imagen"]["prompt"] + str(variante or "")),
+                                     referencias)
+        if img is None:
+            img, origen = commons(escena["imagen"].get("respaldo") or escena["imagen"].get("pexels", ""), credito), "commons"
         if img is None:
             img, origen = pexels(escena["imagen"].get("pexels", "")), "pexels"
     if img is None:

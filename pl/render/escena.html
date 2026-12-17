@@ -5,156 +5,273 @@
 @font-face{font-family:'PLserif';src:url('../../assets/fonts/CrimsonText-Regular.ttf')}
 *{margin:0;padding:0;box-sizing:border-box}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#07090b;font-family:'PL',sans-serif}
-.esc{position:absolute;inset:0;opacity:0;overflow:hidden}
-.esc img{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:50% 50%;will-change:transform}
-.grado{position:absolute;inset:0;filter:contrast(1.08) saturate(.74) brightness(.9) sepia(.08)}
-#vineta{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 45%,rgba(0,0,0,.62) 100%);pointer-events:none}
-#grano{position:absolute;inset:0;opacity:.11;mix-blend-mode:overlay}
-#atm{position:absolute;inset:0}
-.niebla{position:absolute;inset:-20%;opacity:0;background:radial-gradient(ellipse 40% 22% at 30% 60%,rgba(210,220,230,.20),transparent 70%),radial-gradient(ellipse 45% 25% at 72% 45%,rgba(210,220,230,.16),transparent 70%)}
+canvas{position:absolute;left:0;top:0}
+#grano{opacity:.10;mix-blend-mode:overlay}
+#flash{position:absolute;inset:0;background:#dfe8ff;opacity:0;mix-blend-mode:screen}
 .ag{position:absolute;opacity:0;color:#EEEBE5;will-change:transform,opacity}
-.cifra{left:150px;top:300px;font-weight:800;font-size:250px;letter-spacing:.06em;text-shadow:0 8px 40px rgba(0,0,0,.6)}
+.sombra{text-shadow:0 6px 34px rgba(0,0,0,.65),0 2px 6px rgba(0,0,0,.5)}
+.cifra{left:150px;top:300px;font-weight:800;font-size:250px;letter-spacing:.06em}
 .rotulo{left:156px;top:600px;font-weight:600;font-size:34px;letter-spacing:.42em}
-.rotulo .linea{height:4px;background:#E5452F;margin-top:22px;width:0}
+.linea{height:4px;background:#E5452F;margin-top:22px;width:0}
 .ficha{left:120px;top:110px;padding:26px 36px 26px 40px;background:rgba(8,10,12,.62);border-left:8px solid #E5452F;backdrop-filter:blur(3px)}
 .ficha .t1{font-weight:800;font-size:64px;letter-spacing:.14em}
 .ficha .t2{font-weight:500;font-size:28px;letter-spacing:.3em;margin-top:8px;opacity:.85}
-.contador{right:170px;top:330px;text-align:center}
-.contador .num{font-weight:800;font-size:300px;line-height:1;text-shadow:0 10px 50px rgba(0,0,0,.55)}
+.contador{right:170px;top:300px;text-align:center}
+.contador .num{font-weight:800;font-size:300px;line-height:1}
 .contador .lab{font-weight:600;font-size:30px;letter-spacing:.45em;margin-top:10px}
 .lista{left:0;right:0;top:330px;text-align:center}
-.lista div{font-weight:800;font-size:96px;letter-spacing:.12em;opacity:0;margin:12px 0;text-shadow:0 6px 30px rgba(0,0,0,.6)}
+.lista div{font-weight:800;font-size:96px;letter-spacing:.12em;opacity:0;margin:12px 0}
+.lista.check{left:140px;right:auto;top:230px;text-align:left}
+.lista.check div{font-size:62px;letter-spacing:.06em;margin:20px 0;padding:10px 26px 10px 18px;background:rgba(8,10,12,.55);border-left:6px solid #45C27E}
+.lista.check div b{color:#45C27E;margin-right:22px}
+.lista.final{top:300px}
+.lista.final div{font-size:104px;letter-spacing:.08em}
 .frase{left:0;right:0;top:820px;text-align:center;font-weight:700;font-size:58px;letter-spacing:.32em}
-.frase .linea{height:4px;width:0;margin:24px auto 0;background:#E5452F}
-.titulo{left:0;right:0;top:400px;text-align:center;font-weight:800;font-size:150px;letter-spacing:.05em;text-shadow:0 10px 60px rgba(0,0,0,.7)}
+.frase .linea{margin:24px auto 0}
+.titulo{left:0;right:0;top:400px;text-align:center;font-weight:800;font-size:150px;letter-spacing:.05em}
 .marca{right:80px;bottom:70px;display:flex;align-items:center;gap:22px;font-weight:800;font-size:40px;letter-spacing:.3em}
-.marca img{position:static;width:84px;height:84px;border-radius:50%}
+.marca img{width:84px;height:84px;border-radius:50%}
 .mapa{right:150px;top:150px;width:620px;height:780px;background:rgba(8,10,12,.70);border:2px solid rgba(238,235,229,.18);padding:30px}
 .mapa .cab{font-weight:600;font-size:26px;letter-spacing:.4em;opacity:.8}
+.recuadro{right:110px;top:130px;width:780px;padding:34px 40px;background:rgba(8,10,12,.66);border-top:6px solid #E5452F;backdrop-filter:blur(3px)}
+.recuadro .cab{font-weight:600;font-size:24px;letter-spacing:.42em;opacity:.7;margin-bottom:16px}
+.recuadro .it{white-space:nowrap;font-weight:700;font-size:36px;letter-spacing:.04em;margin:18px 0;opacity:0}
+.recuadro .it em{font-style:normal;color:#E5452F;font-weight:800;margin-right:14px}
+.comparacion{left:0;right:0;top:300px;display:flex;justify-content:center;align-items:center;gap:140px}
+.comparacion .lado{text-align:center;min-width:420px}
+.comparacion .n{font-weight:800;font-size:260px;line-height:1}
+.comparacion .l{font-weight:600;font-size:30px;letter-spacing:.42em;margin-top:14px}
+.comparacion .vs{font-weight:300;font-size:70px;letter-spacing:.2em;opacity:.7}
+.sello{left:50%;top:50%;width:0;height:0}
+.sello div{position:absolute;transform:translate(-50%,-50%);white-space:nowrap;padding:22px 52px;border:9px solid currentColor;font-weight:900;font-size:110px;letter-spacing:.12em;color:#E5452F;background:rgba(10,8,8,.25)}
+.sello.verde div{color:#45C27E}
+.tl{left:160px;right:160px;bottom:120px;height:190px;padding:0}
+.tl .eje{position:absolute;left:0;top:88px;height:5px;box-shadow:0 2px 14px rgba(0,0,0,.6);background:rgba(238,235,229,.85);width:0}
+.tl .m{position:absolute;top:18px;opacity:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
+.tl .m i{display:block;width:28px;height:28px;border-radius:50%;background:#E5452F;margin:12px auto 12px;box-shadow:0 0 18px rgba(229,69,47,.8)}
+.tl .m.verde i{background:#45C27E;box-shadow:0 0 18px rgba(69,194,126,.8)}
+.tl .m b{display:block;font-weight:800;font-size:38px;text-shadow:0 4px 20px rgba(0,0,0,.7);letter-spacing:.18em}
+.tl .m span{display:block;font-weight:600;font-size:26px;text-shadow:0 4px 20px rgba(0,0,0,.7);letter-spacing:.2em;opacity:.8;margin-top:6px}
+
+.fecha{left:150px;bottom:150px;font-weight:800;font-size:120px;letter-spacing:.1em}
+.fecha small{display:block;font-weight:600;font-size:30px;letter-spacing:.45em;opacity:.8;margin-top:8px}
+.cita{left:160px;top:250px;width:1000px;padding:46px 56px;background:rgba(236,228,210,.94);color:#1b1713;font-family:'PLserif',serif;font-size:50px;line-height:1.35;box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.cita mark{background:linear-gradient(90deg,rgba(229,186,47,.75) 0,rgba(229,186,47,.75) var(--p,0%),transparent var(--p,0%));color:inherit;padding:0 4px}
+.cita .fuente{font-family:'PL';font-weight:600;font-size:22px;letter-spacing:.3em;margin-top:26px;color:#6b5d4b}
 .verde{color:#45C27E}.rojo{color:#E5452F}
 </style></head><body>
-<div id="capas"></div>
-<canvas id="atmc" width="1920" height="1080" style="position:absolute;inset:0"></canvas>
-<div class="niebla" id="niebla"></div>
-<div id="vineta"></div>
+<canvas id="gl" width="1920" height="1080"></canvas>
+<canvas id="atmc" width="1920" height="1080"></canvas>
+<canvas id="bruma" width="1920" height="1080"></canvas>
+<div id="flash"></div>
 <canvas id="grano" width="960" height="540" style="width:1920px;height:1080px"></canvas>
 <div id="ags"></div>
 <script>
 const TL = window.TL;
 const $ = s => document.querySelector(s);
-const cl = (x,a=0,b=1)=>Math.max(a,Math.min(b,x));
-const eo = x=>1-Math.pow(1-cl(x),3);
-const eio = x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const FUNDIDO = 0.7;
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-cl(x),3);
+const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
+const FUNDIDO=0.8;
+const ruido=(x)=>{const i=Math.floor(x),f=x-i,h=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};return h(i)*(1-f*f*(3-2*f))+h(i+1)*(f*f*(3-2*f))};
 
-// ---- capas de imagen
-const capas = $('#capas');
-for (const e of TL.escenas){
-  const d=document.createElement('div');d.className='esc';d.id='e_'+e.id;
-  const g=document.createElement('div');g.className='grado';d.appendChild(g);
-  if (e.fondo && e.pp){
-    g.innerHTML=`<img class="bg" src="${e.fondo}"><img class="fg" src="${e.pp}">`;
-  } else {
-    g.innerHTML=`<img class="bg" src="${e.img}">`;
+// ================= WebGL: imagen + profundidad =================
+const gl=$('#gl').getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
+const VS=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
+const FS=`precision highp float;varying vec2 v;
+uniform sampler2D tx,dp,tx2,dp2;uniform float split,esc,dolly,foco,alfa,sat,con,bri,vig,hayDp;
+uniform vec2 off,par,sac;uniform vec3 tinte;
+vec3 muestra(sampler2D T,sampler2D D,vec2 uv){
+  vec2 c=uv;float d=foco;
+  if(hayDp>.5){for(int i=0;i<4;i++){d=texture2D(D,c).r;c=uv-(par+(uv-.5)*dolly)*(d-foco);}}
+  c=clamp(c,.001,.999);return texture2D(T,c).rgb;}
+void main(){
+  vec2 uv=(v-.5)/esc+.5-off+sac;
+  vec3 col;
+  if(split>.5){float lim=.5+(v.y-.5)*-.18;
+    if(v.x<lim) col=muestra(tx,dp,uv+vec2(.2,0.)); else col=muestra(tx2,dp2,uv-vec2(.2,0.));
+    float b=smoothstep(.004,0.,abs(v.x-lim));col=mix(col,vec3(.93,.92,.9),b*.85);}
+  else col=muestra(tx,dp,uv);
+  float l=dot(col,vec3(.299,.587,.114));
+  col=mix(vec3(l),col,sat);col=(col-.5)*con+.5;col*=bri*tinte;
+  float r=length((v-.5)*vec2(1.,.75));col*=1.-vig*smoothstep(.35,.85,r);
+  gl_FragColor=vec4(clamp(col,0.,1.),alfa);}`;
+function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(o);return o}
+const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
+const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
+const ap=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
+const U={};for(const n of['tx','dp','tx2','dp2','split','esc','dolly','foco','alfa','sat','con','bri','vig','hayDp','off','par','sac','tinte'])U[n]=gl.getUniformLocation(prog,n);
+gl.uniform1i(U.tx,0);gl.uniform1i(U.dp,1);gl.uniform1i(U.tx2,2);gl.uniform1i(U.dp2,3);
+gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+const negro=(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));return t})();
+const imgs={};let pendientes=0;
+function cargar(u){if(!u||imgs[u])return;pendientes++;const i=new Image();i.onload=i.onerror=()=>{pendientes--;};i.src=u;imgs[u]={el:i,tex:null};}
+for(const e of TL.escenas){cargar(e.img);cargar(e.prof);cargar(e.img2);cargar(e.prof2);}
+function tex(u){if(!u)return negro;const o=imgs[u];if(!o||!o.el.complete||!o.el.naturalWidth)return negro;
+  if(!o.tex){o.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o.tex);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.el);}
+  return o.tex;}
+function liberar(t){for(const e of TL.escenas){if(t>e.fin+2||t<e.ini-6){for(const u of[e.img,e.prof,e.img2,e.prof2]){const o=u&&imgs[u];if(o&&o.tex){gl.deleteTexture(o.tex);o.tex=null;}}}}}
+
+// Tono por clima de la escena
+const TONOS={frio:[.92,.98,1.08],calido:[1.10,.98,.84],neutro:[1,1,1],noche:[.82,.9,1.12],gris:[.97,.99,1.02]};
+
+// Cámara: zoom/paneo + parallax por profundidad
+function camara(e,p,t){
+  const k=eio(p);let esc=1.06,off=[0,0],par=[0,0],dolly=0;
+  const A=e.intensidad||1;
+  switch(e.mov){
+    case 'zoom_in':esc=1.04+.07*k*A;dolly=.05*k*A;break;
+    case 'zoom_out':esc=1.11-.07*k*A;dolly=.05*(1-k)*A;break;
+    case 'pan_derecha':esc=1.09;off=[(.025-.05*k)*A,0];par=[(.026-.052*k)*A,0];break;
+    case 'pan_izquierda':esc=1.09;off=[(-.025+.05*k)*A,0];par=[(-.026+.052*k)*A,0];break;
+    case 'grua':esc=1.08;off=[0,(.02-.04*k)*A];par=[0,(.014-.028*k)*A];break;
+    case 'orbita':esc=1.08;par=[.022*Math.sin(k*2.2-1.1)*A,.006*Math.cos(k*2.2)*A];dolly=.02*k*A;break;
+    default:esc=1.05+.03*k;
   }
-  capas.appendChild(d); e.el=d;
+  // respiración de cámara en mano, muy leve
+  par[0]+=.0025*Math.sin(t*.43+e.ini);par[1]+=.0018*Math.sin(t*.31+e.ini*2);
+  return{esc,off,par,dolly};
+}
+function dibujar(e,vis,t){
+  const p=cl((t-e.ini+FUNDIDO/2)/(e.fin-e.ini+FUNDIDO));const c=camara(e,p,t);
+  let sac=[0,0];if(e.atm==='tormenta'||e.sacudida){const f=e.atm==='tormenta'?.004:.0025;sac=[f*(ruido(t*9)-.5),f*(ruido(t*11+40)-.5)];}
+  let bri=e.brillo||1;if(e.atm==='brasas'||e.atm==='fuego')bri*=.93+.12*ruido(t*7)+.04*ruido(t*19);
+  const tono=TONOS[e.tono]||TONOS.neutro;
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex(e.img));
+  gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex(e.prof));
+  gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex(e.img2||e.img));
+  gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tex(e.prof2||e.prof));
+  gl.uniform1f(U.split,e.img2?1:0);gl.uniform1f(U.esc,c.esc);gl.uniform1f(U.dolly,c.dolly);gl.uniform1f(U.foco,e.foco??.35);
+  gl.uniform1f(U.alfa,vis);gl.uniform1f(U.sat,e.saturacion??.72);gl.uniform1f(U.con,1.1);gl.uniform1f(U.bri,bri*.95);gl.uniform1f(U.vig,.55);
+  gl.uniform1f(U.hayDp,e.prof?1:0);gl.uniform2f(U.off,c.off[0],c.off[1]);gl.uniform2f(U.par,c.par[0],c.par[1]);gl.uniform2f(U.sac,sac[0],sac[1]);
+  gl.uniform3f(U.tinte,tono[0],tono[1],tono[2]);
+  gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }
 
-// ---- agregados
-const ags = $('#ags');
+// ================= agregados =================
+const ags=$('#ags');
 function crearAg(a){
-  const d=document.createElement('div'); d.className='ag '+a.tipo;
-  if(a.tipo==='palabras') { d.className='ag cifra'; d.textContent=a.texto; }
-  if(a.tipo==='rotulo') d.innerHTML=`${a.texto}<div class="linea"></div>`;
-  if(a.tipo==='ficha') d.innerHTML=`<div class="t1">${a.texto}</div><div class="t2">${a.sub||''}</div>`;
-  if(a.tipo==='contador') d.innerHTML=`<div class="num ${a.color}">${a.de}</div><div class="lab">SOBREVIVIENTES</div>`;
-  if(a.tipo==='lista') d.innerHTML=a.items.map(i=>`<div>${i}</div>`).join('');
-  if(a.tipo==='frase') d.innerHTML=`${a.texto}<div class="linea"></div>`;
-  if(a.tipo==='titulo') d.textContent=a.texto;
-  if(a.tipo==='marca') d.innerHTML=`<img src="${TL.logo}">PUNTO LÍMITE`;
-  if(a.tipo==='mapa') d.innerHTML=`<div class="cab">ISLA AUCKLAND</div>
+  const d=document.createElement('div');d.className='ag '+a.tipo;
+  const T=a.tipo;
+  if(T==='palabras'){d.className='ag cifra sombra';d.textContent=a.texto;d.style.fontSize=Math.min(250,Math.round(1500/Math.max(4,a.texto.length)))+'px';d.style.whiteSpace='nowrap';}
+  if(T==='rotulo'){d.classList.add('sombra');d.innerHTML=`${a.texto}<div class="linea"></div>`;}
+  if(T==='ficha')d.innerHTML=`<div class="t1">${a.texto}</div><div class="t2">${a.sub||''}</div>`;
+  if(T==='contador'){d.classList.add('sombra');d.innerHTML=`<div class="num ${a.color||''}">${a.de}</div><div class="lab">${a.lab||'SOBREVIVIENTES'}</div>`;}
+  if(T==='lista'){d.classList.add('sombra');if(a.estilo)d.classList.add(a.estilo);d.innerHTML=a.items.map(i=>a.estilo==='check'?`<div><b>✔</b>${i}</div>`:`<div>${i}</div>`).join('');}
+  if(T==='frase'){d.classList.add('sombra');d.innerHTML=`${a.texto}<div class="linea"></div>`;}
+  if(T==='titulo'){d.classList.add('sombra');d.textContent=a.texto;}
+  if(T==='marca')d.innerHTML=`<img src="${TL.logo}">PUNTO LÍMITE`;
+  if(T==='recuadro')d.innerHTML=`<div class="cab">${a.cab||''}</div>`+a.items.map(i=>`<div class="it">${i.replace(/^(\S+)/,'<em>$1</em>')}</div>`).join('');
+  if(T==='comparacion')d.innerHTML=`<div class="lado"><div class="n ${a.izq.color||''}">${a.izq.num}</div><div class="l">${a.izq.lab}</div></div><div class="vs">VS</div><div class="lado"><div class="n ${a.der.color||''}">${a.der.num}</div><div class="l">${a.der.lab}</div></div>`;
+  if(T==='sello'){d.className='ag sello '+(a.color||'');d.innerHTML=`<div>${a.texto}</div>`;}
+  if(T==='linea_tiempo'){d.className='ag tl';d.innerHTML=`<div class="eje"></div>`+a.marcas.map((m,i)=>`<div class="m ${m.color||''}" style="left:${m.x}%"><b>${m.t}</b><i></i><span>${m.txt||''}</span></div>`).join('');}
+  if(T==='fecha'){d.classList.add('sombra');d.innerHTML=`${a.texto}<small>${a.sub||''}</small>`;}
+  if(T==='cita')d.innerHTML=`<div>${a.texto.replace(/\[(.+?)\]/,'<mark>$1</mark>')}</div><div class="fuente">${a.fuente||''}</div>`;
+  if(T==='mapa')d.innerHTML=`<div class="cab">${a.cab||'ISLA AUCKLAND'}</div>
    <svg viewBox="0 0 560 680" width="560" height="680">
     <path d="M250 40 C300 30 330 70 320 120 C345 150 360 190 350 230 C380 260 375 300 352 330 C368 370 362 410 340 440 C352 480 340 520 318 548 C300 590 270 620 238 640 C215 610 205 570 210 530 C190 500 186 460 200 430 C182 395 186 355 205 325 C190 285 196 245 215 215 C200 175 208 130 228 100 C220 75 230 52 250 40 Z" fill="rgba(238,235,229,.08)" stroke="rgba(238,235,229,.75)" stroke-width="3"/>
-    <path id="ruta" d="M262 70 C330 200 330 380 262 590" fill="none" stroke="#EEEBE5" stroke-width="4" stroke-dasharray="14 12"/>
+    <path class="ruta" d="M262 70 C330 200 330 380 262 590" fill="none" stroke="#EEEBE5" stroke-width="4"/>
     <circle cx="262" cy="70" r="16" fill="#E5452F"/><circle cx="262" cy="590" r="16" fill="#45C27E"/>
     <text x="300" y="62" fill="#E5452F" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">INVERCAULD</text>
     <text x="96" y="630" fill="#45C27E" font-family="PL" font-weight="700" font-size="26" letter-spacing="4">GRAFTON</text>
-    <g id="km" opacity="0"><rect x="330" y="300" width="190" height="64" fill="#E5452F"/><text x="425" y="343" text-anchor="middle" fill="#07090b" font-family="PL" font-weight="800" font-size="34" letter-spacing="2">≈ 40 KM</text></g>
+    <g class="km" opacity="0">${(()=>{const L=a.distancia||'≈ 40 KM',fs=L.length>10?26:32,w=Math.min(540,L.length*fs*.72+50);return `<rect x="${280-w/2}" y="300" width="${w}" height="64" fill="#E5452F"/><text x="280" y="343" text-anchor="middle" fill="#07090b" font-family="PL" font-weight="800" font-size="${fs}" letter-spacing="2">${L}</text>`})()}</g>
    </svg>`;
-  ags.appendChild(d); a.el=d;
-  if(a.tipo==='mapa'){ const r=d.querySelector('#ruta'); a.L=r.getTotalLength(); r.style.strokeDasharray=`${a.L}`; r.style.strokeDashoffset=a.L; }
+  ags.appendChild(d);a.el=d;
+  if(T==='mapa'){const r=d.querySelector('.ruta');a.L=r.getTotalLength();r.style.strokeDasharray=`${a.L}`;r.style.strokeDashoffset=a.L;}
 }
-for (const e of TL.escenas) for (const a of e.agregados) crearAg(a);
+for(const e of TL.escenas)for(const a of e.agregados)crearAg(a);
 
-// ---- grano precalculado
-const gr=$('#grano').getContext('2d'); const tiles=[];
-for(let k=0;k<6;k++){const im=gr.createImageData(960,540);for(let i=0;i<im.data.length;i+=4){const v=Math.random()*255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}tiles.push(im)}
-
-// ---- atmósfera
-const at=$('#atmc').getContext('2d');
-function lluvia(t,int){
-  at.strokeStyle=`rgba(210,220,235,${.22*int})`;at.lineWidth=1.6;at.beginPath();
-  for(let i=0;i<260;i++){const s=(i*7919)%1920, v=900+(i*31)%600;
-    const x=(s+t*180)%2100-90, y=((i*577)%1080+t*v)%1180-50; at.moveTo(x,y);at.lineTo(x-14,y+46);} at.stroke();
-}
-function brasas(t,int){
-  for(let i=0;i<70;i++){const sp=40+(i*13)%60; const x=(i*271)%1920+Math.sin(t*1.3+i)*30; const y=1100-((t*sp+i*97)%1200);
-    const a=int*(.35+.65*Math.abs(Math.sin(t*3+i))); at.fillStyle=`rgba(255,${120+(i*7)%80},40,${a*.8})`;
-    at.beginPath();at.arc(x,y,1.6+(i%3),0,7);at.fill();}
-}
-
-function mov(e,p,f){
-  // p: progreso 0..1 ; f: factor de capa (fondo .6, primer plano 1.4)
-  let s=1.1,x=0,y=0;
-  if(e.mov==='zoom_in'){s=1.05+.13*p*f;}
-  else if(e.mov==='zoom_out'){s=1.18-.13*p*f;}
-  else if(e.mov==='pan_derecha'){s=1.14;x=(-55+110*p)*f;}
-  else if(e.mov==='pan_izquierda'){s=1.14;x=(55-110*p)*f;}
-  return `translate(${x}px,${y}px) scale(${s})`;
-}
-
-function aparecer(a,t,dur=.55,dy=30){const p=eo((t-a.t)/dur);return p}
-
-function render(t){
-  at.clearRect(0,0,1920,1080);
-  let niebla=0;
-  for(const e of TL.escenas){
-    const vis = cl((t-(e.ini-FUNDIDO/2))/FUNDIDO) * cl(((e.fin+FUNDIDO/2)-t)/FUNDIDO);
-    e.el.style.opacity=vis;
-    if(vis<=0){ for(const a of e.agregados) a.el.style.opacity=0; continue; }
-    const p=cl((t-e.ini+FUNDIDO/2)/(e.fin-e.ini+FUNDIDO));
-    const bg=e.el.querySelector('.bg'), fg=e.el.querySelector('.fg');
-    if(fg){ bg.style.transform=mov(e,eio(p),.55)+' scale(1.03)'; bg.style.filter='blur(1.2px)'; fg.style.transform=mov(e,eio(p),1.45); }
-    else bg.style.transform=mov(e,eio(p),1);
-    if(e.atm==='lluvia'||e.atm==='tormenta') lluvia(t,vis);
-    if(e.atm==='brasas') brasas(t,vis);
-    if(e.atm==='niebla') niebla=Math.max(niebla,vis);
-    if(e.atm==='tormenta') {}
-    // agregados de la escena: aparecen en su momento y se van al cerrar la escena
-    const salida = cl((e.fin+0.15-t)/0.45);
-    for(const a of e.agregados){
-      const el=a.el; let o=0, tr='';
-      if(t>=a.t){
-        const p1=eo((t-a.t)/.6);
-        if(a.tipo==='palabras'){ o=p1; tr=`translateX(${(1-p1)*-40}px)`; el.style.letterSpacing=(0.3-0.24*p1)+'em'; el.style.filter=`blur(${(1-p1)*10}px)`; }
-        else if(a.tipo==='rotulo'){ o=p1; tr=`translateY(${(1-p1)*16}px)`; el.querySelector('.linea').style.width=(eio((t-a.t-.2)/.9)*420)+'px'; }
-        else if(a.tipo==='ficha'){ o=p1; tr=`translateX(${(1-p1)*-60}px)`; }
-        else if(a.tipo==='contador'){ o=p1; const q=eio((t-a.t-.35)/1.3); const n=Math.round(a.de+(a.a-a.de)*q);
-            el.querySelector('.num').textContent = a.de===a.a ? `${a.a}/${a.a}` : n; tr=`scale(${.9+.1*p1})`; }
-        else if(a.tipo==='lista'){ o=1; const ds=el.querySelectorAll('div'); ds.forEach((d,i)=>{const pi=eo((t-a.ts[i])/.45); d.style.opacity=t>=a.ts[i]?pi:0; d.style.transform=`translateY(${(1-pi)*24}px)`;}); }
-        else if(a.tipo==='frase'){ o=p1; el.querySelector('.linea').style.width=(eio((t-a.t-.3)/1)*520)+'px'; }
-        else if(a.tipo==='titulo'){ o=eo((t-a.t)/.9); tr=`scale(${1.08-.08*eo((t-a.t)/1.2)})`; el.style.filter=`blur(${(1-eo((t-a.t)/.7))*8}px)`; }
-        else if(a.tipo==='marca'){ o=p1; tr=`translateY(${(1-p1)*14}px)`; }
-        else if(a.tipo==='mapa'){ o=p1; const r=el.querySelector('#ruta'); r.style.strokeDashoffset=a.L*(1-eio((t-a.t-.5)/1.6)); el.querySelector('#km').setAttribute('opacity',eo((t-a.t-1.9)/.4)); tr=`translateX(${(1-p1)*50}px)`; }
-      }
-      el.style.opacity = o * (a.tipo==='marca'||a.tipo==='titulo' ? cl((TL.duracion-t)/0.6) : salida);
-      el.style.transform = tr;
-    }
+function animarAg(a,t,salida){
+  const el=a.el;let o=0,tr='';
+  if(t>=a.t){
+    const p1=eo((t-a.t)/.6),T=a.tipo;
+    if(T==='palabras'){o=p1;tr=`translateX(${(1-p1)*-40}px)`;el.style.letterSpacing=(0.3-0.24*p1)+'em';el.style.filter=`blur(${(1-p1)*10}px)`;}
+    else if(T==='rotulo'){o=p1;tr=`translateY(${(1-p1)*16}px)`;el.querySelector('.linea').style.width=(eio((t-a.t-.2)/.9)*420)+'px';}
+    else if(T==='ficha'){o=p1;tr=`translateX(${(1-p1)*-60}px)`;}
+    else if(T==='contador'){o=p1;const q=eio((t-a.t-.35)/1.3);const n=Math.round(a.de+(a.a-a.de)*q);el.querySelector('.num').textContent=a.de===a.a?`${a.a}/${a.a}`:n;tr=`scale(${.9+.1*p1})`;}
+    else if(T==='lista'){o=1;el.querySelectorAll(':scope>div').forEach((d,i)=>{const pi=eo((t-a.ts[i])/.45);d.style.opacity=t>=a.ts[i]?pi:0;d.style.transform=`translateY(${(1-pi)*24}px)`;});}
+    else if(T==='recuadro'){o=p1;tr=`translateX(${(1-p1)*50}px)`;el.querySelectorAll('.it').forEach((d,i)=>{const ti=(a.ts||[])[i]??a.t+.4+i*.7;const pi=eo((t-ti)/.45);d.style.opacity=t>=ti?pi:0;d.style.transform=`translateX(${(1-pi)*20}px)`;});}
+    else if(T==='comparacion'){o=p1;const ls=el.querySelectorAll('.lado');ls[0].style.transform=`translateX(${(1-p1)*-80}px)`;const t2=(a.ts||[])[1]??a.t+.8;const p2=eo((t-t2)/.6);ls[1].style.opacity=t>=t2?p2:0;ls[1].style.transform=`translateX(${(1-p2)*80}px)`;el.querySelector('.vs').style.opacity=t>=t2?p2*.7:0;}
+    else if(T==='sello'){const q=cl((t-a.t)/.22);o=q;const s=2.4-1.4*eo(q);tr=`rotate(${-12+4*q}deg) scale(${s})`;}
+    else if(T==='linea_tiempo'){o=p1;el.querySelector('.eje').style.width=(eio((t-a.t)/1.2)*100)+'%';el.querySelectorAll('.m').forEach((d,i)=>{const ti=(a.ts||[])[i]??a.t+.3+i*.8;const pi=eo((t-ti)/.5);d.style.opacity=t>=ti?pi:0;});}
+    else if(T==='fecha'){o=p1;tr=`translateY(${(1-p1)*30}px)`;}
+    else if(T==='cita'){o=p1;tr=`translateY(${(1-p1)*40}px) rotate(${-1.2+.6*p1}deg)`;el.style.setProperty('--p',(eio((t-a.t-.8)/1.4)*100)+'%');}
+    else if(T==='frase'){o=p1;el.querySelector('.linea').style.width=(eio((t-a.t-.3)/1)*520)+'px';}
+    else if(T==='titulo'){o=eo((t-a.t)/.9);tr=`scale(${1.08-.08*eo((t-a.t)/1.2)})`;el.style.filter=`blur(${(1-eo((t-a.t)/.7))*8}px)`;}
+    else if(T==='marca'){o=p1;tr=`translateY(${(1-p1)*14}px)`;}
+    else if(T==='mapa'){o=p1;const r=el.querySelector('.ruta');r.style.strokeDashoffset=a.L*(1-eio((t-a.t-.5)/1.6));el.querySelector('.km').setAttribute('opacity',eo((t-a.t-1.9)/.4));tr=`translateX(${(1-p1)*50}px)`;}
   }
-  $('#niebla').style.opacity=niebla*.9; $('#niebla').style.transform=`translateX(${Math.sin(t*.15)*60}px)`;
+  el.style.opacity=o*(a.tipo==='marca'||a.tipo==='titulo'?cl((TL.duracion-t)/0.6):salida);
+  if(a.tipo==='sello')el.firstChild.style.transform=`translate(-50%,-50%) ${tr}`;else el.style.transform=tr;
+}
+
+// ================= atmósfera =================
+const at=$('#atmc').getContext('2d');
+function lluvia(t,int,fuerte){
+  at.strokeStyle=`rgba(210,220,235,${(fuerte?.3:.2)*int})`;at.lineWidth=fuerte?1.9:1.5;at.beginPath();
+  const n=fuerte?420:240;
+  for(let i=0;i<n;i++){const s=(i*7919)%1920,v=1100+(i*31)%700;const x=(s+t*(fuerte?420:180))%2200-140,y=((i*577)%1080+t*v)%1180-50;at.moveTo(x,y);at.lineTo(x-(fuerte?30:14),y+(fuerte?60:46));}
+  at.stroke();
+}
+function brasas(t,int){for(let i=0;i<80;i++){const sp=40+(i*13)%60;const x=(i*271)%1920+Math.sin(t*1.3+i)*30;const y=1100-((t*sp+i*97)%1200);
+  const a=int*(.35+.65*Math.abs(Math.sin(t*3+i)));at.fillStyle=`rgba(255,${120+(i*7)%80},40,${a*.8})`;at.beginPath();at.arc(x,y,1.6+(i%3),0,7);at.fill();}}
+function polvo(t,int){for(let i=0;i<90;i++){const x=((i*397)%1920+t*(8+i%7))%1960-20;const y=((i*613)%1080+Math.sin(t*.4+i)*40);const a=int*.25*(.5+.5*Math.sin(t*.8+i));
+  at.fillStyle=`rgba(255,240,210,${a})`;at.beginPath();at.arc(x,y,1+(i%2),0,7);at.fill();}}
+function rocio(t,int){for(let i=0;i<140;i++){const x=((i*733)%1920+t*(90+(i%9)*20))%2000-40;const y=((i*211)%1080+Math.sin(t*1.7+i)*20+t*12)%1080;
+  at.fillStyle=`rgba(230,240,250,${int*.18})`;at.fillRect(x,y,2.2,1.4);}}
+
+// bruma: textura de ruido suave generada una vez, dos capas a distinta velocidad
+const br=$('#bruma').getContext('2d');
+const capaBruma=(()=>{const c=document.createElement('canvas');c.width=1280;c.height=720;const x=c.getContext('2d');
+  for(let i=0;i<70;i++){const cx=(i*389)%1280,cy=200+(i*157)%420,r=120+(i*53)%220;const g=x.createRadialGradient(cx,cy,0,cx,cy,r);
+    g.addColorStop(0,'rgba(215,224,232,.085)');g.addColorStop(1,'rgba(215,224,232,0)');x.fillStyle=g;x.fillRect(cx-r,cy-r,2*r,2*r);}
+  return c;})();
+function bruma(t,int){if(int<=0)return;br.globalAlpha=int;
+  const a=(t*14)%2560,b=(t*26)%2560;
+  br.drawImage(capaBruma,-a,0,2560,1440);br.drawImage(capaBruma,2560-a,0,2560,1440);
+  br.globalAlpha=int*.7;br.drawImage(capaBruma,-b,120,2560,1300);br.drawImage(capaBruma,2560-b,120,2560,1300);br.globalAlpha=1;}
+
+// grano
+const gr=$('#grano').getContext('2d');const tiles=[];
+for(let k=0;k<6;k++){const im=gr.createImageData(960,540);let s=k*9973+1;for(let i=0;i<im.data.length;i+=4){s=(s*16807)%2147483647;const v=s%255;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}tiles.push(im)}
+
+// ================= cuadro =================
+function render(t){
+  liberar(t);
+  gl.clearColor(.027,.035,.043,1);gl.clear(gl.COLOR_BUFFER_BIT);
+  at.clearRect(0,0,1920,1080);br.clearRect(0,0,1920,1080);
+  let nb=0,flash=0;
+  const activas=[];
+  for(const e of TL.escenas){
+    const vis=cl((t-(e.ini-FUNDIDO/2))/FUNDIDO)*cl(((e.fin+FUNDIDO/2)-t)/FUNDIDO);
+    if(vis<=0){for(const a of e.agregados)a.el.style.opacity=0;continue;}
+    activas.push([e,vis]);
+  }
+  // la que sale se dibuja opaca abajo y la que entra encima con su transparencia
+  activas.sort((x,y)=>x[0].ini-y[0].ini);
+  activas.forEach(([e,vis],i)=>{
+    dibujar(e,i===0?1:vis,t);
+    const A=e.atm;
+    if(A==='lluvia')lluvia(t,vis,false);
+    if(A==='tormenta'){lluvia(t,vis,true);const fl=Math.max(0,Math.sin(t*1.7+e.ini)*Math.sin(t*5.3))**12;flash=Math.max(flash,fl*vis*.55);}
+    if(A==='brasas'||A==='fuego')brasas(t,vis);
+    if(A==='interior')polvo(t,vis);
+    if(A==='mar')rocio(t,vis);
+    if(A==='niebla'||A==='bruma'||A==='mar'||A==='tormenta')nb=Math.max(nb,vis*(A==='mar'?.4:A==='tormenta'?.45:A==='bruma'?.75:.6));
+    const salida=cl((e.fin+0.15-t)/0.45);
+    for(const a of e.agregados)animarAg(a,t,salida);
+  });
+  bruma(t,nb);
+  $('#flash').style.opacity=flash;
   gr.putImageData(tiles[Math.floor(t*24)%6],0,0);
 }
 window.render=render;
-window.listo=true;
+const esperar=()=>{if(pendientes>0)return setTimeout(esperar,50);
+  // sube a la GPU las texturas de arranque para que el primer cuadro no salga negro
+  window.listo=true;};
+document.fonts.ready.then(esperar);
 </script>
 </body></html>

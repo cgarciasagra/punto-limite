@@ -84,7 +84,7 @@ def capitulos(frases: list, duracion: float) -> list[tuple[float, str]]:
     return limpios if len(limpios) >= 3 else []
 
 
-def ficha_youtube(ep: dict, frases: list, duracion: float, destino: str) -> None:
+def ficha_youtube(ep: dict, frases: list, duracion: float, destino: str, creditos: list | None = None) -> None:
     pub = ep.get("publicacion") or {}
     caps = capitulos(frases, duracion)
     fuentes = ep.get("fuentes") or []
@@ -98,8 +98,10 @@ def ficha_youtube(ep: dict, frases: list, duracion: float, destino: str) -> None
         lineas += ["CAPÍTULOS"] + [f"{_mmss(t)} {n}" for t, n in caps] + [""]
     if fuentes:
         lineas += ["FUENTES"] + [f"• {f}" for f in fuentes] + [""]
+    if creditos:
+        lineas += ["IMÁGENES DE ARCHIVO (Wikimedia Commons)"] + [f"• {c}" for c in creditos] + [""]
     lineas += ["Las imágenes de este documental son reconstrucciones creadas con inteligencia artificial "
-               "a partir de los relatos de época; los documentos, mapas y grabados son reales.", ""]
+               "a partir de los relatos de época; los grabados, mapas y documentos de archivo son reales.", ""]
     if pub.get("hashtags"):
         lineas += [" ".join(pub["hashtags"][:3])]
     lineas += ["```", ""]

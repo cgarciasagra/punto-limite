@@ -32,6 +32,9 @@ ROLES = {
 
 MODELOS = {
     "gemini": [m for m in [os.environ.get("PL_GEMINI_MODELO"), "gemini-flash-latest", "gemini-flash-lite-latest"] if m],
+    # para verificar datos y revisar imágenes se prueba primero el modelo más capaz; si el plan gratis no
+    # lo incluye (404/429) se pasa solo al siguiente
+    "gemini_pro": [m for m in [os.environ.get("PL_GEMINI_MODELO_PRO"), "gemini-pro-latest"] if m],
     "groq": [m for m in [os.environ.get("PL_GROQ_MODELO"), "llama-3.3-70b-versatile", "llama-3.1-8b-instant"] if m],
     "openrouter": [m for m in [os.environ.get("PL_OPENROUTER_MODELO"), "openrouter/free"] if m],
 }
@@ -50,11 +53,23 @@ class SinServicio(RuntimeError):
     pass
 
 
+def claves(servicio: str) -> list[str]:
+    """Clave principal y de respaldo (GEMINI_API_KEY, GEMINI_API_KEY_2, ...).
+
+    Las de respaldo se usan solo si la principal está caída, revocada o rechazada (errores 401/403/5xx),
+    nunca para seguir pidiendo cuando se agotó el cupo gratis (429): eso sería esquivar el límite del
+    servicio y va contra sus términos.
+    """
+    base = CLAVES[servicio]
+    lista = [os.environ.get(base)] + [os.environ.get(f"{base}_{i}") for i in range(2, 10)]
+    return [c for c in lista if c]
+
+
 def disponible(servicio: str) -> bool:
-    return bool(os.environ.get(CLAVES[servicio]))
+    return bool(claves(servicio))
 
 
-def _gemini(modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_json: bool) -> str:
+def _gemini(modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_json: bool, clave: str) -> str:
     partes = [{"text": texto}] + [{"inline_data": {"mime_type": "image/jpeg", "data": base64.b64encode(i).decode()}}
                                   for i in imagenes]
     cuerpo = {"contents": [{"role": "user", "parts": partes}],
@@ -63,7 +78,7 @@ def _gemini(modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_j
     if como_json:
         cuerpo["generationConfig"]["responseMimeType"] = "application/json"
     r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
-                      headers={"x-goog-api-key": os.environ[CLAVES["gemini"]]}, json=cuerpo, timeout=240)
+                      headers={"x-goog-api-key": clave}, json=cuerpo, timeout=240)
     if r.status_code != 200:
         raise RuntimeError(f"HTTP {r.status_code}: {r.text[:300]}")
     c = r.json()["candidates"][0]
@@ -86,13 +101,14 @@ def _openai_compatible(url: str, clave: str, modelo: str, sistema: str, texto: s
     return r.json()["choices"][0]["message"]["content"]
 
 
-def _llamar(servicio: str, modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_json: bool) -> str:
+def _llamar(servicio: str, modelo: str, sistema: str, texto: str, imagenes: list[bytes], como_json: bool,
+            clave: str) -> str:
     if servicio == "gemini":
-        return _gemini(modelo, sistema, texto, imagenes, como_json)
+        return _gemini(modelo, sistema, texto, imagenes, como_json, clave)
     if servicio == "groq":
-        return _openai_compatible("https://api.groq.com/openai/v1/chat/completions", os.environ[CLAVES["groq"]],
+        return _openai_compatible("https://api.groq.com/openai/v1/chat/completions", clave,
                                   modelo, sistema, texto, imagenes, como_json)
-    return _openai_compatible("https://openrouter.ai/api/v1/chat/completions", os.environ[CLAVES["openrouter"]],
+    return _openai_compatible("https://openrouter.ai/api/v1/chat/completions", clave,
                               modelo, sistema, texto, imagenes, como_json)
 
 
@@ -115,13 +131,16 @@ def pedir(rol: str, sistema: str, texto: str, imagenes: list[bytes] | None = Non
             continue
         if imagenes and servicio == "groq":
             continue  # los modelos de Groq que usamos no ven imágenes
-        for modelo in MODELOS[servicio]:
+        modelos = MODELOS[servicio]
+        if servicio == "gemini" and rol in ("investigador", "ojo"):
+            modelos = MODELOS["gemini_pro"] + modelos
+        for modelo in modelos:
             if (servicio, modelo) in AGOTADOS:
                 continue
-            for intento in range(2):
+            for clave in claves(servicio):
                 try:
                     t0 = time.time()
-                    salida = _llamar(servicio, modelo, sistema, texto, imagenes, como_json)
+                    salida = _llamar(servicio, modelo, sistema, texto, imagenes, como_json, clave)
                     resultado = _a_json(salida) if como_json else salida.strip()
                     USO.append({"tarea": tarea or rol, "servicio": servicio, "modelo": modelo,
                                 "segundos": round(time.time() - t0, 1)})
@@ -129,12 +148,14 @@ def pedir(rol: str, sistema: str, texto: str, imagenes: list[bytes] | None = Non
                 except Exception as e:  # noqa: BLE001
                     msg = str(e)
                     errores.append(f"{servicio}/{modelo}: {msg[:160]}")
-                    if "HTTP 404" in msg or "HTTP 400" in msg:
-                        break  # modelo inexistente o pedido inválido: probar el siguiente modelo
                     if "HTTP 429" in msg:
                         AGOTADOS.add((servicio, modelo))
-                        break  # cupo agotado: pasar a otro modelo o servicio, sin insistir
-                    time.sleep(3 * (intento + 1))
+                        break  # cupo agotado: otro modelo u otro servicio, no otra clave
+                    if "HTTP 404" in msg or ("HTTP 400" in msg and "API key" not in msg):
+                        break  # el modelo no existe o el pedido es inválido: siguiente modelo
+                    if any(c in msg for c in ("HTTP 401", "HTTP 403", "API key")):
+                        continue  # clave revocada o rechazada: probar la de respaldo
+                    time.sleep(3)  # caída momentánea (5xx, red): un reintento con la siguiente clave
     raise SinServicio(f"Ningún servicio pudo hacer '{tarea or rol}'. " + " | ".join(errores[-4:]))
 
 

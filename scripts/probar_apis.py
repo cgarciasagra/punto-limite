@@ -26,12 +26,14 @@ else:
 
 for servicio, url, cab, lista, filtro in [
     ("gemini", "https://generativelanguage.googleapis.com/v1beta/models?pageSize=100",
-     {"x-goog-api-key": os.environ.get("GEMINI_API_KEY", "")}, "models", "flash"),
+     {"x-goog-api-key": (ia.claves("gemini") or [""])[0]}, "models", "flash"),
     ("groq", "https://api.groq.com/openai/v1/models",
      {"Authorization": f"Bearer {os.environ.get('GROQ_API_KEY', '')}"}, "data", ""),
     ("openrouter", "https://openrouter.ai/api/v1/models",
      {"Authorization": f"Bearer {os.environ.get('OPENROUTER_API_KEY', '')}"}, "data", ":free"),
 ]:
+    if servicio == "gemini":
+        print(f"   claves de Gemini cargadas: {len(ia.claves('gemini'))} (1 principal + respaldo)")
     if not ia.disponible(servicio):
         fila(servicio, False, "sin clave")
         continue
