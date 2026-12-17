@@ -35,6 +35,13 @@ CONSULTAS = {
                "caso que conmocionó al país", "crimen sin resolver más famoso",
                "desaparición misteriosa caso real", "caso sin resolver documental", "muerte misteriosa sin resolver"],
 }
+# Lo que explota en inglés también vale: el tema ya está probado y en español suele haber menos competencia.
+CONSULTAS_EN = {
+    "Historia": ["incredible true survival story", "shipwreck true story documentary", "lost expedition documentary",
+                 "history mystery documentary", "the worst mistake in history"],
+    "Crimen": ["biggest heist in history", "greatest con artist story", "mafia boss true story documentary",
+               "cartel kingpin documentary", "famous murder case documentary", "unsolved disappearance case"],
+}
 MIN_DURACION = 8 * 60
 FACTOR_OUTLIER = 5
 
@@ -62,21 +69,37 @@ def _videos(ids: list[str]) -> list[dict]:
     return salida
 
 
+def es_espanol(v: dict) -> bool:
+    sn = v.get("snippet", {})
+    idioma = (sn.get("defaultAudioLanguage") or sn.get("defaultLanguage") or "").lower()
+    if idioma:
+        return idioma.startswith("es")
+    t = f" {sn.get('title', '')} {sn.get('description', '')[:300]} ".lower()
+    es = sum(t.count(w) for w in (" de ", " la ", " el ", " que ", " los ", " en ", " y ", " del ", " una ", "ó", "í", "ñ"))
+    en = sum(t.count(w) for w in (" the ", " of ", " and ", " to ", " how ", " what ", " his ", " was "))
+    return es > en
+
+
 def buscar(dias: int = 60) -> list[dict]:
     desde = (dt.datetime.utcnow() - dt.timedelta(days=dias)).strftime("%Y-%m-%dT%H:%M:%SZ")
-    candidatos = {}
-    for rubro, consultas in CONSULTAS.items():
-        for q in consultas:
-            try:
-                res = _get("search", part="id", q=q, type="video", publishedAfter=desde, relevanceLanguage="es",
-                           videoDuration="long", order="viewCount", maxResults=25)
-            except requests.HTTPError as e:
-                print(f"  búsqueda '{q}' falló: {e}")
-                continue
-            for it in res.get("items", []):
-                candidatos.setdefault(it["id"]["videoId"], rubro)
+    candidatos, idioma_busqueda = {}, {}
+    for lengua, tabla in (("es", CONSULTAS), ("en", CONSULTAS_EN)):
+        for rubro, consultas in tabla.items():
+            for q in consultas:
+                try:
+                    res = _get("search", part="id", q=q, type="video", publishedAfter=desde, relevanceLanguage=lengua,
+                               videoDuration="long", order="viewCount", maxResults=25)
+                except requests.HTTPError as e:
+                    print(f"  búsqueda '{q}' falló: {e}")
+                    continue
+                for it in res.get("items", []):
+                    candidatos.setdefault(it["id"]["videoId"], rubro)
+                    idioma_busqueda.setdefault(it["id"]["videoId"], lengua)
     print(f"  videos encontrados: {len(candidatos)}")
-    videos = [v for v in _videos(list(candidatos)) if _segundos(v["contentDetails"]["duration"]) >= MIN_DURACION]
+    videos = [v for v in _videos(list(candidatos))
+              if _segundos(v.get("contentDetails", {}).get("duration", "")) >= MIN_DURACION
+              and v.get("snippet", {}).get("liveBroadcastContent", "none") == "none"
+              and (es_espanol(v) or idioma_busqueda.get(v["id"]) == "en")]
     canales = {v["snippet"]["channelId"] for v in videos}
     info_canal = {}
     for cid in canales:
@@ -85,7 +108,7 @@ def buscar(dias: int = 60) -> list[dict]:
             subidas = c["contentDetails"]["relatedPlaylists"]["uploads"]
             ultimos = _get("playlistItems", part="contentDetails", playlistId=subidas, maxResults=30)
             ids = [i["contentDetails"]["videoId"] for i in ultimos.get("items", [])]
-            vistas = [int(v["statistics"].get("viewCount", 0)) for v in _videos(ids)]
+            vistas = [int(v.get("statistics", {}).get("viewCount", 0)) for v in _videos(ids)]
             if len(vistas) < 8:
                 continue
             info_canal[cid] = {"nombre": c["snippet"]["title"], "url": c["snippet"].get("customUrl", ""),
@@ -99,7 +122,7 @@ def buscar(dias: int = 60) -> list[dict]:
         c = info_canal.get(v["snippet"]["channelId"])
         if not c or c["subs"] > 1_500_000:
             continue
-        vistas = int(v["statistics"].get("viewCount", 0))
+        vistas = int(v.get("statistics", {}).get("viewCount", 0))
         x_med = vistas / max(c["mediana"], 1)
         if x_med < FACTOR_OUTLIER or vistas < 20_000:
             continue
@@ -110,12 +133,29 @@ def buscar(dias: int = 60) -> list[dict]:
             "subs": c["subs"], "vistas": vistas, "x_mediana": round(x_med, 1),
             "x_promedio": round(vistas / max(c["promedio"], 1), 1),
             "publicado": v["snippet"]["publishedAt"][:10],
-            "minutos": round(_segundos(v["contentDetails"]["duration"]) / 60),
+            "minutos": round(_segundos(v.get("contentDetails", {}).get("duration", "")) / 60),
             "descripcion": v["snippet"].get("description", "")[:500],
+            "idioma": "es" if es_espanol(v) else "en",
         })
     outliers.sort(key=lambda o: o["x_mediana"], reverse=True)
     print(f"  outliers claros: {len(outliers)}")
     return outliers[:25]
+
+
+def cobertura_es(caso: str) -> dict:
+    """Cuántos videos en español ya cuentan ese caso y cuánto rindieron (los 2 últimos años)."""
+    desde = (dt.datetime.utcnow() - dt.timedelta(days=730)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    try:
+        res = _get("search", part="id", q=caso, type="video", relevanceLanguage="es", publishedAfter=desde,
+                   order="viewCount", maxResults=10)
+        vids = [v for v in _videos([i["id"]["videoId"] for i in res.get("items", [])]) if es_espanol(v)
+                and _segundos(v.get("contentDetails", {}).get("duration", "")) >= 240]  # sin Shorts
+        vistas = sorted((int(v.get("statistics", {}).get("viewCount", 0)) for v in vids), reverse=True)
+        return {"videos": len(vids), "mayor": vistas[0] if vistas else 0,
+                "top": [v["snippet"]["title"] for v in vids[:3]]}
+    except Exception as e:  # noqa: BLE001
+        print(f"  cobertura de '{caso}': {e}")
+        return {}
 
 
 def analizar(outliers: list[dict], hechos: list[str]) -> dict:
@@ -138,11 +178,18 @@ def analizar(outliers: list[dict], hechos: list[str]) -> dict:
         "- vuelta_de_rosca: un CASO REAL DISTINTO, documentado, con fuentes públicas, que use el mismo patrón y "
         "permita cifras y contrastes en pantalla. Nombrá el caso concreto.\n- titulo_propuesto (máx. 70 caracteres)\n"
         "- consulta_wikipedia: 2 o 3 títulos de artículos de Wikipedia (en o es) del caso, para investigarlo.\n"
+        "- caso_en_espanol: cómo se busca ese caso en YouTube en español (3 a 6 palabras).\n"
+        "Hay referencias en inglés (idioma: en): valen igual, porque prueban que el tema engancha. En ese caso "
+        "explicá en vuelta_de_rosca cómo adaptarlo al público hispano (o qué caso equivalente más cercano usar).\n"
         "Además: fuera_del_podio (1 línea) y recomendacion (cuál de las 3 y por qué, 2 líneas).\n"
         "Formato: {\"oportunidades\": [...], \"fuera_del_podio\": \"\", \"recomendacion\": \"\"}\n\n"
         f"Temas que ya hicimos (no repetir): {', '.join(hechos) or 'ninguno'}\n\n"
         f"VIDEOS:\n{json.dumps(outliers, ensure_ascii=False, indent=1)}")
     return ia.pedir("investigador", sistema, pedido, como_json=True, tarea="etapa 1: oportunidades")
+
+
+def _mil(n: int) -> str:
+    return f"{int(n):,}".replace(",", ".")
 
 
 def a_markdown(datos: dict) -> str:
@@ -156,6 +203,16 @@ def a_markdown(datos: dict) -> str:
                f"**Por qué funcionó:** {o.get('por_que_funciono', '')}", "",
                f"**Lo que les faltó:** {o.get('que_les_falto', '')}", "",
                f"**Nuestra vuelta de rosca:** {o.get('vuelta_de_rosca', '')}", ""]
+        c = o.get("cobertura_es") or {}
+        if ref.get("idioma") == "en":
+            md += ["🇬🇧 **Tema probado en inglés.**", ""]
+        if c:
+            if c.get("videos", 0) == 0 or c.get("mayor", 0) < 50_000:
+                md += [f"🟢 **Hueco en español:** {c.get('videos', 0)} videos en español sobre este caso en los "
+                       f"últimos 2 años (el mayor, {_mil(c.get('mayor', 0))} vistas).", ""]
+            else:
+                md += [f"🟡 **Ya contado en español:** {c['videos']} videos (el mayor, {_mil(c['mayor'])} vistas: "
+                       f"«{(c.get('top') or [''])[0][:70]}»). El público se renueva: vale con un ángulo propio.", ""]
     if datos.get("fuera_del_podio"):
         md += [f"**Fuera del podio:** {datos['fuera_del_podio']}", ""]
     if datos.get("recomendacion"):
@@ -173,6 +230,17 @@ def main() -> None:
     if not outliers:
         raise SystemExit("No se encontraron outliers claros esta semana.")
     datos = analizar(outliers, hechos)
+    por_url = {o["url"]: o for o in outliers}
+    for o in datos.get("oportunidades", []):  # completar los números con los datos reales medidos
+        ref = o.setdefault("referencia", {})
+        real = por_url.get(ref.get("url", "")) or next((x for x in outliers if x["titulo"] == ref.get("titulo")), None)
+        if real:
+            ref.update({"titulo": real["titulo"], "canal": real["canal"], "idioma": real.get("idioma", "es"), "suscriptores": f"{real['subs']:,}".replace(",", "."),
+                        "vistas": f"{real['vistas']:,}".replace(",", "."), "x_mediana": real["x_mediana"],
+                        "x_promedio": real["x_promedio"]})
+    for o in datos.get("oportunidades", []):
+        if o.get("caso_en_espanol"):
+            o["cobertura_es"] = cobertura_es(o["caso_en_espanol"])
     datos["_outliers"] = outliers
     json.dump(datos, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(a.salida, "w", encoding="utf-8").write(a_markdown(datos))

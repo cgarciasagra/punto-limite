@@ -1,11 +1,12 @@
 """Responde a los comentarios del dueño del canal (también los que llegan contestando el mail de GitHub).
 
-En el aviso de PROPUESTAS (Etapa 1):
-  1 / 2 / 3  (o "elijo 2")      → arma guion y pauta de esa oportunidad
+En el aviso de PROPUESTAS (Etapa 1) y en el BUZÓN de temas:
+  1 / 2 / 3, o varias: "1 y 3"  → arma guion y pauta de cada una (hasta 3 por semana)
   tema: <caso o idea>           → arma guion y pauta sobre ese tema (podés sumar links)
   guion: <tu texto>             → toma tu guion casi literal y arma la pauta con las reglas
 En el aviso de GUION (Etapa 4):
-  aprobar                       → produce el video
+  guion: <texto corregido>      → toma tu versión del guion (con las marcas [id]) y rearma la pauta
+  aprobar                       → produce el video (si hay otro en curso, queda en la cola)
   cambios: <qué cambiar>        → reescribe y te manda la versión nueva
 En el aviso de VIDEO:
   aprobar                       → queda aprobado para publicar
@@ -23,11 +24,16 @@ import sys
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
 DUENO = os.environ.get("DUENO", REPO.split("/")[0])
 AYUDA_PROPUESTAS = ("Respondé este mail (o comentá acá) con una de estas opciones:\n"
-                    "- `1`, `2` o `3`: armo el guion de esa propuesta.\n"
+                    "- `1`, `2` o `3`, o varias (`1 y 3`): armo el guion de cada una (hasta 3 por semana).\n"
                     "- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).\n"
                     "- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.")
-AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n- `aprobar`: produzco el video.\n"
-               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.")
+AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
+               "- `guion:` y pegá el texto corregido (descargalo del link 📄 de arriba y no borres las marcas "
+               "[entre corchetes]): tomo tu versión y rearmo la pauta.\n"
+               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.\n"
+               "- `aprobar`: empiezo las imágenes y el video (con la cuota gratis puede tardar 2 o 3 días).")
+AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso o la idea (podés sumar links).\n"
+               "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.")
 
 
 def gh(*args, entrada: str | None = None) -> str:
@@ -92,8 +98,25 @@ def enviar_guion(ruta: str, md: str, origen: int) -> str:
     return url
 
 
-def producir(ruta: str) -> None:
+def _hay_produccion_en_curso() -> bool:
+    for estado in ("in_progress", "queued"):
+        datos = json.loads(gh("api", f"repos/{REPO}/actions/workflows/prueba.yml/runs?status={estado}&per_page=5"))
+        if datos.get("total_count", 0):
+            return True
+    cola = json.loads(gh("api", f"repos/{REPO}/issues?labels=esperando-cupo&state=open&per_page=5"))
+    return bool(cola)
+
+
+def producir(ruta: str) -> str:
+    """Arranca la producción, o la pone en la cola si ya hay otro video en curso (comparten la cuota diaria)."""
+    if _hay_produccion_en_curso():
+        nuevo_aviso(f"⏳ En cola: {ruta}", f"@{DUENO} Este video queda **en cola**: hay otro en producción y comparten "
+                    "la cuota gratis diaria de imágenes. Arranca solo cuando le toque (las producciones se retoman "
+                    f"cada noche a las 21:25) y te aviso por mail cuando esté.\n\n<!--EPISODIO:{ruta}-->",
+                    "esperando-cupo")
+        return "cola"
     gh("workflow", "run", "prueba.yml", "-f", f"episodio={ruta}", "-f", "ia=true")
+    return "ya"
 
 
 def main() -> None:
@@ -110,37 +133,58 @@ def main() -> None:
     print(f"Issue #{numero} {etiquetas}: {orden[:80]!r}")
 
     try:
-        if "propuestas" in etiquetas:
-            m = re.match(r"^\s*(?:elijo|elegimos|opci[oó]n|la|el|vamos con)?\s*(?:la|el)?\s*#?\s*([123])\b", orden)
+        if "propuestas" in etiquetas or "buzon" in etiquetas:
+            numeros = sorted(set(re.findall(r"\b([123])\b", orden)))[:3] if "propuestas" in etiquetas and \
+                re.match(r"^\s*(?:elijo|elegimos|opci[oó]n(?:es)?|la|las|el|vamos con|#)?\s*[123]\b", orden) else []
+            pedidos = []
             if orden.startswith("guion:") or orden.startswith("guión:"):
                 comentar(numero, "Recibido ✅ Tomo tu guion, lo verifico con fuentes y armo la pauta. Te aviso por mail.")
                 open("guion_dueno.txt", "w", encoding="utf-8").write(texto.split(":", 1)[1].strip())
-                ruta, md = guionista("--guion", "guion_dueno.txt")
+                pedidos.append(("--guion", "guion_dueno.txt"))
             elif orden.startswith("tema:"):
                 tema = texto.split(":", 1)[1].strip()
                 comentar(numero, f"Recibido ✅ Investigo «{tema[:80]}» y armo guion y pauta. Te aviso por mail.")
-                ruta, md = guionista("--tema", tema)
-            elif m:
+                pedidos.append(("--tema", tema))
+            elif numeros:
                 datos = json.loads(base64.b64decode(dato_oculto(cuerpo_issue, "DATOS") or "e30=").decode())
                 json.dump(datos, open("propuestas.json", "w", encoding="utf-8"), ensure_ascii=False)
-                comentar(numero, f"Recibido ✅ Armo el guion de la opción {m.group(1)}. Te aviso por mail.")
-                ruta, md = guionista("--oportunidad", "propuestas.json", "--elegida", m.group(1))
+                comentar(numero, f"Recibido ✅ Armo {'el guion' if len(numeros) == 1 else 'los guiones'} de "
+                                 f"{'la opción' if len(numeros) == 1 else 'las opciones'} {' y '.join(numeros)}. "
+                                 "Te llega un mail por cada uno.")
+                pedidos += [("--oportunidad", "propuestas.json", "--elegida", n) for n in numeros]
             else:
-                comentar(numero, "No entendí la respuesta. " + AYUDA_PROPUESTAS)
+                comentar(numero, "No entendí la respuesta. " + (AYUDA_PROPUESTAS if "propuestas" in etiquetas else AYUDA_BUZON))
                 return
-            enviar_guion(ruta, md, numero)
-            gh("issue", "close", str(numero))
+            for pedido in pedidos:
+                ruta, md = guionista(*pedido)
+                enviar_guion(ruta, md, numero)
+            if "propuestas" in etiquetas:
+                gh("issue", "close", str(numero))
 
         elif "guion" in etiquetas or "video" in etiquetas:
             ruta = dato_oculto(cuerpo_issue, "EPISODIO")
             if not ruta:
                 comentar(numero, "No encuentro el archivo del episodio en este aviso.")
                 return
-            if re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí)\b", orden):
+            if orden.startswith("guion:") or orden.startswith("guión:"):
+                comentar(numero, "Recibido ✅ Tomo tu versión del guion y rearmo la pauta. Te aviso por mail.")
+                open("guion_editado.txt", "w", encoding="utf-8").write(texto.split(":", 1)[1])
+                if re.search(r"^\s*\[[\w-]+\]\s*$", texto, re.M):
+                    ruta, md = guionista("--revisar", ruta, "--editado", "guion_editado.txt")
+                else:  # lo reescribió sin las marcas: se toma como guion nuevo, respetándolo casi literal
+                    ruta, md = guionista("--revisar", ruta, "--cambios",
+                                         "Reemplazá toda la narración por este texto del dueño, respetándolo casi "
+                                         "literal, y rearmá la pauta: " + texto.split(":", 1)[1])
+                commit([os.path.dirname(ruta)], "Guion corregido por el dueño")
+                comentar(numero, f"@{DUENO} Versión con tus correcciones:\n\n{md}\n\n---\n{AYUDA_GUION}")
+            elif re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí)\b", orden):
                 if "guion" in etiquetas:
-                    producir(ruta)
-                    comentar(numero, "Aprobado ✅ Arranqué la producción del video. Si la cuota gratis de imágenes "
-                                     "del día no alcanza, sigue sola al día siguiente. Te aviso por mail cuando esté.")
+                    if producir(ruta) == "cola":
+                        comentar(numero, "Aprobado ✅ Hay otro video en producción: este queda en la cola y arranca "
+                                         "solo cuando le toque. Te aviso por mail cuando esté.")
+                    else:
+                        comentar(numero, "Aprobado ✅ Arranqué las imágenes y el video. Con la cuota gratis puede "
+                                         "tardar 2 o 3 días; sigue solo cada noche. Te aviso por mail cuando esté.")
                 else:
                     comentar(numero, "Aprobado ✅ El video queda listo para publicar. Antes de subirlo revisá la "
                                      "lista de control de `publicacion.md` (casilla de contenido sintético, "

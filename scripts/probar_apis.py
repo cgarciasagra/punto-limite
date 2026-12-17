@@ -60,3 +60,16 @@ if os.environ.get("PEXELS_API_KEY"):
     r = requests.get("https://api.pexels.com/v1/search?query=sea&per_page=1",
                      headers={"Authorization": os.environ["PEXELS_API_KEY"]}, timeout=30)
     fila("Pexels", r.ok, "responde" if r.ok else r.text[:200])
+
+# Imágenes con Gemini (respaldo gratis cuando se agota la cuota de Cloudflare)
+from pl import imagenes  # noqa: E402
+try:
+    img = imagenes.gemini_imagen("cinematic still, a wooden sailing ship wrecked on dark rocks in a storm, 1864, "
+                                 "photorealistic, muted colors, no text")
+    if img is not None:
+        fila("Gemini imágenes", True, f"genera imágenes ({img.size[0]}x{img.size[1]}) en el plan actual")
+    else:
+        fila("Gemini imágenes", False, "sin imagen: " + "; ".join(f"{k}: {v[:180]}" for k, v in imagenes.ULTIMO_ERROR.items())
+             + (" · cupo de imágenes en 0 (429)" if imagenes.CUPO_AGOTADO["gemini"] else ""))
+except Exception as e:  # noqa: BLE001
+    fila("Gemini imágenes", False, str(e)[:250])

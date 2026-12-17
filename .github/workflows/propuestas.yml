@@ -47,7 +47,7 @@ jobs:
             echo
             echo "---"
             echo "**Respondé este mail (o comentá acá) con una de estas opciones:**"
-            echo '- `1`, `2` o `3`: armo el guion de esa propuesta.'
+            echo '- `1`, `2` o `3`, o varias (por ejemplo `1 y 3`): armo el guion de cada una. Ritmo del canal: hasta 3 videos por semana.'
             echo '- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).'
             echo '- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.'
             echo
