@@ -38,7 +38,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     if not usar_ia or sin_red or origen in ("reemplazo", "pexels", "commons"):
         return origen
     mejor = None
-    for variante in range(3):
+    for variante in range(2):  # como mucho un reintento: cada imagen gasta cuota
         if variante:
             alt = img.replace(".jpg", f"_v{variante}.jpg")
             o = imagenes.conseguir(e, estilo, alt, semilla=semilla, sin_red=sin_red, personajes=personajes,
@@ -51,7 +51,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         puntaje = nota.get("puntaje") or (10 if nota.get("ok") else 0)
         if mejor is None or puntaje > mejor[0]:
             mejor = (puntaje, alt, o, nota)
-        if nota.get("ok"):
+        if nota.get("ok") or (nota.get("puntaje") or 0) >= 6:
             break
     puntaje, alt, o, nota = mejor
     if alt != img:
@@ -59,6 +59,36 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         os.replace(alt + ".origen", img + ".origen")
     controles[e["id"]] = nota
     return o
+
+
+DURACION_TOMA = float(os.environ.get("PL_DURACION_TOMA", "5"))
+MOVIMIENTOS = ["zoom_in", "pan_derecha", "zoom_out", "pan_izquierda", "grua", "orbita"]
+
+
+def cortes_de_tomas(texto: str, palabras: list, duracion: float, objetivo: float = DURACION_TOMA) -> list:
+    """Divide la narración de una escena en tomas de ~`objetivo` segundos.
+
+    Corta en el inicio de una palabra, preferentemente después de un punto o una coma, para que
+    la imagen cambie cuando la voz respira. Devuelve [(inicio, frase)] con tiempos relativos a la voz.
+    """
+    n = max(1, round(duracion / objetivo))
+    if n == 1 or not palabras:
+        return [(0.0, texto)]
+    escritas = texto.split()
+    tiempos = [p[1] for p in palabras]
+    if len(escritas) != len(tiempos):  # edge-tts a veces junta o separa palabras: repartimos proporcionalmente
+        tiempos = [duracion * i / len(escritas) for i in range(len(escritas))]
+    cortes = [0]
+    for k in range(1, n):
+        meta = duracion * k / n
+        candidatos = [i for i in range(cortes[-1] + 2, len(escritas) - 1) if abs(tiempos[i] - meta) < 1.6]
+        if not candidatos:
+            continue
+        pausa = [i for i in candidatos if escritas[i - 1][-1] in ".,;:?!"]
+        mejor = min(pausa or candidatos, key=lambda i: abs(tiempos[i] - meta))
+        cortes.append(mejor)
+    cortes.append(len(escritas))
+    return [(tiempos[a], " ".join(escritas[a:b])) for a, b in zip(cortes, cortes[1:])]
 
 
 def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
@@ -93,6 +123,27 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         fin = t_voz + n["duracion"] + 0.55
         if i == len(ep["escenas"]) - 1:
             fin += 2.2
+        # ---- tomas: una imagen cada ~5 segundos, cada una para la frase que se escucha
+        tomas = [{"ini": ini, "img": img, "prof": prof, "mov": e.get("movimiento", "zoom_in")}]
+        # "tomas: 1" deja la escena con una sola imagen; las fotos de archivo reales no se subdividen
+        if e.get("tomas") != 1 and (not e["imagen"].get("commons") or isinstance(e.get("tomas"), list)):
+            segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
+            pedidas = e.get("tomas") if isinstance(e.get("tomas"), list) else []
+            m0 = MOVIMIENTOS.index(tomas[0]["mov"]) if tomas[0]["mov"] in MOVIMIENTOS else 0
+            for k, (t_rel, frase) in enumerate(segmentos[1:], start=1):
+                p_k = pedidas[k - 1] if k - 1 < len(pedidas) else etapas.prompt_toma(e, ep, frase, k, dir_sal,
+                                                                                     usar_ia and not sin_red)
+                if isinstance(p_k, str):
+                    p_k = {"prompt": p_k}
+                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase)
+                img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
+                origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
+                                                          i * 10 + k, controles)
+                prof_k = profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png")) if e.get("profundidad", True) else None
+                tomas.append({"ini": t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k,
+                              "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)]})
+        for a_, b_ in zip(tomas, tomas[1:] + [{"ini": fin}]):
+            a_["fin"] = b_["ini"]
         voces.append((n["wav"], t_voz))
         frases.append({"t": t_voz, "dur": n["duracion"], "texto": e["voz"], "palabras": n["palabras"],
                        "capitulo": e.get("capitulo"), "ini": ini})
@@ -139,7 +190,9 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                         "atm": atm, "img": url(img), "prof": url(prof), "img2": url(img2), "prof2": url(prof2),
                         "tono": e.get("tono", TONO_POR_ATM.get(atm, "neutro")), "intensidad": e.get("intensidad", 1),
                         "foco": e.get("foco", 0.35), "sacudida": e.get("sacudida", False),
-                        "saturacion": e.get("saturacion", 0.72), "agregados": ags})
+                        "saturacion": e.get("saturacion", 0.72), "agregados": ags,
+                        "tomas": [dict(tm, img=url(tm["img"]), prof=url(tm["prof"])) for tm in tomas]})
+        escenas[-1]["tomas"][-1]["fin"] = fin
         t = fin
     dur = t + 0.4
     return {"duracion": dur, "escenas": escenas, "logo": "file://" + LOGO,
@@ -177,26 +230,44 @@ def _filmar_tramo(args) -> str:
     return destino
 
 
-def filmar(tl: dict, salida_mp4: str, fps: int = 30, procesos: int | None = None) -> None:
-    """Divide el video en tramos y los filma en paralelo (uno por núcleo), después los une sin recodificar."""
-    tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
-    total = int(tl["duracion"] * fps)
-    procesos = max(1, min(procesos or os.cpu_count() or 1, 8, total // fps or 1))
-    cortes = [round(total * k / procesos) for k in range(procesos + 1)]
-    base = salida_mp4.replace(".mp4", "")
-    tramos = [(tl_js, cortes[k], cortes[k + 1], fps, f"{base}_tramo{k:02d}.mp4") for k in range(procesos)]
-    print(f"  filmando {total} cuadros en {procesos} procesos")
-    t0 = time.time()
-    with ProcessPoolExecutor(max_workers=procesos) as ex:
-        archivos = list(ex.map(_filmar_tramo, tramos))
-    lista = base + "_tramos.txt"
+def _unir_mp4(archivos: list, destino: str) -> None:
+    lista = destino + ".txt"
     with open(lista, "w") as f:
         f.writelines(f"file '{os.path.abspath(a)}'\n" for a in archivos)
     subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", lista,
-                    "-c", "copy", salida_mp4], check=True)
-    for a in archivos + [lista]:
+                    "-c", "copy", destino], check=True)
+    os.remove(lista)
+
+
+def filmar_rango(tl_js: dict, desde: int, hasta: int, fps: int, salida_mp4: str, procesos: int | None = None) -> None:
+    """Filma los cuadros [desde, hasta) repartidos en procesos (uno por núcleo) y los une sin recodificar."""
+    total = hasta - desde
+    procesos = max(1, min(procesos or os.cpu_count() or 1, 8, total // fps or 1))
+    cortes = [desde + round(total * k / procesos) for k in range(procesos + 1)]
+    base = salida_mp4.replace(".mp4", "")
+    tramos = [(tl_js, cortes[k], cortes[k + 1], fps, f"{base}_p{k:02d}.mp4") for k in range(procesos)]
+    print(f"  filmando cuadros {desde}-{hasta} ({total}) en {procesos} procesos")
+    t0 = time.time()
+    with ProcessPoolExecutor(max_workers=procesos) as ex:
+        archivos = list(ex.map(_filmar_tramo, tramos))
+    _unir_mp4(archivos, salida_mp4)
+    for a in archivos:
         os.remove(a)
     print(f"  filmación lista en {time.time() - t0:.0f}s")
+
+
+def filmar(tl: dict, salida_mp4: str, fps: int = 30, procesos: int | None = None) -> None:
+    tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
+    filmar_rango(tl_js, 0, int(tl["duracion"] * fps), fps, salida_mp4, procesos)
+
+
+def montar(dir_sal: str, muda: str) -> str:
+    """Video final: imagen + mezcla de sonido normalizada para YouTube (-14 LUFS)."""
+    final = os.path.join(dir_sal, "video.mp4")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", muda, "-i", os.path.join(dir_sal, "mezcla.wav"),
+                    "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+                    "-c:a", "aac", "-b:a", "192k", "-shortest", final], check=True)
+    return final
 
 
 def cuadros_de_control(tl: dict, dir_sal: str, momentos: list) -> None:
@@ -241,7 +312,25 @@ def main() -> None:
                     help="usar las etapas de calidad con IA: verificación, revisión, prompts, control visual y de voz")
     ap.add_argument("--exigir-ia", action="store_true",
                     help="cortar si alguna escena quedó con imagen de reemplazo (evita publicar un video roto)")
+    ap.add_argument("--fase", choices=["todo", "preparar", "tramo", "unir"], default="todo",
+                    help="preparar: imágenes, sonido y línea de tiempo · tramo: filmar una parte · unir: video final")
+    ap.add_argument("--tramo", type=int, default=0)
+    ap.add_argument("--tramos", type=int, default=1)
     a = ap.parse_args()
+
+    if a.fase == "tramo":  # una de varias máquinas: filma solo su parte del video
+        tl_js = json.load(open(os.path.join(a.salida, "linea.json"), encoding="utf-8"))
+        total = int(tl_js["duracion"] * a.fps)
+        desde, hasta = total * a.tramo // a.tramos, total * (a.tramo + 1) // a.tramos
+        filmar_rango(tl_js, desde, hasta, a.fps, os.path.join(a.salida, f"tramo_{a.tramo:02d}.mp4"), a.procesos)
+        return
+    if a.fase == "unir":
+        import glob
+        partes = sorted(glob.glob(os.path.join(a.salida, "tramo_*.mp4")))
+        muda = os.path.join(a.salida, "imagen.mp4")
+        _unir_mp4(partes, muda)
+        print("Listo:", montar(a.salida, muda), f"({len(partes)} tramos)")
+        return
 
     ep = yaml.safe_load(open(a.episodio, encoding="utf-8"))
     os.makedirs(a.salida, exist_ok=True)
@@ -254,14 +343,27 @@ def main() -> None:
                 print(f"  {nombre}: lista")
             except ia.SinServicio as e:
                 informe.append(f"## {nombre.capitalize()}\n\nNo se pudo hacer: {e}\n")
-    tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
+    try:
+        tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
+    except imagenes.CupoAgotado:
+        import glob
+        hechas = len([f for f in glob.glob(os.path.join(a.salida, "*.jpg.origen"))
+                      if open(f).read().strip() not in ("reemplazo", "")])
+        with open(os.path.join(a.salida, "ESPERANDO_CUPO"), "w", encoding="utf-8") as f:
+            f.write(f"{hechas}\n")
+        print(f"PAUSA: se agotó la cuota gratis de imágenes del día. Hay {hechas} imágenes listas y guardadas; "
+              "la producción sigue sola mañana después de las 21:00 (hora argentina).")
+        sys.exit(75)
     json.dump({k: v for k, v in tl.items() if not k.startswith("_")}, open(os.path.join(a.salida, "linea.json"), "w"),
               ensure_ascii=False, indent=1)
     publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
+    print(f"  imágenes nuevas hoy: {imagenes.GASTO['imagenes']} (~{imagenes.GASTO['neuronas']} neuronas de 10.000)")
     malas = [k for k, v in tl["_origenes"].items() if v == "reemplazo"]
     if a.exigir_ia and malas:
         sys.exit(f"ERROR: {len(malas)} escenas sin imagen real ({', '.join(malas)}). "
-                 "Revisá los secretos CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN. Detalle en salida/imagenes.md")
+                 "Si es cupo diario agotado, volvé a correr mañana: las imágenes ya hechas quedan guardadas y "
+                 "el sistema sigue desde ahí. Si no, revisá CLOUDFLARE_ACCOUNT_ID / CLOUDFLARE_API_TOKEN. "
+                 "Detalle en salida/imagenes.md")
     publicacion.subtitulos(tl["_frases"], os.path.join(a.salida, "subtitulos.srt"))
     import glob
     creditos = [open(c, encoding="utf-8").read().strip() for c in sorted(glob.glob(os.path.join(a.salida, "*.credito")))]
@@ -288,14 +390,13 @@ def main() -> None:
         informe.append("## Qué servicio hizo cada tarea\n\n" + ia.informe_uso())
         with open(os.path.join(a.salida, "informe_ia.md"), "w", encoding="utf-8") as f:
             f.write("\n\n".join(x for x in informe if x))
-    filmar(tl, muda, a.fps, a.procesos)
-    final = os.path.join(a.salida, "video.mp4")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", muda, "-i", wav, "-map", "0:v", "-map", "1:a",
-                    "-c:v", "copy", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-c:a", "aac", "-b:a", "192k",
-                    "-shortest", final], check=True)
     if a.muestras and not a.sin_red:
         muestras_de_voz(ep, a.salida)
-    print("Listo:", final, f"({tl['duracion']:.1f} s)")
+    if a.fase == "preparar":
+        print(f"Preparado: {tl['duracion']:.1f} s, {int(tl['duracion'] * a.fps)} cuadros para filmar")
+        return
+    filmar(tl, muda, a.fps, a.procesos)
+    print("Listo:", montar(a.salida, muda), f"({tl['duracion']:.1f} s)")
 
 
 if __name__ == "__main__":

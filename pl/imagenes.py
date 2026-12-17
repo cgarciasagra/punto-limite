@@ -23,7 +23,16 @@ import requests
 from PIL import Image, ImageDraw, ImageFilter
 
 ANCHO, ALTO = 1920, 1080
-MODELO_KLEIN = os.environ.get("PL_MODELO_IMAGEN", "@cf/black-forest-labs/flux-2-klein-9b")
+# klein-4b: 16:9 nativo y referencias de personaje a ~160 neuronas por imagen (la cuota gratis es 10.000/día,
+# o sea ~60 imágenes diarias). klein-9b se ve un poco mejor pero gasta ~1.400 por imagen (7 por día).
+MODELO_KLEIN = os.environ.get("PL_MODELO_IMAGEN", "@cf/black-forest-labs/flux-2-klein-4b")
+NEURONAS = {"flux2-klein": 160, "flux1-schnell": 60, "gemini": 0}
+CUPO_AGOTADO = {"cloudflare": False, "gemini": False}
+GASTO = {"neuronas": 0, "imagenes": 0}
+
+
+class CupoAgotado(RuntimeError):
+    """Se terminó la cuota gratis del día: la producción se pausa y sigue al día siguiente."""
 MODELO_SCHNELL = "@cf/black-forest-labs/flux-1-schnell"
 # 16:9 en múltiplos de 16; se escala a 1920x1080 al final.
 GEN_ANCHO, GEN_ALTO = 1536, 864
@@ -62,6 +71,8 @@ def _imagen_de_respuesta(r: requests.Response, modelo: str) -> Image.Image | Non
     if b64:
         return Image.open(io.BytesIO(base64.b64decode(b64)))
     ULTIMO_ERROR[modelo] = f"HTTP {r.status_code}: {str(datos)[:300]}"
+    if r.status_code == 429 and "daily free allocation" in str(datos):
+        CUPO_AGOTADO["cloudflare"] = True
     print(f"  Cloudflare {modelo}: sin imagen -> {ULTIMO_ERROR[modelo]}")
     return None
 
@@ -70,7 +81,7 @@ def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
           ancho: int = GEN_ANCHO, alto: int = GEN_ALTO) -> Image.Image | None:
     """FLUX.2 klein: formato libre y hasta 4 imágenes de referencia (multipart)."""
     cred = _credenciales()
-    if not cred:
+    if not cred or CUPO_AGOTADO["cloudflare"]:
         return None
     url = f"https://api.cloudflare.com/client/v4/accounts/{cred[0]}/ai/run/{MODELO_KLEIN}"
     campos = {"prompt": (None, prompt[:2048]), "width": (None, str(ancho)), "height": (None, str(alto)),
@@ -84,7 +95,7 @@ def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
         try:
             r = requests.post(url, headers={"Authorization": f"Bearer {cred[1]}"}, files=campos, timeout=180)
             img = _imagen_de_respuesta(r, MODELO_KLEIN)
-            if img is not None or r.status_code in (400, 401, 403, 404):
+            if img is not None or r.status_code in (400, 401, 403, 404, 429):
                 return img
         except Exception as e:  # noqa: BLE001
             ULTIMO_ERROR[MODELO_KLEIN] = str(e)
@@ -94,24 +105,64 @@ def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
 
 def schnell(prompt: str, semilla: int) -> Image.Image | None:
     cred = _credenciales()
-    if not cred:
+    if not cred or CUPO_AGOTADO["cloudflare"]:
         return None
     url = f"https://api.cloudflare.com/client/v4/accounts/{cred[0]}/ai/run/{MODELO_SCHNELL}"
-    try:
+    try:  # schnell no acepta semilla
         r = requests.post(url, headers={"Authorization": f"Bearer {cred[1]}"},
-                          json={"prompt": prompt[:2048], "steps": 8, "seed": semilla}, timeout=120)
+                          json={"prompt": prompt[:2048], "steps": 6}, timeout=120)
         return _imagen_de_respuesta(r, MODELO_SCHNELL)
     except Exception as e:  # noqa: BLE001
         print(f"  Cloudflare {MODELO_SCHNELL} falló: {e}")
         return None
 
 
+def gemini_imagen(prompt: str) -> Image.Image | None:
+    """Respaldo cuando Cloudflare no puede: el modelo de imágenes de Gemini, si el plan gratis lo permite."""
+    from . import ia
+    if CUPO_AGOTADO["gemini"] or not ia.claves("gemini"):
+        return None
+    modelo = os.environ.get("PL_GEMINI_IMAGEN", "gemini-2.5-flash-image")
+    cuerpo = {"contents": [{"parts": [{"text": prompt[:3000]}]}],
+              "generationConfig": {"responseModalities": ["IMAGE"], "imageConfig": {"aspectRatio": "16:9"}}}
+    for clave in ia.claves("gemini"):
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                              headers={"x-goog-api-key": clave}, json=cuerpo, timeout=120)
+            if r.status_code == 429:  # sin cupo de imágenes en el plan gratis: no insistir con otras claves
+                CUPO_AGOTADO["gemini"] = True
+                return None
+            if r.status_code in (401, 403):
+                continue
+            if r.status_code != 200:
+                ULTIMO_ERROR[modelo] = f"HTTP {r.status_code}: {r.text[:200]}"
+                return None
+            for p in r.json()["candidates"][0]["content"]["parts"]:
+                datos = p.get("inlineData") or p.get("inline_data")
+                if datos:
+                    return Image.open(io.BytesIO(base64.b64decode(datos["data"])))
+            return None
+        except Exception as e:  # noqa: BLE001
+            ULTIMO_ERROR[modelo] = str(e)
+            return None
+    return None
+
+
 def cloudflare(prompt: str, semilla: int, referencias: list[str] | None = None) -> tuple[Image.Image | None, str]:
     img = klein(prompt, semilla, referencias)
     if img is not None:
-        return img, "flux2-klein" + (f"+{len(referencias)}ref" if referencias else "")
-    img = schnell(prompt, semilla)
-    return img, "flux1-schnell"
+        origen = "flux2-klein" + (f"+{len(referencias)}ref" if referencias else "")
+    else:
+        img, origen = schnell(prompt, semilla), "flux1-schnell"
+    if img is None:
+        img, origen = gemini_imagen(prompt), "gemini"
+    if img is not None:
+        GASTO["neuronas"] += NEURONAS.get(origen.split("+")[0], 0)
+        GASTO["imagenes"] += 1
+        return img, origen
+    if CUPO_AGOTADO["cloudflare"] and (CUPO_AGOTADO["gemini"] or not os.environ.get("GEMINI_API_KEY")):
+        raise CupoAgotado("Se agotó la cuota gratis de imágenes del día")
+    return None, "flux1-schnell"
 
 
 def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red: bool) -> str | None:
@@ -129,6 +180,8 @@ def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red:
     prompt = (f"character reference portrait, head and shoulders, neutral background, {datos['descripcion']}, "
               f"{estilo}")
     img = klein(prompt, semilla_fija("personaje:" + pid), ancho=768, alto=768)
+    if img is None and CUPO_AGOTADO["cloudflare"]:
+        raise CupoAgotado("Se agotó la cuota gratis de imágenes del día")
     if img is None:
         return None
     img.convert("RGB").save(destino, quality=94)
@@ -212,7 +265,10 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
               personajes: dict | None = None, refs: dict | None = None, variante: int = 0) -> str:
     marca = destino + ".origen"
     if os.path.exists(destino):
-        return open(marca).read().strip() if os.path.exists(marca) else "cache"
+        previo = open(marca).read().strip() if os.path.exists(marca) else "cache"
+        if previo != "reemplazo" or sin_red:
+            return previo
+        os.remove(destino)  # era una imagen de relleno: se vuelve a intentar con la IA
     img, origen = None, "reemplazo"
     if not sin_red:
         quienes = escena.get("personajes") or []

@@ -1,0 +1,29 @@
+name: Continuar producciones en pausa
+
+# La cuota gratis de imágenes de Cloudflare se renueva a las 00:00 UTC (21:00 en Argentina).
+# A las 21:25 se retoman solas las producciones que quedaron esperando cupo.
+on:
+  schedule:
+    - cron: "25 0 * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  actions: write
+
+jobs:
+  continuar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retomar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for n in $(gh issue list --label esperando-cupo --state open --json number --jq '.[].number'); do
+            EP=$(gh issue view $n --json body --jq '.body' | sed -n 's/.*<!--EPISODIO:\(.*\)-->.*/\1/p' | head -1)
+            [ -z "$EP" ] && continue
+            gh workflow run prueba.yml -f episodio="$EP" -f ia=true
+            gh issue comment $n --body "Se renovó la cuota: retomo la producción de \`$EP\` desde donde quedó."
+            gh issue close $n
+          done

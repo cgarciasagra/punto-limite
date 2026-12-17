@@ -16,7 +16,7 @@ canvas{position:absolute;left:0;top:0}
 .ficha{left:120px;top:110px;padding:26px 36px 26px 40px;background:rgba(8,10,12,.62);border-left:8px solid #E5452F;backdrop-filter:blur(3px)}
 .ficha .t1{font-weight:800;font-size:64px;letter-spacing:.14em}
 .ficha .t2{font-weight:500;font-size:28px;letter-spacing:.3em;margin-top:8px;opacity:.85}
-.contador{right:170px;top:300px;text-align:center}
+.contador{right:130px;top:260px;text-align:center;padding:40px 60px;background:radial-gradient(ellipse at center,rgba(5,7,9,.62) 0,rgba(5,7,9,.38) 45%,rgba(5,7,9,0) 72%)}
 .contador .num{font-weight:800;font-size:300px;line-height:1}
 .contador .lab{font-weight:600;font-size:30px;letter-spacing:.45em;margin-top:10px}
 .lista{left:0;right:0;top:330px;text-align:center}
@@ -72,7 +72,7 @@ const $ = s => document.querySelector(s);
 const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const eo=x=>1-Math.pow(1-cl(x),3);
 const eio=x=>{x=cl(x);return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
-const FUNDIDO=0.8;
+const FUNDIDO=0.8,FT=0.55;
 const ruido=(x)=>{const i=Math.floor(x),f=x-i,h=n=>{const s=Math.sin(n*127.1)*43758.5453;return s-Math.floor(s)};return h(i)*(1-f*f*(3-2*f))+h(i+1)*(f*f*(3-2*f))};
 
 // ================= WebGL: imagen + profundidad =================
@@ -106,14 +106,18 @@ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const negro=(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));return t})();
 const imgs={};let pendientes=0;
 function cargar(u){if(!u||imgs[u])return;pendientes++;const i=new Image();i.onload=i.onerror=()=>{pendientes--;};i.src=u;imgs[u]={el:i,tex:null};}
-for(const e of TL.escenas){cargar(e.img);cargar(e.prof);cargar(e.img2);cargar(e.prof2);}
+for(const e of TL.escenas){cargar(e.img);cargar(e.prof);cargar(e.img2);cargar(e.prof2);
+  e.tomas=(e.tomas&&e.tomas.length)?e.tomas:[{ini:e.ini,fin:e.fin,img:e.img,prof:e.prof,mov:e.mov}];
+  e.tomas.forEach((tm,k)=>{cargar(tm.img);cargar(tm.prof);tm.k=k;
+    // cada toma hereda el clima de su escena y usa su propia imagen, profundidad y movimiento
+    tm.d=Object.assign({},e,{img:tm.img,prof:tm.prof,mov:tm.mov,ini:tm.ini,fin:tm.fin,img2:k===0?e.img2:null,prof2:k===0?e.prof2:null});});}
 function tex(u){if(!u)return negro;const o=imgs[u];if(!o||!o.el.complete||!o.el.naturalWidth)return negro;
   if(!o.tex){o.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o.tex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.el);}
   return o.tex;}
-function liberar(t){for(const e of TL.escenas){if(t>e.fin+2||t<e.ini-6){for(const u of[e.img,e.prof,e.img2,e.prof2]){const o=u&&imgs[u];if(o&&o.tex){gl.deleteTexture(o.tex);o.tex=null;}}}}}
+function liberar(t){for(const e of TL.escenas){if(t>e.fin+2||t<e.ini-6){for(const u of[e.img,e.prof,e.img2,e.prof2,...e.tomas.flatMap(x=>[x.img,x.prof])]){const o=u&&imgs[u];if(o&&o.tex){gl.deleteTexture(o.tex);o.tex=null;}}}}}
 
 // Tono por clima de la escena
 const TONOS={frio:[.92,.98,1.08],calido:[1.10,.98,.84],neutro:[1,1,1],noche:[.82,.9,1.12],gris:[.97,.99,1.02]};
@@ -252,8 +256,13 @@ function render(t){
   }
   // la que sale se dibuja opaca abajo y la que entra encima con su transparencia
   activas.sort((x,y)=>x[0].ini-y[0].ini);
+  // imágenes: cada toma con fundido corto dentro de su escena; la primera capa se dibuja opaca
+  const capas=[];
+  for(const [e,vis] of activas){const n=e.tomas.length;
+    for(const tm of e.tomas){const ent=tm.k===0?1:cl((t-(tm.ini-FT/2))/FT),sal=tm.k===n-1?1:cl(((tm.fin+FT/2)-t)/FT);
+      const a=vis*ent*sal;if(a>0)capas.push([tm.d,a]);}}
+  capas.forEach(([d,a],i)=>dibujar(d,i===0?1:a,t));
   activas.forEach(([e,vis],i)=>{
-    dibujar(e,i===0?1:vis,t);
     const A=e.atm;
     if(A==='lluvia')lluvia(t,vis,false);
     if(A==='tormenta'){lluvia(t,vis,true);const fl=Math.max(0,Math.sin(t*1.7+e.ini)*Math.sin(t*5.3))**12;flash=Math.max(flash,fl*vis*.55);}

@@ -1,0 +1,183 @@
+"""Etapa 1 · Búsqueda de competencia y oportunidades (automática).
+
+1. Busca en YouTube (YouTube Data API) videos largos en español de los últimos 60 días en los dos rubros:
+   (A) Historia narrativa: casos reales, supervivencia, giros históricos, personajes y episodios atrapantes;
+   (B) Crimen: robos y estafas emblemáticos o extraordinarios, capos de la mafia, narcotraficantes y sus
+       historias de vida, asesinatos FAMOSOS contados como historia (sin sangre), desapariciones y muertes sin resolver célebres.
+2. Para cada canal toma sus últimos 30 videos y mide cada video contra la mediana y el promedio del canal.
+   Se queda con los outliers claros (5 veces la mediana o más).
+3. Un modelo de IA analiza los mejores: qué ángulo usaron, por qué funcionó, qué dejaron sin profundizar
+   y cuál es nuestra vuelta de rosca (un caso real documentado, no político ni de actualidad).
+4. Devuelve las 3 mejores oportunidades en Markdown para el aviso, y en JSON para elegir después.
+
+Uso: python -m pl.propuestas --salida propuestas.md --json propuestas.json
+"""
+import argparse
+import datetime as dt
+import json
+import os
+import re
+import statistics
+
+import requests
+
+from . import ia
+
+API = "https://www.googleapis.com/youtube/v3"
+CONSULTAS = {
+    "Historia": ["historia real increíble", "naufragio historia real", "sobrevivió historia real",
+                 "expedición perdida", "historia que nadie te contó", "misterio histórico documental",
+                 "rescate imposible historia", "vida cotidiana edad media", "el peor error de la historia"],
+    "Crimen": ["el robo del siglo", "atraco más grande de la historia", "estafa más grande de la historia",
+               "estafador legendario", "historia de la mafia", "capo de la mafia historia real",
+               "narcotraficante historia de vida", "cártel documental historia", "fuga de prisión historia real",
+               "caso criminal real documental", "asesinato más famoso de la historia", "crimen que conmocionó al mundo",
+               "caso que conmocionó al país", "crimen sin resolver más famoso",
+               "desaparición misteriosa caso real", "caso sin resolver documental", "muerte misteriosa sin resolver"],
+}
+MIN_DURACION = 8 * 60
+FACTOR_OUTLIER = 5
+
+
+def _get(ruta: str, **params) -> dict:
+    params["key"] = os.environ["YOUTUBE_API_KEY"]
+    r = requests.get(f"{API}/{ruta}", params=params, timeout=30)
+    r.raise_for_status()
+    return r.json()
+
+
+def _segundos(iso: str) -> int:
+    m = re.match(r"PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?", iso or "")
+    if not m:
+        return 0
+    h, mi, se = (int(x or 0) for x in m.groups())
+    return h * 3600 + mi * 60 + se
+
+
+def _videos(ids: list[str]) -> list[dict]:
+    salida = []
+    for k in range(0, len(ids), 50):
+        datos = _get("videos", part="snippet,statistics,contentDetails", id=",".join(ids[k:k + 50]))
+        salida += datos.get("items", [])
+    return salida
+
+
+def buscar(dias: int = 60) -> list[dict]:
+    desde = (dt.datetime.utcnow() - dt.timedelta(days=dias)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    candidatos = {}
+    for rubro, consultas in CONSULTAS.items():
+        for q in consultas:
+            try:
+                res = _get("search", part="id", q=q, type="video", publishedAfter=desde, relevanceLanguage="es",
+                           videoDuration="long", order="viewCount", maxResults=25)
+            except requests.HTTPError as e:
+                print(f"  búsqueda '{q}' falló: {e}")
+                continue
+            for it in res.get("items", []):
+                candidatos.setdefault(it["id"]["videoId"], rubro)
+    print(f"  videos encontrados: {len(candidatos)}")
+    videos = [v for v in _videos(list(candidatos)) if _segundos(v["contentDetails"]["duration"]) >= MIN_DURACION]
+    canales = {v["snippet"]["channelId"] for v in videos}
+    info_canal = {}
+    for cid in canales:
+        try:
+            c = _get("channels", part="contentDetails,statistics,snippet", id=cid)["items"][0]
+            subidas = c["contentDetails"]["relatedPlaylists"]["uploads"]
+            ultimos = _get("playlistItems", part="contentDetails", playlistId=subidas, maxResults=30)
+            ids = [i["contentDetails"]["videoId"] for i in ultimos.get("items", [])]
+            vistas = [int(v["statistics"].get("viewCount", 0)) for v in _videos(ids)]
+            if len(vistas) < 8:
+                continue
+            info_canal[cid] = {"nombre": c["snippet"]["title"], "url": c["snippet"].get("customUrl", ""),
+                               "subs": int(c["statistics"].get("subscriberCount", 0)),
+                               "mediana": statistics.median(vistas), "promedio": statistics.mean(vistas),
+                               "titulos": [], "n": len(vistas)}
+        except Exception as e:  # noqa: BLE001
+            print(f"  canal {cid}: {e}")
+    outliers = []
+    for v in videos:
+        c = info_canal.get(v["snippet"]["channelId"])
+        if not c or c["subs"] > 1_500_000:
+            continue
+        vistas = int(v["statistics"].get("viewCount", 0))
+        x_med = vistas / max(c["mediana"], 1)
+        if x_med < FACTOR_OUTLIER or vistas < 20_000:
+            continue
+        outliers.append({
+            "rubro": candidatos[v["id"]], "titulo": v["snippet"]["title"], "id": v["id"],
+            "url": f"https://www.youtube.com/watch?v={v['id']}", "canal": c["nombre"],
+            "canal_url": f"https://www.youtube.com/{c['url']}" if c["url"] else "",
+            "subs": c["subs"], "vistas": vistas, "x_mediana": round(x_med, 1),
+            "x_promedio": round(vistas / max(c["promedio"], 1), 1),
+            "publicado": v["snippet"]["publishedAt"][:10],
+            "minutos": round(_segundos(v["contentDetails"]["duration"]) / 60),
+            "descripcion": v["snippet"].get("description", "")[:500],
+        })
+    outliers.sort(key=lambda o: o["x_mediana"], reverse=True)
+    print(f"  outliers claros: {len(outliers)}")
+    return outliers[:25]
+
+
+def analizar(outliers: list[dict], hechos: list[str]) -> dict:
+    sistema = ("Sos estratega de contenido de un canal de YouTube en español de documentales largos (8 a 12 min) "
+               "con formato de imágenes realistas + agregados en pantalla (cifras, contrastes, fechas). Rubros: "
+               "historia narrativa y crimen (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus "
+               "historias de vida, asesinatos famosos contados como historia, desapariciones y muertes sin resolver "
+               "célebres). Objetivo: "
+               "máxima monetización a costo cero, apto para anunciantes: nada de política ni actualidad, nada que "
+               "glorifique el delito (la historia muestra el costo y la caída), nada de sangre ni detalles "
+               "sanguinarios, nada de casos con víctimas menores. En asesinatos, desapariciones y muertes sin resolver, "
+               "SOLO casos famosos o emblemáticos: que conmocionaron a un país o al mundo y tienen amplia cobertura "
+               "documentada (juicios, libros, prensa de la época, documentales). Nada de crímenes poco conocidos de "
+               "personas privadas. Respondé en español y en JSON.")
+    pedido = (
+        "Estos son videos recientes (últimos 60 días) que rindieron muy por encima de su canal. Elegí las 3 MEJORES "
+        "oportunidades para nosotros (de Historia o de Crimen; idealmente mezclá). Para cada una:\n"
+        "- rubro, referencia (canal, título, url, vistas, x_mediana, x_promedio, suscriptores)\n"
+        "- por_que_funciono (ángulo, título, emoción)\n- que_les_falto (lo que no profundizaron o no bajaron a tierra)\n"
+        "- vuelta_de_rosca: un CASO REAL DISTINTO, documentado, con fuentes públicas, que use el mismo patrón y "
+        "permita cifras y contrastes en pantalla. Nombrá el caso concreto.\n- titulo_propuesto (máx. 70 caracteres)\n"
+        "- consulta_wikipedia: 2 o 3 títulos de artículos de Wikipedia (en o es) del caso, para investigarlo.\n"
+        "Además: fuera_del_podio (1 línea) y recomendacion (cuál de las 3 y por qué, 2 líneas).\n"
+        "Formato: {\"oportunidades\": [...], \"fuera_del_podio\": \"\", \"recomendacion\": \"\"}\n\n"
+        f"Temas que ya hicimos (no repetir): {', '.join(hechos) or 'ninguno'}\n\n"
+        f"VIDEOS:\n{json.dumps(outliers, ensure_ascii=False, indent=1)}")
+    return ia.pedir("investigador", sistema, pedido, como_json=True, tarea="etapa 1: oportunidades")
+
+
+def a_markdown(datos: dict) -> str:
+    md = []
+    for i, o in enumerate(datos.get("oportunidades", [])[:3], start=1):
+        ref = o.get("referencia", {})
+        md += [f"### {i} · {o.get('rubro', '').upper()} — {o.get('titulo_propuesto', '')}", "",
+               f"**Referencia:** [{ref.get('titulo', '')}]({ref.get('url', '')}) de {ref.get('canal', '')} "
+               f"({ref.get('suscriptores', '?')} suscriptores): {ref.get('vistas', '?')} vistas, "
+               f"{ref.get('x_mediana', '?')} veces su mediana y {ref.get('x_promedio', '?')} veces su promedio.", "",
+               f"**Por qué funcionó:** {o.get('por_que_funciono', '')}", "",
+               f"**Lo que les faltó:** {o.get('que_les_falto', '')}", "",
+               f"**Nuestra vuelta de rosca:** {o.get('vuelta_de_rosca', '')}", ""]
+    if datos.get("fuera_del_podio"):
+        md += [f"**Fuera del podio:** {datos['fuera_del_podio']}", ""]
+    if datos.get("recomendacion"):
+        md += [f"**Recomendación:** {datos['recomendacion']}", ""]
+    return "\n".join(md)
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--salida", default="propuestas.md")
+    ap.add_argument("--json", default="propuestas.json")
+    a = ap.parse_args()
+    hechos = sorted(os.listdir("episodios")) if os.path.isdir("episodios") else []
+    outliers = buscar()
+    if not outliers:
+        raise SystemExit("No se encontraron outliers claros esta semana.")
+    datos = analizar(outliers, hechos)
+    datos["_outliers"] = outliers
+    json.dump(datos, open(a.json, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+    open(a.salida, "w", encoding="utf-8").write(a_markdown(datos))
+    print(a_markdown(datos))
+
+
+if __name__ == "__main__":
+    main()

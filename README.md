@@ -22,7 +22,31 @@ Sistema de producción de documentales de historia real para el canal de YouTube
    (GitHub te avisa por mail). Si faltan las claves de Cloudflare, el trabajo se frena antes de
    gastar tiempo, en vez de entregar un video con imágenes de reemplazo.
 
+**Ritmo de imágenes:** cada escena se divide sola en tomas de ~5 segundos (variable `PL_DURACION_TOMA`),
+cortadas donde la voz hace una pausa. Cada toma tiene su propia imagen, escrita por la IA para la frase que
+se escucha en ese momento. Un video de 10 minutos lleva ~100 imágenes. En el YAML, `tomas: [...]` fija los
+prompts a mano y `tomas: 1` deja una escena con una sola imagen. Si el cupo diario de Cloudflare se agota,
+las imágenes hechas quedan en caché y la corrida siguiente continúa desde ahí.
+
 La filmación se reparte en varios procesos (uno por núcleo) y después se une sin recodificar.
+
+## Cómo se usa (todo por mail)
+
+1. **Lunes 9:40:** te llega un mail de GitHub con 3 oportunidades (Etapa 1) de **historia narrativa** y **crimen**
+   (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus historias de vida, asesinatos famosos contados
+   como historia, desapariciones y muertes sin resolver), detectadas midiendo
+   videos de los últimos 60 días contra la mediana y el promedio de su canal.
+2. **Respondés ese mail** con `1`, `2` o `3`, o con `tema: ...` (un caso tuyo, con links si querés),
+   o con `guion: ...` (tu propio guion). El sistema investiga, verifica con fuentes y arma guion y pauta.
+3. **Te llega el guion para aprobar** (Etapa 4). Se escribe por bloques con estructura fija: gancho (30-45 s) →
+   contexto → primer giro → segundo giro/resolución → desenlace y cierre seco, ~300-350 palabras por bloque,
+   sin relleno y con imagen, agregado y sonido por escena. Incluye: título, alternativa A/B, miniatura, guion y pauta de agregados.
+   Respondés `aprobar` o `cambios: ...`.
+4. **Se produce el video.** Si la cuota gratis de imágenes del día no alcanza, queda en pausa y sigue solo a las 21:25.
+5. **Te llega el video para revisar.** Respondés `aprobar` o `cambios: ...`.
+
+Sin esperar al lunes: **Actions → Proponer un tema o guion → Run workflow**, o **Etapa 1 · Propuestas de temas → Run workflow**.
+Solo se obedecen los comentarios del dueño del repositorio.
 
 ## Reparto del trabajo entre servicios
 
@@ -58,7 +82,8 @@ Pestaña **Actions** → **Producir prueba** → **Run workflow**.
 | `PEXELS_API_KEY` | Respaldo de imágenes (opcional) |
 | `GEMINI_API_KEY` | Verificación de datos y control visual |
 | `GROQ_API_KEY` | Prompts, títulos y control de pronunciación |
-| `OPENROUTER_API_KEY` | Revisión editorial |
+| `OPENROUTER_API_KEY` | Respaldo de texto |
+| `YOUTUBE_API_KEY` | Etapa 1: búsqueda de outliers en YouTube |
 
 La voz no necesita clave.
 

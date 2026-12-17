@@ -1,0 +1,56 @@
+name: Etapa 1 · Propuestas de temas
+
+# Todos los lunes a las 9:40 (hora argentina) busca outliers de los últimos 60 días y te manda 3 oportunidades.
+on:
+  schedule:
+    - cron: "40 12 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  propuestas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests pyyaml
+      - name: Buscar outliers y analizar oportunidades
+        env:
+          YOUTUBE_API_KEY: ${{ secrets.YOUTUBE_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -z "$YOUTUBE_API_KEY" ]; then echo "::error::Falta el secreto YOUTUBE_API_KEY"; exit 1; fi
+          python -m pl.propuestas --salida propuestas.md --json propuestas.json
+      - name: Mandarte las propuestas
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create propuestas --force --color 1f6feb
+          DATOS=$(python -c "import json,base64;d=json.load(open('propuestas.json'));print(base64.b64encode(json.dumps({'oportunidades':d.get('oportunidades',[])},ensure_ascii=False).encode()).decode())")
+          {
+            echo "@${{ github.repository_owner }} Encontré estas 3 oportunidades. Medí cada video contra la mediana y el promedio de su canal; todos son de los últimos 60 días."
+            echo
+            cat propuestas.md
+            echo
+            echo "---"
+            echo "**Respondé este mail (o comentá acá) con una de estas opciones:**"
+            echo '- `1`, `2` o `3`: armo el guion de esa propuesta.'
+            echo '- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).'
+            echo '- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.'
+            echo
+            echo "<!--DATOS:$DATOS-->"
+          } > cuerpo.md
+          gh issue create --title "🗳️ Elegí el tema ($(TZ=America/Argentina/Buenos_Aires date +%d/%m))" --label propuestas --body-file cuerpo.md
