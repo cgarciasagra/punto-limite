@@ -184,7 +184,9 @@ def cloudflare(prompt: str, semilla: int, referencias: list[str] | None = None,
 
 def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red: bool) -> str | None:
     """Genera (una vez) el retrato de referencia de un personaje."""
-    destino = os.path.join(dir_sal, f"personaje_{pid}.jpg")
+    import hashlib
+    firma = hashlib.md5((datos.get("descripcion", "") + "|r2").encode()).hexdigest()[:6]
+    destino = os.path.join(dir_sal, f"personaje_{pid}_{firma}.jpg")  # si cambia la descripción, se rehace
     if os.path.exists(destino):
         return destino
     if datos.get("retrato"):  # retrato real de época, si existe
@@ -194,9 +196,19 @@ def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red:
             return destino
     if sin_red:
         return None
-    prompt = (f"character reference portrait, head and shoulders, neutral background, {datos['descripcion']}, "
-              f"{estilo}")
-    img = klein(prompt, semilla_fija("personaje:" + pid), ancho=768, alto=768)
+    d = datos["descripcion"]
+    numeros = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
+    m = re.match(r"\s*(two|three|four|five|six|seven|\d+)\b", d.lower())
+    if m:  # retrato de grupo: todos visibles, cantidad exacta
+        n = numeros.get(m.group(1)) or int(m.group(1))
+        prompt = (f"group reference photo of EXACTLY {n} grown adult men standing side by side in one row, all {n} "
+                  f"faces fully visible, every man clearly different, {d}, no children, no teenagers, no boys, "
+                  f"no women, {estilo}")
+        ancho, alto = 1024, 576
+    else:
+        prompt = (f"character reference portrait, head and shoulders, neutral background, {d}, adult, {estilo}")
+        ancho, alto = 768, 768
+    img = klein(prompt, semilla_fija("personaje:" + pid + firma), ancho=ancho, alto=alto)
     if img is None and CUPO_AGOTADO["cloudflare"]:
         raise CupoAgotado("Se agotó la cuota gratis de imágenes del día")
     if img is None:

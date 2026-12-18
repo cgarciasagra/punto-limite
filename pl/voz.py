@@ -50,7 +50,12 @@ def narrar(texto: str, destino_base: str, voz: str = VOZ_POR_DEFECTO, velocidad:
     wav = destino_base + ".wav"
     meta = destino_base + ".json"
     if os.path.exists(wav) and os.path.exists(meta):
-        return json.load(open(meta))
+        previo = json.load(open(meta))
+        hecha = previo.get("voz") or VOZ_RESPALDO
+        if (hecha == "gemini") == voz.startswith("gemini:") and (hecha == "gemini" or hecha == voz):
+            return previo
+        for f in (wav, meta):  # hecha con otra voz: se rehace
+            os.remove(f)
     palabras = []
     if voz.startswith("gemini:"):
         voz = VOZ_RESPALDO  # Gemini se narra por bloque en narrar_episodio(); acá solo llega si no hubo bloque
@@ -77,7 +82,7 @@ def narrar(texto: str, destino_base: str, voz: str = VOZ_POR_DEFECTO, velocidad:
         lista = texto.split()
         dur = _duracion(wav)
         palabras = [[p, i * dur / len(lista)] for i, p in enumerate(lista)]
-    datos = {"wav": wav, "duracion": _duracion(wav), "palabras": palabras}
+    datos = {"wav": wav, "duracion": _duracion(wav), "palabras": palabras, "voz": voz}
     json.dump(datos, open(meta, "w"), ensure_ascii=False)
     return datos
 

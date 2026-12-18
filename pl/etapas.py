@@ -202,7 +202,7 @@ def coherencia_pauta(ep: dict, dir_sal: str) -> list[str]:
     solo_hombres = "only adult men" in elenco(ep)
     for e in ep.get("escenas", []):
         n = personas_en(e.get("voz", ""))
-        if n and not e.get("personas"):
+        if n and e.get("personas") is None:
             e["personas"] = n
         if solo_hombres:
             e["solo_hombres"] = True

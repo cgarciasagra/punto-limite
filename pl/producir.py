@@ -128,6 +128,36 @@ def cortes_de_tomas(texto: str, palabras: list, duracion: float, objetivo: float
     return [(tiempos[a], " ".join(escritas[a:b])) for a, b in zip(cortes, cortes[1:])]
 
 
+def rehacer_imagenes(ep: dict, dir_sal: str) -> None:
+    """`rehacer:` del episodio (lista de escenas o personajes): borra una sola vez sus imágenes guardadas
+    (principal, tomas, fondos y máscaras) para que se generen de nuevo."""
+    import glob
+    import hashlib
+    pedido = ep.get("rehacer") or []
+    if not pedido:
+        return
+    marca = os.path.join(dir_sal, "rehecho_" + hashlib.md5(repr(sorted(map(str, pedido))).encode()).hexdigest()[:8] + ".png")
+    if os.path.exists(marca):
+        return
+    ids = {e["id"] for e in ep["escenas"] if e["id"] in pedido or set(e.get("personajes") or []) & set(pedido)}
+    borradas = 0
+    for i, e in enumerate(ep["escenas"]):
+        if e["id"] not in ids:
+            continue
+        for f in glob.glob(os.path.join(dir_sal, f"{i:02d}_{e['id']}.*")) + \
+                glob.glob(os.path.join(dir_sal, f"{i:02d}_{e['id']}_[bt]*")) + \
+                glob.glob(os.path.join(dir_sal, f"{i:02d}_{e['id']}_fondo*")) + \
+                glob.glob(os.path.join(dir_sal, f"{i:02d}_{e['id']}_mask*")) + \
+                glob.glob(os.path.join(dir_sal, f"{i:02d}_{e['id']}_prof*")) + \
+                glob.glob(os.path.join(dir_sal, f"{i:02d}_{e['id']}_capas*")):
+            if "_voz" not in f:
+                os.remove(f)
+                borradas += 1
+    from PIL import Image
+    Image.new("RGB", (1, 1)).save(marca)  # .png: queda en la caché junto con las imágenes
+    print(f"  rehacer: {len(ids)} escenas, {borradas} archivos borrados para generarlos de nuevo")
+
+
 def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
     escenas, voces, ambientes, golpes, roces, tics, origenes, frases = [], [], [], [], [], [], {}, []
     bloques = []  # inicio de cada bloque (capítulo): transición sonora corta
@@ -136,6 +166,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     estilo = ep.get("estilo_imagen", "")
     personajes = ep.get("personajes") or {}
     refs = {}
+    rehacer_imagenes(ep, dir_sal)
     for pid, datos in personajes.items():
         refs[pid] = imagenes.retrato_personaje(pid, datos, estilo, dir_sal, sin_red)
         print(f"  personaje {pid}: {'listo' if refs[pid] else 'sin retrato'}")
@@ -185,7 +216,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                     p_k = {"prompt": p_k}
                 # la cantidad de gente se exige en los planos generales; en detalles, solo si la frase la nombra
                 n_k = etapas.personas_en(frase) or (e.get("personas") if k % len(etapas.PLANOS) == 0 else None)
-                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase, personas=n_k,
+                if "personas" in p_k:  # la toma pedida manda (0 o None: sin gente contada)
+                    n_k = p_k.get("personas")
+                pj = p_k["personajes"] if p_k.get("personajes") is not None else e.get("personajes")
+                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase, personas=n_k, personajes=pj,
                            chequeo=e.get("chequeo") if n_k else None)
                 img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
                 origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
