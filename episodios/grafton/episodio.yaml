@@ -45,14 +45,6 @@ publicacion:
   - '1864'
   - nueva zelanda
   - trabajo en equipo
-rehacer:
-- grafton
-- b3_choque
-- b3_equipo
-- b5_balance
-- b6_ironia
-- b6_zarpa
-- b6_vuelve
 escenas:
 - id: g_tormenta
   capitulo: Dos naufragios, una isla
@@ -425,6 +417,9 @@ escenas:
     texto: GRUPO ≠ EQUIPO
     al_decir: equipo
   capas: false
+  tomas:
+  - prompt: 'a single wide photo: scattered lonely 1860s sailors far apart from each other on a foggy beach, each one alone, no group'
+    personas: 0
 - id: b4_votaron
   capitulo: Las reglas del Grafton
   voz: 'En el otro extremo de la isla, los cinco del Grafton hicieron algo impensable para náufragos desesperados: votaron.'
@@ -712,7 +707,7 @@ escenas:
 - id: b6_ironia
   voz: El Julian zarpó hacia Callao, en Perú, sin recorrer el resto de la isla. Nadie imaginaba que, a kilómetros de distancia, los otros cinco seguían vivos.
   imagen:
-    prompt: a sailing ship leaving a misty island harbour, sails filling, the island fading behind it
+    prompt: a three-masted 1860s sailing ship leaving a misty island harbour, sails filling, seen from far away, the island fading behind it, no people visible
   movimiento: zoom_out
   atmosfera: bruma
   ambiente: oleaje
@@ -730,7 +725,7 @@ escenas:
   voz: Dos meses después, el diecinueve de julio, el Rescue salió al mar con Musgrave, Raynal y Maclaren. Harris y Forges tuvieron que quedarse porque el bote no daba para cinco. Cinco días después, en
     pleno invierno, llegaron a la isla Stewart, en el sur de Nueva Zelanda.
   imagen:
-    prompt: a tiny handmade sailing boat with three men battling huge grey winter waves in the open Southern Ocean
+    prompt: EXACTLY three men in a tiny handmade open sailing dinghy, barely bigger than a rowboat, battling huge grey winter waves in the open Southern Ocean
   personajes:
   - musgrave
   - raynal
@@ -763,12 +758,12 @@ escenas:
     personas: 0
   - prompt: a tiny sailboat with three men approaching a green forested rocky coast in grey winter light, wide shot
     personas: 3
-  - prompt: three exhausted adult sailors pulling a small boat onto a pebble beach, forest behind
+  - prompt: three exhausted 1860s sailors dragging a tiny dinghy onto a pebble beach, dense green forest behind
     personas: 3
 - id: b6_vuelve
   voz: 'Y Musgrave cumplió su palabra: consiguió un barco, volvió por los dos que quedaron y los rescató vivos. Cinco de cinco. Después de un año y medio.'
   imagen:
-    prompt: two gaunt adult castaways in torn clothes on a beach waving at an approaching schooner, light breaking through clouds
+    prompt: two gaunt adult castaways in torn clothes on a beach waving their empty hands at an approaching schooner, light breaking through clouds, no weapons
   personajes:
   - musgrave
   movimiento: zoom_out
@@ -785,7 +780,7 @@ escenas:
   capas: false
   personas: 2
   tomas:
-  - prompt: Captain Musgrave standing at the bow of a schooner approaching a misty island, determined
+  - prompt: Captain Musgrave in an 1860s navy pea coat and flat merchant captain cap standing at the bow of a schooner approaching a misty island, determined, no weapons
     personas: 1
   - prompt: five exhausted adult men standing together on the deck of a schooner, alive, overcast light, five clearly different faces
     personas: 5

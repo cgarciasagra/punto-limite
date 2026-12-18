@@ -19,7 +19,7 @@ from PIL import Image
 
 from . import imagenes
 
-ACTIVAS = os.environ.get("PL_CAPAS", "1") == "1"
+ACTIVAS = os.environ.get("PL_CAPAS", "0") == "1"  # apagadas por defecto: eran la mayor parte del gasto y de los defectos
 ANCHO, ALTO = 1920, 1080
 _sesion = None
 
@@ -108,18 +108,35 @@ def revisar_capas(original, limpio, m, nombre: str = "") -> str | None:
 
 def separar(img_jpg: str, origen: str = "", sin_red: bool = False) -> tuple[str | None, str | None]:
     """Devuelve (fondo_limpio.jpg, mascara.png) o (None, None) si la escena queda con el método anterior."""
-    fondo, masc = img_jpg.replace(".jpg", "_fondo.jpg"), img_jpg.replace(".jpg", "_mask.png")
-    if os.path.exists(fondo) and os.path.exists(masc):
-        return fondo, masc
-    marca = img_jpg.replace(".jpg", "_capas.no")
-    if os.path.exists(marca):
+    if not ACTIVAS:  # apagadas: ni siquiera se usan las guardadas
         return None, None
-    if not ACTIVAS or sin_red or origen in ("reemplazo", "commons", "pexels", "cache-reemplazo"):
+    fondo, masc = img_jpg.replace(".jpg", "_fondo.jpg"), img_jpg.replace(".jpg", "_mask.png")
+    # marcas en .png para que queden en la caché junto con las imágenes
+    marca, aprobada = img_jpg.replace(".jpg", "_capas_no.png"), img_jpg.replace(".jpg", "_capas_ok.png")
+    if os.path.exists(marca) or os.path.exists(img_jpg.replace(".jpg", "_capas.no")):
         return None, None
 
     def descartar(motivo: str):
         print(f"  capas: {motivo}; queda el mapa de profundidad")
-        open(marca, "w").write(motivo)
+        Image.new("RGB", (1, 1)).save(marca)
+        for f in (fondo, masc):
+            if os.path.exists(f):
+                os.remove(f)
+        return None, None
+
+    if os.path.exists(fondo) and os.path.exists(masc):
+        if os.path.exists(aprobada) or sin_red:
+            return fondo, masc
+        # capas guardadas de antes de la prueba de movimiento: se revisan antes de usarlas
+        original = cv2.resize(cv2.imread(img_jpg), (ANCHO, ALTO))
+        limpio = cv2.resize(cv2.imread(fondo), (ANCHO, ALTO))
+        m = cv2.resize(cv2.imread(masc, cv2.IMREAD_GRAYSCALE), (ANCHO, ALTO)).astype(np.float32) / 255
+        problema = revisar_capas(original, limpio, m, img_jpg)
+        if problema:
+            return descartar(f"la prueba de movimiento salió mal ({problema})")
+        Image.new("RGB", (1, 1)).save(aprobada)
+        return fondo, masc
+    if not ACTIVAS or sin_red or origen in ("reemplazo", "commons", "pexels", "cache-reemplazo"):
         return None, None
 
     img = Image.open(img_jpg).convert("RGB")
@@ -153,5 +170,6 @@ def separar(img_jpg: str, origen: str = "", sin_red: bool = False) -> tuple[str 
         return descartar(f"la prueba de movimiento salió mal ({problema})")
     cv2.imwrite(fondo, limpio, [cv2.IMWRITE_JPEG_QUALITY, 92])
     cv2.imwrite(masc, (m * 255).astype(np.uint8))
+    Image.new("RGB", (1, 1)).save(aprobada)
     print(f"  capas: sujeto adelante y fondo limpio atrás ({m.mean():.0%} de la imagen)")
     return fondo, masc
