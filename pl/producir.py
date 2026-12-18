@@ -130,6 +130,7 @@ def cortes_de_tomas(texto: str, palabras: list, duracion: float, objetivo: float
 
 def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
     escenas, voces, ambientes, golpes, roces, tics, origenes, frases = [], [], [], [], [], [], {}, []
+    bloques = []  # inicio de cada bloque (capítulo): transición sonora corta
     controles = {}
     musicas, clima = [], "ninguna"
     estilo = ep.get("estilo_imagen", "")
@@ -164,8 +165,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         fondo = masc = None
         if not e.get("imagen2") and e.get("capas", True):
             fondo, masc = capas.separar(img, origenes[e["id"]], sin_red)
-        tomas = [{"ini": ini, "img": img, "prof": prof, "fondo": fondo, "mascara": masc,
-                  "mov": e.get("movimiento", "zoom_in")}]
+        mov0 = e.get("movimiento", "zoom_in")
+        if escenas and escenas[-1]["tomas"] and escenas[-1]["tomas"][-1]["mov"] == mov0:
+            mov0 = MOVIMIENTOS[(MOVIMIENTOS.index(mov0) + 2) % len(MOVIMIENTOS)] if mov0 in MOVIMIENTOS else "zoom_in"
+        tomas = [{"ini": ini, "img": img, "prof": prof, "fondo": fondo, "mascara": masc, "mov": mov0}]
         # "tomas: 1" deja la escena con una sola imagen; las fotos de archivo reales no se subdividen
         if e.get("tomas") != 1 and (not e["imagen"].get("commons") or isinstance(e.get("tomas"), list)):
             segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
@@ -176,7 +179,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                                                                                      usar_ia and not sin_red)
                 if isinstance(p_k, str):
                     p_k = {"prompt": p_k}
-                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase)
+                # la cantidad de gente se exige en los planos generales; en detalles, solo si la frase la nombra
+                n_k = etapas.personas_en(frase) or (e.get("personas") if k % len(etapas.PLANOS) == 0 else None)
+                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase, personas=n_k,
+                           chequeo=e.get("chequeo") if n_k else None)
                 img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
                 origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
                                                           i * 10 + k, controles)
@@ -227,6 +233,8 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                 golpes.append(momento(s.split("@", 1)[1]))
         if i > 0:
             roces.append(ini)
+            if e.get("capitulo"):
+                bloques.append(ini)
 
         url = (lambda r: "file://" + os.path.abspath(r) if r else None)
         escenas.append({"id": e["id"], "ini": ini, "fin": fin, "mov": e.get("movimiento", "zoom_in"),
@@ -242,7 +250,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     dur = t + 0.4
     return {"duracion": dur, "escenas": escenas, "logo": "file://" + LOGO,
             "_audio": {"voces": voces, "ambientes": ambientes, "golpes": golpes, "roces": roces, "tics": tics,
-                       "musicas": musicas},
+                       "musicas": musicas, "bloques": bloques},
             "_origenes": origenes, "_frases": frases, "_controles": controles}
 
 
@@ -423,7 +431,7 @@ def main() -> None:
     au = tl["_audio"]
     wav = os.path.join(a.salida, "mezcla.wav")
     audio.mezclar(tl["duracion"], au["voces"], au["ambientes"], au["golpes"], au["roces"], au["tics"], wav,
-                  au["musicas"])
+                  au["musicas"], au.get("bloques"))
     muda = os.path.join(a.salida, "imagen.mp4")
     if a.ia and not a.sin_red:
         mp3 = os.path.join(a.salida, "control_voz.mp3")
