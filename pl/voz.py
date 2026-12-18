@@ -1,4 +1,9 @@
-"""Narración con voces neuronales gratuitas (edge-tts) y tiempos de cada palabra.
+"""Narración y tiempos de cada palabra.
+
+Voz del canal: Gemini «Charon» (elegida por el dueño), con indicación de tono de narrador de documental.
+Como el plan gratis de las voces de Gemini permite pocos pedidos por día, se narra POR BLOQUE (5 o 6 pedidos por
+video) y el audio se corta en escenas con los tiempos de cada palabra (Whisper). Si Gemini no responde, TODO el
+episodio se narra con la voz de respaldo (Microsoft), para que nunca se mezclen dos voces en un mismo video.
 
 Los tiempos por palabra permiten que cada cifra o frase aparezca en pantalla
 justo cuando la voz la dice.
@@ -9,7 +14,8 @@ import os
 import subprocess
 import wave
 
-VOZ_POR_DEFECTO = "es-MX-JorgeNeural"
+VOZ_POR_DEFECTO = os.environ.get("PL_VOZ", "gemini:Charon")  # elegida por el dueño; respaldo: Jorge (Microsoft)
+VOZ_RESPALDO = "es-MX-JorgeNeural"
 VOCES_MUESTRA = ["es-MX-JorgeNeural", "es-AR-TomasNeural", "es-US-AlonsoNeural", "es-ES-AlvaroNeural"]
 SR = 48000
 
@@ -46,6 +52,8 @@ def narrar(texto: str, destino_base: str, voz: str = VOZ_POR_DEFECTO, velocidad:
     if os.path.exists(wav) and os.path.exists(meta):
         return json.load(open(meta))
     palabras = []
+    if voz.startswith("gemini:"):
+        voz = VOZ_RESPALDO  # Gemini se narra por bloque en narrar_episodio(); acá solo llega si no hubo bloque
     if not sin_red:
         mp3 = destino_base + ".mp3"
         for intento in range(3):
@@ -87,3 +95,205 @@ def cuando_dice(palabras: list, clave: str) -> float | None:
         if k and k in norm(texto):
             return t
     return None
+
+
+# ---------------------------------------------------------------- Gemini por bloque
+ESTILO_GEMINI = os.environ.get("PL_ESTILO_VOZ", (
+    "Narrá en español rioplatense neutro, como narrador de documental histórico: voz grave, pausada, con tensión "
+    "contenida, sin dramatizar de más. Leé exactamente este texto:"))
+
+
+def _norm_palabra(s: str) -> str:
+    import unicodedata
+    s = unicodedata.normalize("NFD", s.lower())
+    return "".join(c for c in s if c.isalnum())
+
+
+def _gemini_tts(texto: str, nombre: str, wav: str) -> bool:
+    import base64
+    import requests
+    from . import ia
+    claves = ia.claves("gemini")
+    if not claves:
+        return False
+    modelos = [m for m in [os.environ.get("PL_GEMINI_TTS"), "gemini-2.5-flash-preview-tts"] if m]
+    modelos += [m for m in ia.disponibles("gemini") if "tts" in m and "pro" not in m and m not in modelos]
+    cuerpo = {"contents": [{"parts": [{"text": f"{ESTILO_GEMINI}\n\n{texto}"}]}],
+              "generationConfig": {"responseModalities": ["AUDIO"],
+                                   "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": nombre}}}}}
+    for modelo in modelos:
+        for clave in claves:
+            try:
+                r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                                  headers={"x-goog-api-key": clave}, json=cuerpo, timeout=300)
+            except Exception as e:  # noqa: BLE001
+                print(f"  voz Gemini: {e}")
+                continue
+            if r.status_code == 429:
+                print(f"  voz Gemini {modelo}: cupo del día agotado")
+                break  # no se usan otras claves para esquivar el cupo
+            if r.status_code in (401, 403):
+                continue  # clave caída: la de respaldo
+            if r.status_code != 200:
+                print(f"  voz Gemini {modelo}: HTTP {r.status_code} {r.text[:150]}")
+                break
+            try:
+                pcm = base64.b64decode(r.json()["candidates"][0]["content"]["parts"][0]["inlineData"]["data"])
+            except (KeyError, IndexError):
+                break
+            crudo = wav + ".pcm.wav"
+            with wave.open(crudo, "wb") as w:
+                w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", crudo, "-ac", "1", "-ar", str(SR), wav],
+                           check=True)
+            os.remove(crudo)
+            return True
+    return False
+
+
+def _palabras_whisper(wav: str) -> list | None:
+    """[(palabra, inicio, fin)] con Whisper (Groq; respaldo Cloudflare)."""
+    import requests
+    mp3 = wav.replace(".wav", "_w.mp3")
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav, "-ac", "1", "-ar", "16000", "-b:a", "48k", mp3],
+                   check=True)
+    try:
+        if os.environ.get("GROQ_API_KEY"):
+            r = requests.post("https://api.groq.com/openai/v1/audio/transcriptions",
+                              headers={"Authorization": f"Bearer {os.environ['GROQ_API_KEY']}"},
+                              files={"file": ("b.mp3", open(mp3, "rb"), "audio/mpeg")},
+                              data={"model": "whisper-large-v3-turbo", "language": "es",
+                                    "response_format": "verbose_json", "timestamp_granularities[]": "word"},
+                              timeout=300)
+            if r.ok and r.json().get("words"):
+                return [(w["word"], float(w["start"]), float(w["end"])) for w in r.json()["words"]]
+        cf_id, cf_tok = os.environ.get("CLOUDFLARE_ACCOUNT_ID"), os.environ.get("CLOUDFLARE_API_TOKEN")
+        if cf_id and cf_tok:
+            r = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{cf_id}/ai/run/@cf/openai/whisper",
+                              headers={"Authorization": f"Bearer {cf_tok}"}, data=open(mp3, "rb").read(), timeout=300)
+            if r.ok and r.json().get("result", {}).get("words"):
+                return [(w["word"], float(w["start"]), float(w["end"])) for w in r.json()["result"]["words"]]
+    except Exception as e:  # noqa: BLE001
+        print(f"  tiempos de palabras: {e}")
+    finally:
+        if os.path.exists(mp3):
+            os.remove(mp3)
+    return None
+
+
+def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
+    """Corta el audio de un bloque en una pista por escena, alineando el texto con las palabras de Whisper."""
+    import difflib
+    palabras = _palabras_whisper(wav_bloque)
+    if not palabras:
+        return False
+    dur = _duracion(wav_bloque)
+    oidas = [_norm_palabra(p[0]) for p in palabras]
+    texto, originales = [], []  # (palabra normalizada, número de escena) y la palabra tal como está en el guion
+    for k, e in enumerate(escenas):
+        for w in e["voz"].split():
+            if _norm_palabra(w):
+                texto.append((_norm_palabra(w), k))
+                originales.append(w)
+    sm = difflib.SequenceMatcher(a=[t for t, _ in texto], b=oidas, autojunk=False)
+    mapa = {}
+    for a0, b0, n in sm.get_matching_blocks():
+        for j in range(n):
+            mapa[a0 + j] = b0 + j
+    # primer índice de Whisper de cada escena (la primera palabra suya que coincide)
+    inicios = []
+    for k in range(len(escenas)):
+        idx = [mapa[i] for i, (_, kk) in enumerate(texto) if kk == k and i in mapa]
+        inicios.append(min(idx) if idx else None)
+    if inicios[0] is None or sum(x is None for x in inicios) > len(inicios) // 3:
+        return False
+    for k in range(1, len(inicios)):  # escenas sin coincidencias: se interpolan
+        if inicios[k] is None or inicios[k] <= (inicios[k - 1] or 0):
+            inicios[k] = min(len(palabras) - 1, (inicios[k - 1] or 0) + 1)
+    cortes = [0.0]
+    for k in range(1, len(escenas)):
+        i = inicios[k]
+        fin_ant = palabras[i - 1][2] if i > 0 else palabras[i][1]
+        cortes.append((fin_ant + palabras[i][1]) / 2)  # en el silencio entre las dos palabras
+    cortes.append(dur)
+    for k, (e, base) in enumerate(zip(escenas, destinos)):
+        t0, t1 = cortes[k], cortes[k + 1]
+        wav = base + ".wav"
+        largo = max(0.05, t1 - t0)
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_bloque, "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}",
+                        "-af", f"afade=t=in:d=0.015,afade=t=out:st={largo - 0.03:.3f}:d=0.03",
+                        "-ac", "1", "-ar", str(SR), wav], check=True)
+        # tiempos de las palabras DEL GUION (así "mil ochocientos" se encuentra aunque Whisper oiga "1864"):
+        # las que coinciden toman el tiempo de Whisper y las demás se interpolan entre vecinas
+        idx = [i for i, (_, kk) in enumerate(texto) if kk == k]
+        tiempos = [palabras[mapa[i]][1] - t0 if i in mapa else None for i in idx]
+        conocidos = [(j, t) for j, t in enumerate(tiempos) if t is not None]
+        for j in range(len(tiempos)):
+            if tiempos[j] is None:
+                antes = [c for c in conocidos if c[0] < j]
+                despues = [c for c in conocidos if c[0] > j]
+                a = antes[-1] if antes else (-1, 0.0)
+                b = despues[0] if despues else (len(tiempos), largo)
+                tiempos[j] = a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0])
+        mias = [[originales[i], max(0.0, round(t, 3))] for i, t in zip(idx, tiempos)]
+        datos = {"wav": wav, "duracion": _duracion(wav), "palabras": mias or [[w, 0.0] for w in e["voz"].split()[:1]],
+                 "voz": "gemini"}
+        json.dump(datos, open(base + ".json", "w"), ensure_ascii=False)
+    return True
+
+
+def narrar_episodio(ep: dict, destinos: list, voz: str = VOZ_POR_DEFECTO, sin_red: bool = False) -> str:
+    """Narra todo el episodio antes de producir. Con Gemini: un pedido por bloque y corte por escena.
+    Deja cada escena en `destinos[i]` (.wav + .json), donde narrar() la encuentra hecha. Devuelve la voz usada."""
+    if sin_red or not voz.startswith("gemini:"):
+        return voz
+    def hecha_con_gemini(d):
+        try:
+            return json.load(open(d + ".json")).get("voz") == "gemini" and os.path.exists(d + ".wav")
+        except Exception:  # noqa: BLE001
+            return False
+
+    if all(hecha_con_gemini(d) for d in destinos):
+        return voz
+    for d in destinos:  # narraciones viejas con otra voz (de una corrida anterior): se rehacen
+        if os.path.exists(d + ".json") and not hecha_con_gemini(d):
+            for ext in (".wav", ".json", ".mp3"):
+                if os.path.exists(d + ext):
+                    os.remove(d + ext)
+    nombre = voz.split(":", 1)[1]
+    escenas = ep["escenas"]
+    bloques, actual = [], []
+    for i, e in enumerate(escenas):
+        if e.get("capitulo") and actual:
+            bloques.append(actual)
+            actual = []
+        actual.append(i)
+    if actual:
+        bloques.append(actual)
+    # bloques muy largos (> ~380 palabras) se parten en dos para no pasar el máximo de audio por pedido
+    partes = []
+    for b in bloques:
+        palabras = sum(len(escenas[i]["voz"].split()) for i in b)
+        if palabras > 380 and len(b) > 1:
+            m = len(b) // 2
+            partes += [b[:m], b[m:]]
+        else:
+            partes.append(b)
+    carpeta = os.path.dirname(destinos[0])
+    for n, b in enumerate(partes):
+        if all(hecha_con_gemini(destinos[i]) for i in b):
+            continue
+        wav_b = os.path.join(carpeta, f"bloque_voz_{n:02d}.wav")
+        texto = "\n\n".join(escenas[i]["voz"] for i in b)
+        ok = os.path.exists(wav_b) or _gemini_tts(texto, nombre, wav_b)
+        if ok:
+            ok = _cortar_bloque(wav_b, [escenas[i] for i in b], [destinos[i] for i in b])
+        if not ok:
+            print("  voz Gemini no disponible: todo el episodio va con la voz de respaldo (no se mezclan voces)")
+            for d in destinos:  # se borra lo narrado con Gemini
+                for ext in (".wav", ".json", ".mp3"):
+                    if os.path.exists(d + ext):
+                        os.remove(d + ext)
+            return VOZ_RESPALDO
+        print(f"  voz Gemini: bloque {n + 1}/{len(partes)} narrado")
+    return voz
