@@ -26,6 +26,8 @@ ANCHO, ALTO = 1920, 1080
 # klein-4b: 16:9 nativo y referencias de personaje a ~160 neuronas por imagen (la cuota gratis es 10.000/día,
 # o sea ~60 imágenes diarias). klein-9b se ve un poco mejor pero gasta ~1.400 por imagen (7 por día).
 MODELO_KLEIN = os.environ.get("PL_MODELO_IMAGEN", "@cf/black-forest-labs/flux-2-klein-4b")
+# Mejor modelo, solo para la versión final de la portada que apruebes
+MODELO_PORTADA = os.environ.get("PL_MODELO_PORTADA", "@cf/black-forest-labs/flux-2-dev")
 # Modelo grande: solo para rehacer escenas con caras cuando el chico salió flojo (ver producir._imagen_con_control)
 MODELO_GRANDE = os.environ.get("PL_MODELO_GRANDE", "@cf/black-forest-labs/flux-2-klein-9b")
 NEURONAS = {"flux2-klein": 160, "flux2-klein-9b": 1450, "flux1-schnell": 60, "gemini": 0}
@@ -80,7 +82,8 @@ def _imagen_de_respuesta(r: requests.Response, modelo: str) -> Image.Image | Non
 
 
 def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
-          ancho: int = GEN_ANCHO, alto: int = GEN_ALTO, modelo: str | None = None) -> Image.Image | None:
+          ancho: int = GEN_ANCHO, alto: int = GEN_ALTO, modelo: str | None = None,
+          extra: dict | None = None) -> Image.Image | None:
     """FLUX.2 klein: formato libre y hasta 4 imágenes de referencia (multipart)."""
     cred = _credenciales()
     if not cred or CUPO_AGOTADO["cloudflare"]:
@@ -89,6 +92,8 @@ def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
     url = f"https://api.cloudflare.com/client/v4/accounts/{cred[0]}/ai/run/{MODELO}"
     campos = {"prompt": (None, prompt[:2048]), "width": (None, str(ancho)), "height": (None, str(alto)),
               "seed": (None, str(semilla))}
+    for k, v in (extra or {}).items():
+        campos[k] = (None, str(v))
     for i, ref in enumerate((referencias or [])[:4]):
         im = Image.open(ref).convert("RGB")
         im.thumbnail((512, 512))

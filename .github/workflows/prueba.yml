@@ -229,6 +229,7 @@ jobs:
           cp $S/youtube/titulos.txt salida/titulos_youtube.txt
           cp $S/youtube/etiquetas.txt salida/etiquetas_youtube.txt
           for k in 1 2 3; do [ -f $S/youtube/portada_$k.jpg ] && cp $S/youtube/portada_$k.jpg salida/portada_$k.jpg; done
+          [ -f $S/youtube/portadas.json ] && cp $S/youtube/portadas.json salida/portadas.json
           cp $S/instagram/reel.mp4 salida/reel_instagram.mp4 && cp $S/instagram/texto.txt salida/texto_instagram.txt
           cp $S/facebook/video_facebook.mp4 salida/video_facebook.mp4 && cp $S/facebook/texto.txt salida/texto_facebook.txt
 
@@ -238,7 +239,7 @@ jobs:
         run: |
           TAG="prueba-${{ github.run_number }}"
           ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip salida/subtitulos.srt salida/publicacion.md salida/imagenes.md"
-          for f in portada_1.jpg portada_2.jpg portada_3.jpg descripcion_youtube.txt titulos_youtube.txt etiquetas_youtube.txt \
+          for f in portada_1.jpg portada_2.jpg portada_3.jpg portadas.json descripcion_youtube.txt titulos_youtube.txt etiquetas_youtube.txt \
                    reel_instagram.mp4 texto_instagram.txt video_facebook.mp4 texto_facebook.txt; do
             [ -f "salida/$f" ] && ARCHIVOS="$ARCHIVOS salida/$f"
           done
@@ -254,7 +255,9 @@ jobs:
           @${{ github.repository_owner }}
           ## 🎬 Video listo para revisar y subir
 
-          ### Portadas (subí las 3 en YouTube → "Probar y comparar")
+          ### Bocetos de portada (modelo económico)
+          Respondé \`portada 2\` (o \`portada 1 y 3\`) con los que te gusten y hago la versión final con el mejor
+          modelo (FLUX.2 dev), con el mismo texto y diseño. Después subí las finales en YouTube → "Probar y comparar".
           ![portada 1]($URL_DESCARGA/portada_1.jpg) ![portada 2]($URL_DESCARGA/portada_2.jpg) ![portada 3]($URL_DESCARGA/portada_3.jpg)
 
           ### Para descargar
@@ -270,7 +273,7 @@ jobs:
           ### Al subir a YouTube
           - Marcá **Contenido alterado o sintético: Sí**.
           - Subí \`subtitulos.srt\` en Subtítulos → Español.
-          - Subí las 3 portadas en **Probar y comparar**.
+          - Subí las portadas finales en **Probar y comparar**.
 
           **Episodio:** \`${{ inputs.episodio }}\`
           **Voz principal:** ${{ inputs.voz }}
@@ -290,6 +293,7 @@ jobs:
           $VOCES
 
           **Respondé este mail (o comentá acá) con:**
+          - \`portada 2\` (o \`portada 1 y 3\`): hago la versión final de esos bocetos con el mejor modelo,
           - \`aprobar\` cuando ya lo subiste a YouTube: publico solo el video en Facebook y el Reel en Facebook e Instagram, o
           - \`cambios: ...\` con lo que quieras modificar (corrijo el guion y vuelvo a producir).
 
