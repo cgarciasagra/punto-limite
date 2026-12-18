@@ -24,3 +24,13 @@ No son parches: cada regla está en el código, en la etapa que le corresponde.
 ## 4. Pauta escalada a video largo
 El mail de cada guion trae la pauta por bloque, y cada fila tiene:
 **[Narración] · [Imagen base] · [Agregado en pantalla] · [Ambiente sonoro] · [Nota de chequeo de coherencia]**
+
+## Reglas generales de imagen (todos los videos)
+
+1. **Coherencia con el relato.** Ninguna imagen contradice lo que dice la voz:
+   - **Cantidades:** si dice cinco hombres, se ven exactamente cinco. El control visual rechaza cualquier otra cantidad.
+   - **Edades:** si el relato no nombra chicos ni da una edad menor de 18, todas las personas son adultas, en todas las imágenes y en los retratos de referencia. Palabras como "youth" o "boy" pasan a "hombre joven adulto".
+   - **Caras:** nada de caras repetidas ni mellizos, y nada de collages ni imágenes partidas.
+2. **Retratos de referencia.** Son el molde de todas las caras, así que se revisan antes de usarlos (cantidad, adultos, caras distintas) y se rehacen si fallan. Un retrato de grupo de 5 no se usa en una imagen de 3.
+3. **Capas 2.5D.** Antes de usar las capas de una imagen se arma un cuadro de prueba con el movimiento, y la IA de visión lo revisa. Si se notan bordes negros, fantasmas, partes duplicadas o letras raras en el fondo, esa imagen va sin capas.
+4. **Casos reales y crímenes.** Primero se usan las imágenes reales del caso, con licencia libre: personas, lugares, documentos, diarios y fotos policiales. Las generadas solo completan donde no existe ninguna real, y nunca inventan la cara de una persona real ni un documento que parezca auténtico. Nada de escenas del crimen, cuerpos, sangre ni armas apuntando.

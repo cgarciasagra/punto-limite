@@ -99,7 +99,11 @@ jobs:
             salida/*_voz.*
             salida/ia_cache
           key: episodio-${{ hashFiles(inputs.episodio) }}-${{ github.run_id }}
-          restore-keys: episodio-${{ hashFiles(inputs.episodio) }}-
+          # si el guion cambió, se recuperan las imágenes de la última corrida (las escenas cambiadas se rehacen
+          # con `rehacer:`); los archivos tienen el número y el id de la escena, así que no se mezclan
+          restore-keys: |
+            episodio-${{ hashFiles(inputs.episodio) }}-
+            episodio-
 
       - name: Preparar imágenes, voz, sonido y línea de tiempo
         env:

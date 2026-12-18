@@ -8,8 +8,8 @@ personajes:
   raynal:
     descripcion: François Raynal, 33, French, slim, thin dark moustache and short beard, intelligent eyes, dark knit cap, brown wool jacket
   grafton:
-    descripcion: 'five 1860s sailors: a tall bearded captain in a navy pea coat; a slim Frenchman with thin moustache and knit cap; a stocky red-bearded Scottish sailor; a clean-shaven twenty-year-old youth;
-      a weathered older cook with grey stubble'
+    descripcion: 'five 1860s adult sailors: a tall bearded captain in a navy pea coat; a slim Frenchman with thin moustache and knit cap; a stocky red-bearded Scottish sailor; a clean-shaven 20-year-old
+      grown man with adult features and a strong jaw; a weathered older cook with grey stubble'
   invercauld:
     descripcion: ragged 1860s merchant sailors in torn grey and brown wool clothes, gaunt faces, matted hair and beards, thin blankets over their shoulders
   holding:
@@ -45,6 +45,14 @@ publicacion:
   - '1864'
   - nueva zelanda
   - trabajo en equipo
+rehacer:
+- grafton
+- b3_choque
+- b3_equipo
+- b5_balance
+- b6_ironia
+- b6_zarpa
+- b6_vuelve
 escenas:
 - id: g_tormenta
   capitulo: Dos naufragios, una isla
@@ -90,6 +98,7 @@ escenas:
     a: 5
     color: verde
     al_decir: Sobrevivieron
+  personas: 5
 - id: g_diecinueve
   voz: En el segundo, diecinueve llegaron vivos a la orilla. Un año después, quedaban tres.
   imagen:
@@ -249,6 +258,7 @@ escenas:
     - Maclaren
     - Harris
     - Forges
+  personas: 5
 - id: b2_naufragio
   voz: En la madrugada del tres de enero de mil ochocientos sesenta y cuatro, un temporal cortó las cadenas de las anclas y destrozó el barco contra las rocas.
   imagen:
@@ -290,6 +300,7 @@ escenas:
   - tipo: frase
     texto: NINGÚN BARCO
     al_decir: nunca
+  personas: 5
 - id: b2_detalle
   voz: 'Pero hicieron algo clave desde el minuto uno: lo poco que salvaron no fue del capitán. Fue de todos. Mientras tanto, a unos kilómetros de ahí, se preparaba la contracara exacta.'
   imagen:
@@ -330,6 +341,7 @@ escenas:
     color: rojo
     lab: LLEGAN A LA ORILLA
     al_decir: agua
+  capas: false
 - id: b3_orilla
   voz: diecinueve llegaron vivos a la orilla.
   imagen:
@@ -412,6 +424,7 @@ escenas:
   - tipo: titulo
     texto: GRUPO ≠ EQUIPO
     al_decir: equipo
+  capas: false
 - id: b4_votaron
   capitulo: Las reglas del Grafton
   voz: 'En el otro extremo de la isla, los cinco del Grafton hicieron algo impensable para náufragos desesperados: votaron.'
@@ -425,6 +438,7 @@ escenas:
   musica: calida
   sonido:
   - golpe@votaron
+  personas: 5
 - id: b4_jefe
   voz: Eligieron a Musgrave como jefe y escribieron las reglas en papel. Sin letras chicas, sin excepciones.
   imagen:
@@ -664,6 +678,14 @@ escenas:
   - tipo: sello
     texto: 16 MUERTOS
     al_decir: dieciséis
+  tomas:
+  - prompt: simple wooden crosses on a windswept grassy hill above a grey sea in the fog, no people
+    personas: 0
+  - prompt: three gaunt exhausted adult castaways in torn 1860s wool clothes huddled at the mouth of a dark sea cave
+    personas: 3
+    personajes:
+    - invercauld
+  personas: 0
 - id: b6_julian
   capitulo: Dos rescates y un giro
   voz: 'En mayo de mil ochocientos sesenta y cinco, un barco portugués, el Julian, llegó a la isla con una vía de agua, buscando dónde repararla. Encontró a los únicos tres sobrevivientes del Invercauld:
@@ -700,13 +722,18 @@ escenas:
   - tipo: frase
     texto: SE FUE SIN BUSCARLOS
     al_decir: nadie
+  tomas:
+  - prompt: a lone sailing ship small on the misty horizon seen from an empty rocky shore, no people
+    personas: 0
+  personas: 0
 - id: b6_zarpa
   voz: Dos meses después, el diecinueve de julio, el Rescue salió al mar con Musgrave, Raynal y Maclaren. Harris y Forges tuvieron que quedarse porque el bote no daba para cinco. Cinco días después, en
     pleno invierno, llegaron a la isla Stewart, en el sur de Nueva Zelanda.
   imagen:
     prompt: a tiny handmade sailing boat with three men battling huge grey winter waves in the open Southern Ocean
   personajes:
-  - grafton
+  - musgrave
+  - raynal
   movimiento: orbita
   atmosfera: tormenta
   ambiente: oleaje
@@ -728,12 +755,22 @@ escenas:
     - Dos
     - diecinueve
     - Stewart
+  personas: 3
+  tomas:
+  - prompt: three 1860s adult sailors in a tiny handmade sailing dinghy fighting huge grey winter waves, spray, low angle
+    personas: 3
+  - prompt: close-up of a weathered adult hand gripping the wooden tiller of a small boat, cold sea spray, no faces
+    personas: 0
+  - prompt: a tiny sailboat with three men approaching a green forested rocky coast in grey winter light, wide shot
+    personas: 3
+  - prompt: three exhausted adult sailors pulling a small boat onto a pebble beach, forest behind
+    personas: 3
 - id: b6_vuelve
   voz: 'Y Musgrave cumplió su palabra: consiguió un barco, volvió por los dos que quedaron y los rescató vivos. Cinco de cinco. Después de un año y medio.'
   imagen:
-    prompt: two thin castaways on a beach waving at an approaching sailing ship, emotional reunion, light breaking through clouds
+    prompt: two gaunt adult castaways in torn clothes on a beach waving at an approaching schooner, light breaking through clouds
   personajes:
-  - grafton
+  - musgrave
   movimiento: zoom_out
   atmosfera: mar
   ambiente: mar
@@ -745,6 +782,15 @@ escenas:
     texto: 5 DE 5
     color: verde
     al_decir: Cinco
+  capas: false
+  personas: 2
+  tomas:
+  - prompt: Captain Musgrave standing at the bow of a schooner approaching a misty island, determined
+    personas: 1
+  - prompt: five exhausted adult men standing together on the deck of a schooner, alive, overcast light, five clearly different faces
+    personas: 5
+    personajes:
+    - grafton
 - id: b6_giro
   voz: 'Pero en esa isla hubo un último hallazgo helado: aparecieron los restos del segundo oficial del Invercauld, James Mahoney, en un refugio abandonado.'
   imagen:
