@@ -139,6 +139,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     for pid, datos in personajes.items():
         refs[pid] = imagenes.retrato_personaje(pid, datos, estilo, dir_sal, sin_red)
         print(f"  personaje {pid}: {'listo' if refs[pid] else 'sin retrato'}")
+    # la narración se hace antes, por bloque (Gemini) o escena por escena (respaldo); nunca se mezclan voces
+    destinos = [os.path.join(dir_sal, f"{i:02d}_{e['id']}_voz") for i, e in enumerate(ep["escenas"])]
+    voz_nombre = voz.narrar_episodio(ep, destinos, voz_nombre, sin_red)
+    print(f"  voz: {voz_nombre}")
     t = 0.6
     for i, e in enumerate(ep["escenas"]):
         print(f"[{i + 1}/{len(ep['escenas'])}] {e['id']}")

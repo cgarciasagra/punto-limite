@@ -11,8 +11,8 @@ on:
         description: "Archivo del episodio"
         default: "episodios/grafton/episodio.yaml"
       voz:
-        description: "Voz principal (edge-tts)"
-        default: "es-MX-JorgeNeural"
+        description: "Voz principal (gemini:Charon, o una de Microsoft como es-MX-JorgeNeural)"
+        default: "gemini:Charon"
       ia:
         description: "Etapas de calidad con IA (verificación, revisión, control visual y de voz)"
         type: boolean
