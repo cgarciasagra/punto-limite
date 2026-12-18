@@ -121,7 +121,7 @@ jobs:
           IA=$([ "${{ inputs.ia }}" = "true" ] && echo "--ia")
           EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
           python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" \
-            --fps $FPS --muestras --fase preparar $EXIGIR $IA
+            --fps $FPS --fase preparar $EXIGIR $IA
 
       - name: Avisar si quedó en pausa por cupo
         if: failure()

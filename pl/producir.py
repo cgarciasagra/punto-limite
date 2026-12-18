@@ -264,6 +264,9 @@ def _filmar_tramo(args) -> str:
     from playwright.sync_api import sync_playwright
     ff = subprocess.Popen(["ffmpeg", "-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", str(fps),
                            "-c:v", "mjpeg", "-i", "-", "-c:v", "libx264", "-preset", "veryfast", "-crf", "18",
+                           # tope de 10 Mbps: lo que YouTube recomienda para 1080p (la lluvia y el grano inflaban
+                           # el archivo a 25 Mbps sin ganar calidad visible después de que YouTube lo recomprime)
+                           "-maxrate", "10M", "-bufsize", "20M",
                            "-pix_fmt", "yuv420p", "-r", str(fps), destino], stdin=subprocess.PIPE)
     with sync_playwright() as p:
         nav = p.chromium.launch(executable_path=os.environ.get("PL_CHROME") or None,
