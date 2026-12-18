@@ -308,29 +308,28 @@ def narrar_episodio(ep: dict, destinos: list, voz: str = VOZ_POR_DEFECTO, sin_re
     for n, b in enumerate(partes):
         if all(hecha_con_gemini(destinos[i]) for i in b):
             continue
-        wav_b = os.path.join(carpeta, f"bloque_voz_{n:02d}.wav")
-        texto = "\n\n".join(escenas[i]["voz"] for i in b)
-        ok, malas = False, []
-        for intento in range(2):  # si a la voz le faltan frases, se pide el bloque otra vez
-            if intento and os.path.exists(wav_b):
-                os.remove(wav_b)
-            if not (os.path.exists(wav_b) or _gemini_tts(texto, nombre, wav_b)):
+        # Gemini a veces corta un bloque largo o deja huecos: se acepta lo que salió bien y se vuelve a pedir
+        # desde la primera escena con problemas (hasta 4 pedidos por bloque)
+        pendientes, pedidos, ok, ultimo = list(b), 0, True, None
+        while pendientes and pedidos < 4:
+            wav_b = os.path.join(carpeta, f"bloque_voz_{n:02d}_{pedidos}.wav")
+            texto = "\n\n".join(escenas[i]["voz"] for i in pendientes)
+            pedidos += 1
+            if not _gemini_tts(texto, nombre, wav_b):
                 break
-            malas = _cortar_bloque(wav_b, [escenas[i] for i in b], [destinos[i] for i in b])
-            ok = malas is not False
-            if ok and not malas:
+            malas = _cortar_bloque(wav_b, [escenas[i] for i in pendientes], [destinos[i] for i in pendientes])
+            if malas is False:
+                ultimo = "no se pudo alinear el audio con el texto"
+                continue
+            if not malas:
+                pendientes = []
                 break
-            if ok:
-                detalle = "; ".join(f"{escenas[b[k]]['id']}: {p}" for k, p in malas)
-                print(f"  voz Gemini: bloque {n + 1} con problemas ({detalle}), lo pido de nuevo")
-        # lo que siga mal se narra escena por escena, con la misma voz
-        for k, _ in (malas or []) if ok else []:
-            i = b[k]
-            wav_e = os.path.join(carpeta, f"escena_voz_{i:03d}.wav")
-            if _gemini_tts(escenas[i]["voz"], nombre, wav_e):
-                r = _cortar_bloque(wav_e, [escenas[i]], [destinos[i]])
-                estado = "bien" if r == [] else f"sigue con problemas: {r[0][1] if r else 'sin tiempos'}"
-                print(f"  voz Gemini: escena {escenas[i]['id']} narrada sola ({estado})")
+            ultimo = "; ".join(f"{escenas[pendientes[k]]['id']}: {p}" for k, p in malas)
+            print(f"  voz Gemini: bloque {n + 1}, pedido {pedidos} con problemas ({ultimo})")
+            pendientes = pendientes[malas[0][0]:]
+        if pendientes:
+            print(f"  voz Gemini: el bloque {n + 1} no quedó completo ({ultimo or 'sin respuesta'})")
+            ok = False
         if not ok:
             print("  voz Gemini no disponible: todo el episodio va con la voz de respaldo (no se mezclan voces)")
             for d in destinos:  # se borra lo narrado con Gemini

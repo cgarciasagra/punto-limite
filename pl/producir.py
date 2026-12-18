@@ -424,6 +424,21 @@ def main() -> None:
     json.dump({k: v for k, v in tl.items() if not k.startswith("_")}, open(os.path.join(a.salida, "linea.json"), "w"),
               ensure_ascii=False, indent=1)
     publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
+    # control de la voz: escenas donde la narración tiene huecos o le faltan frases (va en el mail)
+    import glob
+    problemas_voz = []
+    for j in sorted(glob.glob(os.path.join(a.salida, "*_voz.json"))):
+        try:
+            p_ = json.load(open(j)).get("problema")
+        except Exception:  # noqa: BLE001
+            p_ = None
+        if p_:
+            problemas_voz.append(f"- `{os.path.basename(j)[:-9]}`: {p_}")
+    with open(os.path.join(a.salida, "imagenes.md"), "a", encoding="utf-8") as f:
+        f.write("\n\n" + ("⚠️ **Voz con problemas (revisar antes de publicar):**\n" + "\n".join(problemas_voz)
+                          if problemas_voz else "✅ La voz se escucha completa en todas las escenas.") + "\n")
+    if problemas_voz:
+        print("  ⚠️ voz con problemas:\n" + "\n".join(problemas_voz))
     n = imagenes.GASTO['neuronas']
     print(f"  imágenes nuevas: {imagenes.GASTO['imagenes']} ({imagenes.GASTO.get('grandes', 0)} con el modelo grande, "
           f"{imagenes.GASTO.get('capas', 0)} fondos limpios para capas) · "
