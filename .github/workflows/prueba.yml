@@ -122,7 +122,8 @@ jobs:
           PL_GROQ_MODELO: ${{ vars.PL_GROQ_MODELO }}
           PL_OPENROUTER_MODELO: ${{ vars.PL_OPENROUTER_MODELO }}
         run: |
-          IA=$([ "${{ inputs.ia }}" = "true" ] && echo "--ia")
+          # con bash -e, un $( [ ... ] && echo ) que da falso corta el paso: por eso el "|| true"
+          IA=$([ "${{ inputs.ia }}" = "true" ] && echo "--ia" || true)
           EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
           python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" \
             --fps $FPS --fase preparar $EXIGIR $IA
