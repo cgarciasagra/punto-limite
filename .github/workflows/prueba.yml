@@ -231,7 +231,8 @@ jobs:
           for k in 1 2 3; do [ -f $S/youtube/portada_$k.jpg ] && cp $S/youtube/portada_$k.jpg salida/portada_$k.jpg; done
           [ -f $S/youtube/portadas.json ] && cp $S/youtube/portadas.json salida/portadas.json
           cp $S/instagram/reel.mp4 salida/reel_instagram.mp4 && cp $S/instagram/texto.txt salida/texto_instagram.txt
-          cp $S/facebook/video_facebook.mp4 salida/video_facebook.mp4 && cp $S/facebook/texto.txt salida/texto_facebook.txt
+          [ -f $S/facebook/video_facebook.mp4 ] && cp $S/facebook/video_facebook.mp4 salida/video_facebook.mp4
+          cp $S/facebook/texto.txt salida/texto_facebook.txt
 
       - name: Publicar para revisión
         env:
@@ -262,7 +263,7 @@ jobs:
 
           ### Para descargar
           - **YouTube:** [video.mp4]($URL_DESCARGA/video.mp4) · [subtitulos.srt]($URL_DESCARGA/subtitulos.srt) · [descripcion_youtube.txt]($URL_DESCARGA/descripcion_youtube.txt) · [titulos_youtube.txt]($URL_DESCARGA/titulos_youtube.txt) · [etiquetas_youtube.txt]($URL_DESCARGA/etiquetas_youtube.txt)
-          - **Facebook:** [video_facebook.mp4]($URL_DESCARGA/video_facebook.mp4) (con subtítulos quemados) · [texto_facebook.txt]($URL_DESCARGA/texto_facebook.txt)
+          - **Facebook:** el mismo Reel vertical, que invita a ver el video completo en YouTube · [texto_facebook.txt]($URL_DESCARGA/texto_facebook.txt)
           - **Instagram:** [reel_instagram.mp4]($URL_DESCARGA/reel_instagram.mp4) (vertical, gancho + cierre a YouTube) · [texto_instagram.txt]($URL_DESCARGA/texto_instagram.txt)
 
           ### Descripción de YouTube (copiar y pegar)

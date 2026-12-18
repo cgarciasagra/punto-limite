@@ -70,6 +70,10 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   cinco hombres, la imagen muestra cinco ("five men"), nunca una multitud ni siete. Si la escena muestra personas,
   poné "personas": N. Época, ropa, peinados, herramientas, barcos y edificios exactos del año del relato, y nada
   moderno. Cada escena lleva "chequeo": nota corta de qué verificar en la imagen final.
+- ELENCO Y CONTRASTES: poné en el episodio "elenco" (por ejemplo "solo hombres adultos, marineros del siglo
+  diecinueve"); si la historia no tiene mujeres ni chicos, no aparecen en ninguna imagen. Cada persona con cara,
+  edad, barba y ropa distintas (nada de caras repetidas). Cuando la voz compara dos grupos ("19 contra 5"), usá
+  "imagen" e "imagen2" (pantalla partida), cada una con su grupo y su cantidad exacta.
 - RITMO Y VARIEDAD DE PLANOS: nada de planos largos iguales ni cortes secos sin sentido. Dentro de cada bloque
   alterná plano general o histórico → detalle (manos, objetos, documentos) o mapa/cronología → contraste o dato
   clave en pantalla. Nunca más de unos 45 segundos (unas 110 palabras) sin un agregado (cifra, fecha, mapa,

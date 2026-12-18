@@ -13,25 +13,25 @@ canvas{position:absolute;left:0;top:0}
 :root{--hueso:#E9E4DA;--acento:#A9503F;--calmo:#B9B3A6;--panel:rgba(7,8,10,.46)}
 .ag{position:absolute;opacity:0;color:var(--hueso);will-change:transform,opacity}
 .sombra{text-shadow:0 3px 18px rgba(0,0,0,.55),0 1px 3px rgba(0,0,0,.45)}
-.cifra{left:120px;bottom:170px;font-weight:700;font-size:140px;letter-spacing:.05em;line-height:1}
-.rotulo{left:122px;bottom:112px;font-weight:500;font-size:26px;letter-spacing:.42em}
+.cifra{left:120px;bottom:320px;font-weight:700;font-size:140px;letter-spacing:.05em;line-height:1}
+.rotulo{left:122px;bottom:262px;font-weight:500;font-size:26px;letter-spacing:.42em}
 .linea{height:2px;background:var(--acento);margin-top:16px;width:0}
 .ficha{left:90px;top:78px;padding:16px 26px 16px 24px;background:var(--panel);border-left:3px solid var(--acento)}
 .ficha .t1{font-weight:700;font-size:40px;letter-spacing:.16em}
 .ficha .t2{font-weight:400;font-size:20px;letter-spacing:.32em;margin-top:6px;opacity:.8}
-.contador{right:110px;bottom:120px;text-align:right}
+.contador{right:110px;bottom:270px;text-align:right}
 .contador .num{font-weight:700;font-size:150px;line-height:1}
 .contador .lab{font-weight:500;font-size:20px;letter-spacing:.42em;margin-top:8px;opacity:.85}
-.lista{left:120px;bottom:130px;text-align:left}
+.lista{left:120px;bottom:280px;text-align:left}
 .lista div{font-weight:700;font-size:50px;letter-spacing:.1em;opacity:0;margin:8px 0}
-.lista.check{left:110px;bottom:120px}
+.lista.check{left:110px;bottom:270px}
 .lista.check div{font-size:36px;letter-spacing:.08em;margin:10px 0;padding:8px 20px 8px 14px;background:var(--panel);border-left:3px solid var(--calmo)}
 .lista.check div b{color:var(--calmo);margin-right:16px;font-weight:500}
-.lista.final{bottom:150px}
+.lista.final{bottom:300px}
 .lista.final div{font-size:60px;letter-spacing:.08em}
-.frase{left:0;right:0;bottom:88px;text-align:center;font-weight:500;font-size:34px;letter-spacing:.32em}
+.frase{left:0;right:0;bottom:238px;text-align:center;font-weight:500;font-size:34px;letter-spacing:.32em}
 .frase .linea{margin:16px auto 0}
-.titulo{left:120px;bottom:150px;font-weight:700;font-size:78px;letter-spacing:.06em}
+.titulo{left:120px;bottom:300px;font-weight:700;font-size:78px;letter-spacing:.06em}
 .marca{right:70px;bottom:60px;display:flex;align-items:center;gap:18px;font-weight:600;font-size:30px;letter-spacing:.32em}
 .marca img{width:64px;height:64px;border-radius:50%}
 .mapa{right:80px;top:70px;width:420px;height:540px;background:rgba(7,8,10,.52);border:1px solid rgba(233,228,218,.16);padding:20px}
@@ -41,7 +41,7 @@ canvas{position:absolute;left:0;top:0}
 .recuadro .cab{font-weight:500;font-size:18px;letter-spacing:.42em;opacity:.7;margin-bottom:10px}
 .recuadro .it{white-space:nowrap;font-weight:600;font-size:27px;letter-spacing:.04em;margin:12px 0;opacity:0}
 .recuadro .it em{font-style:normal;color:var(--hueso);font-weight:700;margin-right:12px}
-.comparacion{left:120px;bottom:120px;display:flex;align-items:flex-end;gap:70px}
+.comparacion{left:120px;bottom:270px;display:flex;align-items:flex-end;gap:70px}
 .comparacion .lado{text-align:left}
 .comparacion .n{font-weight:700;font-size:120px;line-height:1}
 .comparacion .l{font-weight:500;font-size:20px;letter-spacing:.4em;margin-top:10px;opacity:.85}
@@ -50,16 +50,16 @@ canvas{position:absolute;left:0;top:0}
 .sello div{white-space:nowrap;padding:10px 24px;border:2px solid currentColor;font-weight:700;font-size:40px;letter-spacing:.2em;color:var(--hueso);background:var(--panel)}
 .sello.rojo div{color:var(--hueso);border-color:var(--acento)}
 .sello.verde div{color:var(--hueso);border-color:var(--calmo)}
-.tl{left:160px;right:160px;bottom:90px;height:150px;padding:0}
+.tl{left:160px;right:160px;bottom:240px;height:150px;padding:0}
 .tl .eje{position:absolute;left:0;top:70px;height:2px;background:rgba(233,228,218,.7);width:0}
 .tl .m{position:absolute;top:8px;opacity:0;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .tl .m i{display:block;width:14px;height:14px;border-radius:50%;background:var(--acento);margin:12px auto 12px}
 .tl .m.verde i{background:var(--calmo)}
 .tl .m b{display:block;font-weight:700;font-size:28px;letter-spacing:.18em;text-shadow:0 3px 14px rgba(0,0,0,.6)}
 .tl .m span{display:block;font-weight:500;font-size:19px;letter-spacing:.22em;opacity:.8;margin-top:4px;text-shadow:0 3px 14px rgba(0,0,0,.6)}
-.fecha{left:120px;bottom:120px;font-weight:700;font-size:72px;letter-spacing:.1em}
+.fecha{left:120px;bottom:270px;font-weight:700;font-size:72px;letter-spacing:.1em}
 .fecha small{display:block;font-weight:500;font-size:22px;letter-spacing:.45em;opacity:.8;margin-top:8px}
-.cita{left:110px;bottom:100px;width:760px;padding:28px 36px;background:rgba(226,218,200,.90);color:#1b1713;font-family:'PLserif',serif;font-size:34px;line-height:1.35;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.cita{left:110px;bottom:250px;width:760px;padding:28px 36px;background:rgba(226,218,200,.90);color:#1b1713;font-family:'PLserif',serif;font-size:34px;line-height:1.35;box-shadow:0 20px 60px rgba(0,0,0,.5)}
 .cita mark{background:linear-gradient(90deg,rgba(169,80,63,.28) 0,rgba(169,80,63,.28) var(--p,0%),transparent var(--p,0%));color:inherit;padding:0 3px}
 .cita .fuente{font-family:'PL';font-weight:500;font-size:16px;letter-spacing:.3em;margin-top:16px;color:#6b5d4b}
 .verde{color:var(--calmo)}.rojo{color:var(--hueso)}
@@ -153,7 +153,7 @@ function camara(e,p,t){
 }
 function dibujar(e,vis,t){
   const p=cl((t-e.ini+FUNDIDO/2)/(e.fin-e.ini+FUNDIDO));const c=camara(e,p,t);
-  let sac=[0,0];if(e.atm==='tormenta'||e.sacudida){const f=e.atm==='tormenta'?.004:.0025;sac=[f*(ruido(t*9)-.5),f*(ruido(t*11+40)-.5)];}
+  let sac=[0,0]; // sin temblor: parecía un error del video
   let bri=e.brillo||1;if(e.atm==='brasas'||e.atm==='fuego')bri*=.93+.12*ruido(t*7)+.04*ruido(t*19);
   const tono=TONOS[e.tono]||TONOS.neutro;
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,tex(e.img));
@@ -166,7 +166,7 @@ function dibujar(e,vis,t){
   gl.uniform1f(U.hayCapas,conCapas?1:0);
   gl.uniform1f(U.split,e.img2?1:0);gl.uniform1f(U.esc,c.esc);gl.uniform1f(U.dolly,c.dolly);gl.uniform1f(U.foco,e.foco??.35);
   gl.uniform1f(U.alfa,vis);gl.uniform1f(U.sat,e.saturacion??.72);gl.uniform1f(U.con,1.1);gl.uniform1f(U.bri,bri*.95);gl.uniform1f(U.vig,.55);
-  gl.uniform1f(U.hayDp,e.prof?1:0);gl.uniform2f(U.off,c.off[0],c.off[1]);gl.uniform2f(U.par,c.par[0],c.par[1]);gl.uniform2f(U.sac,sac[0],sac[1]);
+  gl.uniform1f(U.hayDp,(e.prof&&window.DEFORMAR===true)?1:0);gl.uniform2f(U.off,c.off[0],c.off[1]);gl.uniform2f(U.par,c.par[0],c.par[1]);gl.uniform2f(U.sac,sac[0],sac[1]);
   gl.uniform3f(U.tinte,tono[0],tono[1],tono[2]);
   gl.drawArrays(gl.TRIANGLE_STRIP,0,4);
 }

@@ -403,6 +403,13 @@ def main() -> None:
                 print(f"  {nombre}: lista")
             except ia.SinServicio as e:
                 informe.append(f"## {nombre.capitalize()}\n\nNo se pudo hacer: {e}\n")
+    # coherencia visual (cantidades, época, elenco, contrastes) si el episodio no pasó por la revisión de pauta
+    if a.ia and not a.sin_red and not any(e.get("chequeo") for e in ep["escenas"]):
+        for o in etapas.coherencia_pauta(ep, a.salida):
+            print("  " + o)
+    if "only adult men" in etapas.elenco(ep):
+        for e in ep["escenas"]:
+            e["solo_hombres"] = True
     try:
         tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
     except imagenes.CupoAgotado:
