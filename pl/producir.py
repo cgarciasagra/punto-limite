@@ -51,7 +51,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     if not usar_ia or sin_red or origen in ("reemplazo", "pexels", "commons"):
         return origen
     mejor = None
-    for variante in range(2):  # como mucho un reintento: cada imagen gasta cuota
+    for variante in range(3):  # hasta dos reintentos si el control la rechaza (cantidad, chicos, collage...)
         if variante:
             alt = img.replace(".jpg", f"_v{variante}.jpg")
             o = imagenes.conseguir(e, estilo, alt, semilla=semilla, sin_red=sin_red, personajes=personajes,
@@ -64,7 +64,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         puntaje = nota.get("puntaje") or (10 if nota.get("ok") else 0)
         if mejor is None or puntaje > mejor[0]:
             mejor = (puntaje, alt, o, nota)
-        if nota.get("ok") or (nota.get("puntaje") or 0) >= 6:
+        if nota.get("ok") is not False:  # un buen puntaje no salva una imagen que rompe una regla
             break
     puntaje, alt, o, nota = mejor
     # Caras: si el modelo chico salió flojo en una escena con personas, se prueba UNA vez el modelo grande
@@ -90,7 +90,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     if alt != img:
         os.replace(alt, img)
         os.replace(alt + ".origen", img + ".origen")
-    for sobra in (img.replace(".jpg", "_v1.jpg"), img.replace(".jpg", "_g.jpg")):  # descartes
+    for sobra in (img.replace(".jpg", "_v1.jpg"), img.replace(".jpg", "_v2.jpg"), img.replace(".jpg", "_g.jpg")):
         for f in (sobra, sobra + ".origen"):
             if os.path.exists(f):
                 os.remove(f)
@@ -220,7 +220,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                     n_k = p_k.get("personas")
                 pj = p_k["personajes"] if p_k.get("personajes") is not None else e.get("personajes")
                 e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase, personas=n_k, personajes=pj,
-                           chequeo=e.get("chequeo") if n_k else None)
+                           chequeo=e.get("chequeo") if n_k else None, pedida=k - 1 < len(pedidas))
                 img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
                 origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
                                                           i * 10 + k, controles)
@@ -444,6 +444,8 @@ def main() -> None:
     if "only adult men" in etapas.elenco(ep):
         for e in ep["escenas"]:
             e["solo_hombres"] = True
+    for e in ep["escenas"]:
+        e["epoca"] = etapas._epoca(ep)
     if not etapas.hay_chicos(ep):
         for e in ep["escenas"]:
             e["sin_chicos"] = True

@@ -295,6 +295,9 @@ def coherencia_pauta(ep: dict, dir_sal: str) -> list[str]:
 
 def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     base = escena["imagen"]["prompt"]
+    if escena.get("pedida"):  # toma escrita a mano: se respeta tal cual, solo se suman época, cantidad y elenco
+        return (base + (f", accurate for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
+                + _cuantos(_personas(escena)) + elenco(ep))
     ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", "") + "v2")
     if previo:
         return previo["prompt"]
@@ -367,10 +370,15 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
     """{'ok': bool, 'puntaje': 1-10, 'problemas': [...]}. Si no hay servicio, aprueba."""
     with open(imagen_jpg, "rb") as f:
         datos = f.read()
-    sistema = ("You are a strict photo editor for a historical documentary set in 1864. Return JSON only.")
+    epoca = escena.get("epoca")
+    sistema = ("You are a strict photo editor for a historical documentary"
+               + (f" set in {epoca}: clothing, hats, hair, tools, ships and buildings must fit that year (no costumes "
+                  f"from other centuries, nothing modern)" if epoca else "") + ". Return JSON only.")
     n = _personas(escena)
     pedido = (f"Shot description: {escena['imagen'].get('prompt', '')}\n"
-              f"What the narrator says while this image is on screen (Spanish): {escena.get('voz', '')}\n"
+              + ("This shot was written by the editor: judge it against the shot description first.\n"
+                 if escena.get("pedida") else "")
+              + f"What the narrator says while this image is on screen (Spanish): {escena.get('voz', '')}\n"
               + (f"The narration implies {n} {'person' if n == 1 else 'people'}: count the people in the image; "
                  f"if the count is clearly different (for example a crowd, or {n + 2} instead of {n}), ok=false.\n"
                  if n else "")
