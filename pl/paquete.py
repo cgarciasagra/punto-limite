@@ -282,8 +282,9 @@ def main() -> None:
     dur = reel(a.salida, ep, f"{destino}/instagram/reel.mp4")
     print(f"  reel vertical: {dur:.0f} s")
     if not a.sin_facebook:
-        video_con_subtitulos(a.salida, f"{destino}/facebook/video_facebook.mp4")
-        print("  video de Facebook con subtítulos: listo")
+        if os.environ.get("PL_FB_VIDEO_LARGO") == "1":  # Facebook va con el Reel; el largo solo si se pide
+            video_con_subtitulos(a.salida, f"{destino}/facebook/video_facebook.mp4")
+            print("  video de Facebook con subtítulos: listo")
 
 
 if __name__ == "__main__":

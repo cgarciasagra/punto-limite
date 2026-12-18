@@ -12,6 +12,10 @@ on:
         description: "Número del aviso donde informar el resultado"
         required: false
         default: ""
+      youtube:
+        description: "Link del video en YouTube (se agrega al texto del Reel)"
+        required: false
+        default: ""
       solo_comprobar:
         description: "Solo comprobar la conexión con Meta (no publica nada)"
         type: boolean
@@ -34,6 +38,7 @@ jobs:
       META_USER_TOKEN: ${{ secrets.META_USER_TOKEN }}
       META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
       META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+      PL_YOUTUBE_URL: ${{ inputs.youtube }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -49,7 +54,7 @@ jobs:
         run: |
           mkdir -p descargas
           gh release download "${{ inputs.tag }}" --dir descargas \
-            -p video_facebook.mp4 -p reel_instagram.mp4 -p texto_facebook.txt -p texto_instagram.txt \
+            -p reel_instagram.mp4 -p texto_facebook.txt -p texto_instagram.txt \
             -p titulos_youtube.txt
           ls -la descargas
 
