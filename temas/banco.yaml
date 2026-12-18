@@ -1,0 +1,130 @@
+# Banco de temas de Punto Límite: propuestas guardadas para próximas semanas.
+# estado: pendiente | elegido. Se pueden borrar o editar a mano.
+- rubro: Crimen
+  referencia:
+    canal: Después de esto
+    titulo: Un TÚNEL de 80 metros para ROBAR 165 MILLONES de un Banco Central
+    url: https://www.youtube.com/watch?v=sDrq7jyjrNw
+    vistas: 525941
+    x_mediana: 2510.5
+    x_promedio: 1188.8
+    subs: 1030
+  por_que_funciono: Combina la ingeniería criminal inverosímil con cifras millonarias concretas en el título; genera
+    asombro puro y curiosidad técnica sin apelar al morbo sangriento.
+  que_les_falto: Mayor contraste gráfico en pantalla de las fallas de seguridad paso a paso y la velocidad de degradación
+    y captura posterior de la banda.
+  vuelta_de_rosca: El robo de diamantes de Amberes (2003) ejecutado por 'La Escuela de Turín' liderada por Leonardo
+    Notarbartolo. Burlaron 10 niveles de blindaje en el Diamond Center sin disparos ni alarmas, pero cayeron por
+    una bolsa de basura con un sándwich a medio comer.
+  titulo_propuesto: 'El Robo Imposible de Amberes: 100 Millones y la Basura que los Delató'
+  consulta_wikipedia:
+  - Robo de diamantes de Amberes
+  - Leonardo Notarbartolo
+  codigo: B1
+  estado: pendiente
+  guardado: '2026-12-17'
+- rubro: Historia
+  referencia:
+    canal: 'TELLUS | Documentales '
+    titulo: Cómo sobrevivió 8 años en una isla desierta | Historia real de supervivencia
+    url: https://www.youtube.com/watch?v=E9SuwJ64ufQ
+    vistas: 686273
+    x_mediana: 456.1
+    x_promedio: 12.8
+    subs: 2710
+  por_que_funciono: La fascinación humana por el límite físico y mental contra la naturaleza extrema, apoyada en
+    un dato numérico contundente ('8 años') y promesa de rigor histórico.
+  que_les_falto: 'Ritmo visual más dinámico: abusó de planos estáticos sin suficientes mapas interactivos, líneas
+    de tiempo ni contrastes calóricos/climáticos en pantalla.'
+  vuelta_de_rosca: La Expedición Imperial Transantártica de Ernest Shackleton a bordo del Endurance (1914-1916).
+    28 hombres atrapados 635 días a -45 °C en el hielo polar tras el hundimiento del barco, logrando sobrevivir
+    todos mediante una travesía náutica suicida.
+  titulo_propuesto: '635 Días en el Hielo Polar: La Odisea Imposible del Endurance'
+  consulta_wikipedia:
+  - Expedición Imperial Transantártica
+  - Ernest Shackleton
+  codigo: B2
+  estado: pendiente
+  guardado: '2026-12-17'
+- rubro: Crimen
+  referencia:
+    canal: Further Study
+    titulo: the nyc trash mafia's downfall
+    url: https://www.youtube.com/watch?v=AWEVtd8zbF8
+    vistas: 654249
+    x_mediana: 183.5
+    x_promedio: 14.2
+    subs: 12900
+  por_que_funciono: Desmitifica el crimen organizado al enfocarlo como un monopolio corporativo clandestino sobre
+    un servicio común; genera fascinación por cómo operaban a plena vista y su caída judicial.
+  que_les_falto: Profundización en las cifras exactas del desfalco, balances financieros del esquema y el costo
+    punitivo individual para los capos condenados.
+  vuelta_de_rosca: El caso de la 'Pizza Connection' (1979-1984), el megaesquema donde la mafia siciliana y la familia
+    Bonanno utilizaron cientos de pizzerías familiares en EE.UU. como fachada para blanquear 1.650 millones de dólares
+    hasta su caída por el FBI.
+  titulo_propuesto: 'Pizza Connection: 1.600 Millones Secretos y la Caída de la Mafia'
+  consulta_wikipedia:
+  - Pizza Connection
+  - Gaetano Badalamenti
+  codigo: B3
+  estado: pendiente
+  guardado: '2026-12-17'
+- rubro: Historia
+  referencia:
+    canal: 'TELLUS | Documentales '
+    titulo: Cómo sobrevivió 8 años en una isla desierta | Historia real de supervivencia
+    url: https://www.youtube.com/watch?v=E9SuwJ64ufQ
+    vistas: '686.328'
+    x_mediana: 456.2
+    x_promedio: 12.8
+    suscriptores: '2.710'
+    idioma: es
+  por_que_funciono: La cifra redonda de tiempo genera tensión inmediata y activa la fascinación primaria sobre los
+    límites de la resistencia y el aislamiento humano.
+  que_les_falto: Faltó cuantificar la rutina técnica diaria de subsistencia (medición de calorías, registro de calendarios
+    caseros, cálculo de agua dulce) y el choque psicológico del rescate.
+  vuelta_de_rosca: 'La odisea de Ada Blackjack (1921): contratada como costurera para una expedición en la Isla
+    de Wrangel, quedó completamente sola en el Ártico a -45°C tras la muerte de los 4 exploradores; sobrevivió casi
+    2 años cazando y registrando sus raciones en un diario hasta ser rescatada.'
+  titulo_propuesto: 'Sola a -45°C: Los 700 Días de Ada Blackjack en el Ártico'
+  consulta_wikipedia:
+  - Ada Blackjack
+  - Wrangel Island expedition (1921)
+  caso_en_espanol: historia real ada blackjack artico
+  cobertura_es: {}
+  codigo: B4
+  estado: pendiente
+  guardado: '2026-12-17'
+- rubro: Crimen
+  referencia:
+    canal: 'Apellidos Malditos '
+    titulo: 'Así VIVE DON NETO, el Último FUNDADOR del CÁRTEL de GUADALAJARA: LIBRE Tras 40 AÑOS y en CAPTURA'
+    url: https://www.youtube.com/watch?v=pkbxTMXkLfo
+    vistas: '369.725'
+    x_mediana: 357.7
+    x_promedio: 11.0
+    suscriptores: '31.000'
+    idioma: es
+  por_que_funciono: Explota el contraste dramático entre el poder omnipotente del pasado y la decadencia final (40
+    años de encierro, vejez y aislamiento), mostrando el alto precio del delito.
+  que_les_falto: No contrastó las cifras económicas del apogeo frente a la pérdida patrimonial total y el desgaste
+    clínico de vivir recluido bajo máxima seguridad.
+  vuelta_de_rosca: 'La caída de John Gotti, el jefe de la familia Gambino: vestía trajes de diseñador de $5.000,
+    manejaba un imperio criminal de más de $500 millones y se creía intocable tras esquivar 3 juicios, pero las
+    cintas secretas del FBI lo enviaron a morir en una celda de concreto de 2x3 metros.'
+  titulo_propuesto: 'De Controlar $500 Millones a una Celda de 2x3: La Caída de Gotti'
+  consulta_wikipedia:
+  - John Gotti
+  - Gambino crime family
+  - Sammy Gravano
+  caso_en_espanol: la caida de john gotti
+  cobertura_es:
+    videos: 4
+    mayor: 2418741
+    top:
+    - 'El Imperio de la Mafia: La Caída del Padrino'
+    - Llegó para gobernar la ciudad, Ahora es el jefe de la mafia más buscado | Película
+    - 🚨 John Gotti Ordena la Ejecución del Jefe de la Mafia
+  codigo: B5
+  estado: pendiente
+  guardado: '2026-12-17'

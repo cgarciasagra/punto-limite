@@ -9,13 +9,15 @@ En el aviso de GUION (Etapa 4):
   aprobar                       → produce el video (si hay otro en curso, queda en la cola)
   cambios: <qué cambiar>        → reescribe y te manda la versión nueva
 En el aviso de VIDEO:
-  aprobar                       → queda aprobado para publicar
+  aprobar                       → publica en Facebook (video + Reel) e Instagram (Reel); YouTube lo sube el dueño
   cambios: <qué cambiar>        → corrige el guion y vuelve a producir
 
 Seguridad: el repositorio es público, así que solo se obedece al dueño (lo verifica el workflow y este script).
 """
 import base64
 import json
+
+from pl import banco
 import os
 import re
 import subprocess
@@ -35,7 +37,8 @@ AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
                "fuentes y corrijo lo necesario sin cambiar tu estilo, y te la devuelvo para aprobar.\n"
                "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.")
 AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso o la idea (podés sumar links).\n"
-               "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.")
+               "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.\n"
+               "- `banco`: te muestro todos los temas guardados.\n- `B2` (o el código que sea): armo ese tema del banco.")
 
 
 def gh(*args, entrada: str | None = None) -> str:
@@ -156,9 +159,19 @@ def main() -> None:
 
     try:
         if "propuestas" in etiquetas or "buzon" in etiquetas:
-            numeros = sorted(set(re.findall(r"\b([123])\b", orden)))[:3] if "propuestas" in etiquetas and \
-                re.match(r"^\s*(?:elijo|elegimos|opci[oó]n(?:es)?|la|las|el|vamos con|#)?\s*[123]\b", orden) else []
+            primera_linea = orden.splitlines()[0] if orden else ""
+            numeros = sorted(set(re.findall(r"\b([123])\b", primera_linea)))[:3] if "propuestas" in etiquetas and \
+                re.match(r"^\s*(?:elijo|elegimos|opci[oó]n(?:es)?|la|las|el|vamos con|#)?\s*(?:[123]|b\d+)\b",
+                         primera_linea) else []
+            codigos = [c.upper() for c in re.findall(r"\b(b\d+)\b", primera_linea)][:3]
+            if not (numeros or codigos) and re.match(r"^\s*(?:elijo|la|el|vamos con)?\s*b\d+\b", primera_linea):
+                codigos = [c.upper() for c in re.findall(r"\b(b\d+)\b", primera_linea)][:3]
             pedidos = []
+            if primera_linea.strip() in ("banco", "temas", "carpeta"):
+                lista = banco.pendientes()
+                comentar(numero, (banco.a_markdown(lista, "📁 Banco de temas") or "El banco está vacío.") +
+                         "\nRespondé con el código (por ejemplo `B2`) para que arme ese guion.")
+                return
             if orden.startswith("guion:") or orden.startswith("guión:"):
                 comentar(numero, "Recibido ✅ Tomo tu guion, lo verifico con fuentes y armo la pauta. Te aviso por mail.")
                 open("guion_dueno.txt", "w", encoding="utf-8").write(texto.split(":", 1)[1].strip())
@@ -167,13 +180,28 @@ def main() -> None:
                 tema = texto.split(":", 1)[1].strip()
                 comentar(numero, f"Recibido ✅ Investigo «{tema[:80]}» y armo guion y pauta. Te aviso por mail.")
                 pedidos.append(("--tema", tema))
-            elif numeros:
+            elif numeros or codigos:
                 datos = json.loads(base64.b64decode(dato_oculto(cuerpo_issue, "DATOS") or "e30=").decode())
                 json.dump(datos, open("propuestas.json", "w", encoding="utf-8"), ensure_ascii=False)
-                comentar(numero, f"Recibido ✅ Armo {'el guion' if len(numeros) == 1 else 'los guiones'} de "
-                                 f"{'la opción' if len(numeros) == 1 else 'las opciones'} {' y '.join(numeros)}. "
-                                 "Te llega un mail por cada uno.")
+                elegidos = numeros + codigos
+                comentar(numero, f"Recibido ✅ Armo {'el guion' if len(elegidos) == 1 else 'los guiones'} de "
+                                 f"{' y '.join(elegidos)}. Te llega un mail por cada uno.")
                 pedidos += [("--oportunidad", "propuestas.json", "--elegida", n) for n in numeros]
+                for c in codigos:
+                    t = banco.buscar(c)
+                    if not t:
+                        comentar(numero, f"No encontré el tema {c} en el banco.")
+                        continue
+                    json.dump({"oportunidades": [t]}, open(f"banco_{c}.json", "w", encoding="utf-8"), ensure_ascii=False)
+                    pedidos.append(("--oportunidad", f"banco_{c}.json", "--elegida", "1"))
+                    banco.marcar_elegido(c)
+                # las propuestas de esta semana que no elegiste quedan guardadas para más adelante
+                restantes = [o for k, o in enumerate(datos.get("oportunidades", []), start=1) if str(k) not in numeros]
+                nuevos = banco.agregar(restantes)
+                commit([banco.RUTA], "Banco de temas actualizado")
+                if nuevos:
+                    comentar(numero, f"📁 Guardé en el banco los temas que no elegiste ({', '.join(nuevos)}): van a "
+                                     "aparecer en los próximos mails para que los elijas cuando quieras.")
             else:
                 comentar(numero, "No entendí la respuesta. " + (AYUDA_PROPUESTAS if "propuestas" in etiquetas else AYUDA_BUZON))
                 return
@@ -209,9 +237,16 @@ def main() -> None:
                         comentar(numero, "Aprobado ✅ Arranqué las imágenes y el video. Con la cuota gratis puede "
                                          "tardar 2 o 3 días; sigue solo cada noche. Te aviso por mail cuando esté.")
                 else:
-                    comentar(numero, "Aprobado ✅ El video queda listo para publicar. Antes de subirlo revisá la "
-                                     "lista de control de `publicacion.md` (casilla de contenido sintético, "
-                                     "subtítulos y miniaturas).")
+                    tag = dato_oculto(cuerpo_issue, "TAG")
+                    if tag:
+                        gh("workflow", "run", "publicar.yml", "-f", f"tag={tag}", "-f", f"aviso={numero}")
+                        comentar(numero, "Aprobado ✅ Estoy publicando el video completo en Facebook y el Reel en "
+                                         "Facebook e Instagram. Te aviso por mail con los links en unos minutos.\n\n"
+                                         "YouTube lo seguís subiendo vos (casilla de contenido sintético: Sí, "
+                                         "subtítulos y las 3 portadas).")
+                    else:
+                        comentar(numero, "Aprobado ✅ No encontré el release de este video, así que no pude "
+                                         "publicarlo en Facebook e Instagram. Subilo a mano con los archivos de arriba.")
                 gh("issue", "close", str(numero))
             elif orden.startswith("cambios:") or orden.startswith("cambio:"):
                 cambios = texto.split(":", 1)[1].strip()

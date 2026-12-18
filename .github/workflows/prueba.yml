@@ -290,10 +290,11 @@ jobs:
           $VOCES
 
           **Respondé este mail (o comentá acá) con:**
-          - \`aprobar\` si está bien, o
+          - \`aprobar\` cuando ya lo subiste a YouTube: publico solo el video en Facebook y el Reel en Facebook e Instagram, o
           - \`cambios: ...\` con lo que quieras modificar (corrijo el guion y vuelvo a producir).
 
           <!--EPISODIO:${{ inputs.episodio }}-->
+          <!--TAG:$TAG-->
           EOF
           sed -i 's/^          //' cuerpo.md
           gh label create video --force --color 2ea043
