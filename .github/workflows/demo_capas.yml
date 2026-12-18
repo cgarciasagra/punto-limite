@@ -1,0 +1,38 @@
+name: Demo capas 2.5D
+
+on:
+  push:
+    branches: [demo-capas]
+    paths: [".github/workflows/demo_capas.yml", "scripts/demo_capas.py"]
+
+permissions:
+  contents: write
+
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          pip install -q requests pyyaml pillow numpy opencv-python-headless onnxruntime "rembg>=2.0.56"
+          mkdir -p ~/.cache/punto-limite
+          curl -sSfL -o ~/.cache/punto-limite/depth_anything_v2_small.onnx https://huggingface.co/onnx-community/depth-anything-v2-small/resolve/main/onnx/model.onnx || true
+      - name: Imágenes del Grafton
+        run: gh release download prueba-2 -p imagenes.zip && unzip -oq imagenes.zip -d img && ls img
+      - name: Comparar
+        run: |
+          python scripts/demo_capas.py img/00_tormenta.jpg tormenta "the sailing ship and the people on it" --salida demo
+          python scripts/demo_capas.py img/02_grafton.jpg naufragos "the people" --salida demo
+      - name: Publicar
+        run: |
+          gh release delete demo-capas -y --cleanup-tag 2>/dev/null || true
+          gh release create demo-capas demo/*.mp4 demo/*_fondo_limpio.jpg demo/*_original.jpg --title "Demo capas 2.5D" --notes "Comparación actual vs. capas con fondo limpio" --prerelease
