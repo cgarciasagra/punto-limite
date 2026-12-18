@@ -66,6 +66,17 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
 - Números escritos con letras en la narración (la voz los lee mejor): "mil novecientos ochenta y nueve".
 - GUION Y MONTAJE ACOPLADOS: cada escena trae su imagen, su movimiento, su agregado exacto (fecha, cifra, mapa,
   contraste) cuando corresponde y un ambiente sonoro sutil acorde al lugar.
+- COHERENCIA VISUAL OBLIGATORIA: lo que se ve nunca contradice una cifra o una cantidad del guion. Si la voz dice
+  cinco hombres, la imagen muestra cinco ("five men"), nunca una multitud ni siete. Si la escena muestra personas,
+  poné "personas": N. Época, ropa, peinados, herramientas, barcos y edificios exactos del año del relato, y nada
+  moderno. Cada escena lleva "chequeo": nota corta de qué verificar en la imagen final.
+- RITMO Y VARIEDAD DE PLANOS: nada de planos largos iguales ni cortes secos sin sentido. Dentro de cada bloque
+  alterná plano general o histórico → detalle (manos, objetos, documentos) o mapa/cronología → contraste o dato
+  clave en pantalla. Nunca más de unos 45 segundos (unas 110 palabras) sin un agregado (cifra, fecha, mapa,
+  línea de tiempo, contraste). Cada bloque tiene al menos un mapa, una fecha, una línea de tiempo o un contraste.
+- DISEÑO SONORO POR CAPAS: un ambiente sutil coherente con el lugar en cada escena (mar, viento, lluvia, fuego para
+  talleres y fraguas, interior), siempre por debajo de la voz. Los cambios de bloque llevan una transición sonora
+  corta (la pone el sistema).
 """
 
 BLOQUES = [
@@ -96,6 +107,8 @@ FORMATO = """FORMATO DE SALIDA (JSON):
    "imagen": {"prompt": "photorealistic shot in English: subject, action, place, light, framing"}
              o, para una persona real o un documento: {"commons": "términos para buscar la foto de archivo"},
    "personajes": ["id_corto"],
+   "personas": 5 (cuántas personas se ven, si se ven personas; tiene que coincidir con la narración),
+   "chequeo": "qué verificar en la imagen: cantidad, época, ropa, objetos",
    "movimiento": "zoom_in | zoom_out | pan_derecha | pan_izquierda | grua | orbita",
    "atmosfera": "niebla | bruma | lluvia | tormenta | brasas | fuego | interior | mar | ninguna",
    "ambiente": "mar | oleaje | viento | lluvia | tormenta | fuego | interior | ninguna",
@@ -190,6 +203,42 @@ def _texto_fuentes(fuentes: list) -> str:
     return "\n\n".join(f"=== FUENTE: {u}\n{t}" for u, t in fuentes)
 
 
+AMB_POR_ATM = {"lluvia": "lluvia", "niebla": "viento", "bruma": "mar", "brasas": "fuego", "fuego": "fuego",
+               "interior": "interior", "mar": "mar", "tormenta": "tormenta"}
+DATOS_DE_BLOQUE = {"mapa", "fecha", "linea_tiempo", "comparacion", "contador", "palabras", "sello"}
+
+
+def revisar_ritmo(escenas: list[dict]) -> list[str]:
+    """Regla de ritmo: ningún tramo largo sin agregado y cada bloque con al menos un dato visual."""
+    obs = []
+    estado = {"sin_dato": 0, "desde": None, "datos": False, "nombre": None}
+
+    def cerrar_bloque():
+        n = estado["nombre"]
+        if n and not estado["datos"] and not re.search(r"cierre|separ|final", n, re.I):
+            obs.append(f"Ritmo: el bloque «{n}» no tiene mapa, fecha, línea de tiempo ni contraste en pantalla.")
+
+    for e in escenas:
+        if e.get("capitulo"):
+            cerrar_bloque()
+            estado["nombre"], estado["datos"] = e["capitulo"], False
+        tipos = {a.get("tipo") for a in e.get("agregados") or []}
+        if tipos & DATOS_DE_BLOQUE:
+            estado["datos"] = True
+        if tipos - {"marca"}:
+            estado["sin_dato"], estado["desde"] = 0, None
+        else:
+            estado["desde"] = estado["desde"] or e["id"]
+            estado["sin_dato"] += len(e["voz"].split())
+            if estado["sin_dato"] > 110:
+                w = estado["sin_dato"]
+                obs.append(f"Ritmo: desde `{estado['desde']}` pasan {w} palabras (~{w * 60 // 150} s) sin ningún "
+                           "dato en pantalla.")
+                estado["sin_dato"], estado["desde"] = 0, None
+    cerrar_bloque()
+    return obs
+
+
 # ---------------------------------------------------------------- validación
 def validar(ep: dict) -> list[str]:
     """Corrige lo que se puede y devuelve observaciones para el dueño."""
@@ -209,6 +258,10 @@ def validar(ep: dict) -> list[str]:
             e["atmosfera"] = "ninguna"
         if e.get("ambiente") not in AMBS:
             e.pop("ambiente", None)
+        if not e.get("ambiente"):  # regla de sonido: cada escena con un ambiente sutil acorde al lugar
+            amb = AMB_POR_ATM.get(e.get("atmosfera"))
+            if amb:
+                e["ambiente"] = amb
         if e.get("musica") not in MUSS:
             e.pop("musica", None)
         e["personajes"] = [p for p in (e.get("personajes") or []) if p in personajes]
@@ -232,6 +285,7 @@ def validar(ep: dict) -> list[str]:
             _norm(s.split("@")[1]) in t for t in tokens)]
     if escenas and not any(a.get("tipo") == "marca" for a in escenas[-1]["agregados"]):
         escenas[-1]["agregados"].append({"tipo": "marca", "al_fin": True})
+    obs += revisar_ritmo(escenas)
     ep["escenas"] = escenas
     palabras = sum(len(e["voz"].split()) for e in escenas)
     ep["_palabras"] = palabras
@@ -290,16 +344,26 @@ def aprobacion_md(ep: dict, obs: list[str], verificacion: str, ruta_yaml: str) -
         if e.get("capitulo"):
             md += ["", f"**[{e['capitulo'].upper()}]**", ""]
         md.append(e["voz"])
-    md += ["", "### Pauta de imágenes + agregados + sonido", "",
-           "| Escena | Imagen (movimiento) | Agregado en pantalla | Sonido |", "|---|---|---|---|"]
+    md += ["", "### Pauta por bloque", "",
+           "Cada fila: **Narración** · **Imagen base** · **Agregado en pantalla** · **Ambiente sonoro** · "
+           "**Chequeo de coherencia**.", ""]
+    cab = ["| Narración | Imagen base | Agregado en pantalla | Ambiente sonoro | Chequeo de coherencia |",
+           "|---|---|---|---|---|"]
+    abierto = False
     for e in ep["escenas"]:
-        if e.get("capitulo"):
-            md.append(f"| **{e['capitulo']}** | | | |")
+        if e.get("capitulo") or not abierto:
+            md += ["", f"#### {(e.get('capitulo') or 'Bloque').upper()}", ""] + cab
+            abierto = True
         ag = " · ".join(_desc_agregado(a) for a in e.get("agregados", []) if a.get("tipo") != "marca") or "—"
-        img = e.get("pauta") or (e["imagen"].get("prompt") or f"archivo: {e['imagen'].get('commons', '')}")[:90]
+        img = e.get("pauta") or (e["imagen"].get("prompt") or f"archivo: {e['imagen'].get('commons', '')}")[:110]
+        img += f" ({e.get('movimiento')}" + (f", {e['atmosfera']}" if e.get("atmosfera") not in (None, "ninguna") else "") + ")"
         son = " · ".join(x for x in [e.get("ambiente"), e.get("musica") and f"música {e['musica']}",
                                     *(f"golpe en «{g.split('@')[1]}»" for g in e.get("sonido", []))] if x) or "—"
-        md.append(f"| {e['id']} | {img} ({e.get('movimiento')}, {e.get('atmosfera')}) | {ag} | {son} |")
+        if e.get("capitulo") and e is not ep["escenas"][0]:
+            son += " · transición de bloque"
+        voz_corta = e["voz"] if len(e["voz"]) <= 140 else e["voz"][:137] + "…"
+        celdas = [voz_corta, img, ag, son, e.get("chequeo") or "—"]
+        md.append("| " + " | ".join(str(c).replace("|", "/").replace("\n", " ") for c in celdas) + " |")
     repo = os.environ.get("GITHUB_REPOSITORY", "cgarciasagra/punto-limite")
     txt = os.path.join(os.path.dirname(ruta_yaml), "guion.txt")
     md += ["", "### ✏️ Para corregirlo", "",
@@ -594,6 +658,7 @@ def armar(base: str, consultas: list[str], urls: list[str], extra: str = "", car
         ep = _ajustar_largo(ep, ftxt)
         obs = validar(ep)
     obs += sorted(set(detectar_relleno(ep["escenas"])))[:5]
+    obs += etapas.coherencia_pauta(ep, carpeta or os.path.join("episodios", slug(ep.get("titulo", "episodio"))))
     ruta = guardar(ep, carpeta)
     try:
         verif = etapas.verificar(ep, os.path.dirname(ruta))
@@ -620,6 +685,7 @@ def main() -> None:
         ep, obs1 = aplicar_texto(actual, open(a.editado, encoding="utf-8").read())
         ep, cambios = optimizar_version(ep, os.path.dirname(a.revisar))
         obs = obs1 + validar(ep) + sorted(set(detectar_relleno(ep["escenas"])))[:5]
+        obs += etapas.coherencia_pauta(ep, os.path.dirname(a.revisar))
         ruta = guardar(ep, os.path.dirname(a.revisar))
         try:
             verif = etapas.verificar(ep, os.path.dirname(ruta))

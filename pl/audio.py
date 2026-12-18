@@ -234,7 +234,7 @@ def _tramos(dest: np.ndarray, lista: list, generador, fundido: float = 1.2, desb
 
 
 def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: list, tics: list, salida: str,
-            musicas: list | None = None) -> None:
+            musicas: list | None = None, bloques: list | None = None) -> None:
     n = int(duracion * SR)
     voz = np.zeros(n)
     for wav, t in voces:
@@ -262,8 +262,20 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
             silencio[a:b] = np.minimum(silencio[a:b], np.linspace(1, 0.25, b - a))
             c = min(n, b + int(1.2 * SR))
             silencio[b:c] = np.minimum(silencio[b:c], np.linspace(0.25, 1, c - b))
+    bloques = sorted(bloques or [])
     for t in roces:
+        if any(abs(t - b) < 0.3 for b in bloques):
+            continue  # el cambio de bloque lleva su propia transición
         _sumar(efectos, roce(), t - 0.45, 0.16)
+    # cambio de bloque: un "aire" corto que crece y una pausa leve del fondo, sin saturar
+    for t in bloques:
+        _sumar(efectos, aire(), t - 1.1, 0.16)
+        _sumar(efectos, roce(), t - 0.2, 0.10)
+        a, b = int((t - 0.6) * SR), int(t * SR)
+        if 0 <= a < b <= n:
+            silencio[a:b] = np.minimum(silencio[a:b], np.linspace(1, 0.45, b - a))
+            c = min(n, b + int(1.6 * SR))
+            silencio[b:c] = np.minimum(silencio[b:c], np.linspace(0.45, 1, c - b))
     for t in tics:
         _sumar(efectos, tic(), t, 0.12)
 
@@ -278,9 +290,17 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
 
     mezcla = np.zeros((2, n))
     paneo = (0.92, 1.0)  # leve ancho estéreo en la música
+    fondos = [(amb[c] * 0.15 + mus[0] * 0.075 * paneo[c]) * ducking * silencio for c in range(2)]
+    # regla fija: mientras hay voz, el fondo (ambiente + música) queda al menos 16 dB por debajo
+    habla = hablando > 0.5
+    if habla.any():
+        rms_voz = np.sqrt(np.mean(voz[habla] ** 2))
+        rms_fondo = max(np.sqrt(np.mean(f[habla] ** 2)) for f in fondos)
+        tope = rms_voz * 10 ** (-16 / 20)
+        if rms_fondo > tope:
+            fondos = [f * (tope / rms_fondo) for f in fondos]
     for c in range(2):
-        fondo = (amb[c] * 0.15 + mus[0] * 0.075 * paneo[c]) * ducking * silencio
-        mezcla[c] = voz + (fondo + efectos) * env_total
+        mezcla[c] = voz + (fondos[c] + efectos) * env_total
     mezcla = np.tanh(mezcla * 1.1) / np.tanh(1.1)
     datos = (np.clip(mezcla.T, -1, 1) * 32767).astype(np.int16)
     with wave.open(salida, "wb") as w:
