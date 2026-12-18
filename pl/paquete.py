@@ -227,8 +227,10 @@ def reel(dir_sal: str, ep: dict, destino: str, maximo: float = 90) -> float:
     _capa_texto(textwrap.wrap(titulo, 20)[:3], 70, HUESO, 150, capa_titulo)
     _capa_texto(["HISTORIA COMPLETA", "EN YOUTUBE"], 62, HUESO, 1420, capa_cierre,
                 extra=("PUNTO LÍMITE", 84, HUESO))
-    estilo = ("FontName=Montserrat,FontSize=16,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
-              "BorderStyle=1,Outline=3,Shadow=0,Alignment=2,MarginV=48")
+    # libass mide en una pantalla de 288 de alto: FontSize 12 ≈ 80 px en 1920 (antes 16 ≈ 107 px, enorme);
+    # va en la franja de abajo, debajo del video y sin taparlo
+    estilo = ("FontName=Montserrat,FontSize=12,Bold=1,PrimaryColour=&H00FFFFFF,OutlineColour=&H00000000,"
+              "BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginV=60,MarginL=24,MarginR=24")
     filtro = (f"[0:v]split[a][b];[a]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920,"
               f"boxblur=24:4,eq=brightness=-0.22[fondo];[b]scale=1080:-2[centro];"
               f"[fondo][centro]overlay=0:(H-h)/2,subtitles='{srt}':fontsdir='{os.path.dirname(FUENTE)}':"
