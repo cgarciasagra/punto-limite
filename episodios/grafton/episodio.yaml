@@ -800,7 +800,7 @@ escenas:
     - tres
     - cinco
 - id: espejo
-  voz: El diario de Musgrave se publicó en mil ochocientos sesenta y cinco. El relato de Holding, más de un siglo después. Dos versiones de un mismo invierno, contadas desde los dos extremos de la isla.
+  voz: El diario de Musgrave salió a la luz al año siguiente. El relato de Holding tardó décadas. Dos versiones de un mismo invierno, contadas desde los dos extremos de la isla.
   imagen:
     prompt: an empty dim office meeting room at night with chairs pushed back, rain on the window, cinematic
   movimiento: pan_derecha
