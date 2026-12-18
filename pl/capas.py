@@ -1,44 +1,118 @@
-"""Profundidad 2.5D: separa el sujeto del fondo para moverlos a distinta velocidad.
+"""Capas 2.5D reales: el sujeto recortado adelante y, atrás, un fondo limpio generado por IA.
 
-- primer plano: recorte del sujeto con transparencia (rembg)
-- fondo: la misma imagen con el sujeto borrado y rellenado (OpenCV inpaint)
-Si falta alguna librería, la escena queda plana con movimiento de cámara normal.
+Para cada imagen con un sujeto claro (barco, personas, objetos) se le pide a FLUX.2 klein la misma escena
+SIN el sujeto: el mar y los acantilados sin el barco, el refugio vacío sin los hombres. En el video el fondo
+se mueve lento y el sujeto rápido, como una toma real con profundidad. Así no se estiran los bordes ni se
+ondulan las cuerdas, como pasa con el mapa de profundidad solo.
+
+La máscara del sujeto combina el recorte automático (rembg) con lo que la IA borró (diferencia entre la
+original y el fondo limpio, cerca del sujeto), para incluir fuego, faroles y detalles finos.
+
+Si algo sale mal (no hay sujeto claro, la IA no lo borró, falta una librería), devuelve None y la escena
+usa el método anterior: nunca corta la producción. Costo: una imagen del modelo chico por escena.
 """
 import os
 
+import cv2
+import numpy as np
+from PIL import Image
 
-def separar(origen: str, dir_salida: str, nombre: str) -> tuple[str, str] | None:
-    pp = os.path.join(dir_salida, f"{nombre}_pp.png")
-    fondo = os.path.join(dir_salida, f"{nombre}_fondo.jpg")
-    if os.path.exists(pp) and os.path.exists(fondo):
-        return pp, fondo
+from . import imagenes
+
+ACTIVAS = os.environ.get("PL_CAPAS", "1") == "1"
+ANCHO, ALTO = 1920, 1080
+_sesion = None
+
+PEDIDO = ("Remove the main foreground subject completely from this photo (people, ships, boats, animals or objects "
+          "in front). Show only the empty background that was behind it, continuing the same landscape, "
+          "architecture, light, weather and colors naturally. Keep the camera, framing and everything else "
+          "identical. Photorealistic, no text.")
+
+
+def _rembg(img: Image.Image) -> np.ndarray | None:
+    global _sesion
     try:
-        import cv2
-        import numpy as np
-        from PIL import Image
         from rembg import new_session, remove
     except Exception as e:  # noqa: BLE001
-        print(f"  capas 2.5D desactivadas ({e})")
+        print(f"  capas desactivadas ({e})")
         return None
+    if _sesion is None:
+        _sesion = new_session("isnet-general-use")
+    m = np.array(remove(img, session=_sesion, only_mask=True)).astype(np.float32) / 255
+    return cv2.resize(m, (ANCHO, ALTO))
 
-    img = Image.open(origen).convert("RGB")
-    sesion = new_session("isnet-general-use")
-    recorte = remove(img, session=sesion, post_process_mask=True)
-    alfa = np.array(recorte.split()[-1])
-    cobertura = (alfa > 128).mean()
-    if cobertura < 0.03 or cobertura > 0.7:
-        print(f"  capas: sujeto poco claro (cobertura {cobertura:.2f}), escena plana")
-        return None
-    recorte.save(pp)
 
-    mascara = (alfa > 20).astype("uint8") * 255
-    mascara = cv2.dilate(mascara, np.ones((25, 25), np.uint8))
-    bgr = cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR)
-    chico = cv2.resize(bgr, None, fx=0.5, fy=0.5)
-    m_chica = cv2.resize(mascara, None, fx=0.5, fy=0.5)
-    relleno = cv2.inpaint(chico, m_chica, 9, cv2.INPAINT_TELEA)
-    relleno = cv2.resize(relleno, (bgr.shape[1], bgr.shape[0]))
-    m3 = cv2.GaussianBlur(mascara, (41, 41), 0)[..., None] / 255.0
-    final = (bgr * (1 - m3) + relleno * m3).astype("uint8")
-    cv2.imwrite(fondo, final, [cv2.IMWRITE_JPEG_QUALITY, 92])
-    return pp, fondo
+def _rellenar_huecos(m: np.ndarray) -> np.ndarray:
+    inv = (1 - m).astype(np.uint8)
+    k, lab, st, _ = cv2.connectedComponentsWithStats(inv)
+    out = m.copy()
+    for i in range(1, k):
+        x, y, w, h, _a = st[i]
+        if x > 0 and y > 0 and x + w < ANCHO and y + h < ALTO:  # no toca el borde: es un hueco
+            out[lab == i] = 1
+    return out
+
+
+def mascara(original: np.ndarray, limpio: np.ndarray, rb: np.ndarray) -> np.ndarray:
+    o = cv2.GaussianBlur(original.astype(np.float32), (0, 0), 3)
+    c = cv2.GaussianBlur(limpio.astype(np.float32), (0, 0), 3)
+    dif = np.abs(o - c).max(axis=2)
+    cerca = cv2.dilate((rb > 0.3).astype(np.uint8), np.ones((61, 61), np.uint8))
+    m = np.maximum((rb > 0.4).astype(np.uint8), ((dif > 45) & (cerca > 0)).astype(np.uint8))
+    m = cv2.morphologyEx(m, cv2.MORPH_CLOSE, np.ones((15, 15), np.uint8))
+    k, lab, st, _ = cv2.connectedComponentsWithStats(m)
+    limpia = np.zeros_like(m)
+    for i in range(1, k):
+        if st[i, 4] > ANCHO * ALTO * 0.002:
+            limpia[lab == i] = 1
+    limpia = _rellenar_huecos(limpia)
+    limpia = cv2.dilate(limpia, np.ones((5, 5), np.uint8))
+    return cv2.GaussianBlur(limpia.astype(np.float32), (0, 0), 1.8)
+
+
+def separar(img_jpg: str, origen: str = "", sin_red: bool = False) -> tuple[str | None, str | None]:
+    """Devuelve (fondo_limpio.jpg, mascara.png) o (None, None) si la escena queda con el método anterior."""
+    fondo, masc = img_jpg.replace(".jpg", "_fondo.jpg"), img_jpg.replace(".jpg", "_mask.png")
+    if os.path.exists(fondo) and os.path.exists(masc):
+        return fondo, masc
+    marca = img_jpg.replace(".jpg", "_capas.no")
+    if os.path.exists(marca):
+        return None, None
+    if not ACTIVAS or sin_red or origen in ("reemplazo", "commons", "pexels", "cache-reemplazo"):
+        return None, None
+
+    def descartar(motivo: str):
+        print(f"  capas: {motivo}; queda el mapa de profundidad")
+        open(marca, "w").write(motivo)
+        return None, None
+
+    img = Image.open(img_jpg).convert("RGB")
+    rb = _rembg(img)
+    if rb is None:
+        return None, None
+    cobertura = (rb > 0.4).mean()
+    if not 0.03 < cobertura < 0.75:
+        return descartar(f"sin sujeto claro (cobertura {cobertura:.2f})")
+    try:
+        nuevo = imagenes.klein(PEDIDO, 7, referencias=[img_jpg])
+    except imagenes.CupoAgotado:
+        return None, None
+    if nuevo is None:
+        return descartar(f"la IA no devolvió el fondo ({imagenes.ULTIMO_ERROR})")
+    imagenes.GASTO["neuronas"] += imagenes.NEURONAS["flux2-klein"]
+    imagenes.GASTO["capas"] = imagenes.GASTO.get("capas", 0) + 1
+    original = cv2.resize(cv2.cvtColor(np.array(img), cv2.COLOR_RGB2BGR), (ANCHO, ALTO))
+    limpio = cv2.resize(cv2.cvtColor(np.array(nuevo.convert("RGB")), cv2.COLOR_RGB2BGR), (ANCHO, ALTO),
+                        interpolation=cv2.INTER_LANCZOS4)
+    # control: dentro del sujeto el fondo tiene que ser distinto (si no, la IA no lo borró)
+    adentro = rb > 0.6
+    dif = np.abs(original.astype(np.float32) - limpio.astype(np.float32)).max(axis=2)
+    if adentro.any() and dif[adentro].mean() < 22:
+        return descartar("la IA no borró el sujeto")
+    m = mascara(original, limpio, rb)
+    if m.mean() > 0.8:
+        return descartar("máscara demasiado grande")
+    cv2.imwrite(fondo, limpio, [cv2.IMWRITE_JPEG_QUALITY, 92])
+    cv2.imwrite(masc, (m * 255).astype(np.uint8))
+    print(f"  capas: sujeto adelante y fondo limpio atrás ({m.mean():.0%} de la imagen)")
+    return fondo, masc

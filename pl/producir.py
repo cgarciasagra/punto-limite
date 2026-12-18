@@ -15,7 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import yaml
 
-from . import audio, etapas, ia, imagenes, profundidad, publicacion, voz
+from . import audio, capas, etapas, ia, imagenes, profundidad, publicacion, voz
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESCENA_HTML = os.path.join(RAIZ, "pl", "render", "escena.html")
@@ -161,7 +161,11 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         if i == len(ep["escenas"]) - 1:
             fin += 2.2
         # ---- tomas: una imagen cada ~5 segundos, cada una para la frase que se escucha
-        tomas = [{"ini": ini, "img": img, "prof": prof, "mov": e.get("movimiento", "zoom_in")}]
+        fondo = masc = None
+        if not e.get("imagen2") and e.get("capas", True):
+            fondo, masc = capas.separar(img, origenes[e["id"]], sin_red)
+        tomas = [{"ini": ini, "img": img, "prof": prof, "fondo": fondo, "mascara": masc,
+                  "mov": e.get("movimiento", "zoom_in")}]
         # "tomas: 1" deja la escena con una sola imagen; las fotos de archivo reales no se subdividen
         if e.get("tomas") != 1 and (not e["imagen"].get("commons") or isinstance(e.get("tomas"), list)):
             segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
@@ -177,8 +181,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                 origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
                                                           i * 10 + k, controles)
                 prof_k = profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png")) if e.get("profundidad", True) else None
-                tomas.append({"ini": t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k,
-                              "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)]})
+                f_k, m_k = (capas.separar(img_k, origenes[e_k["id"]], sin_red) if e.get("capas", True)
+                            else (None, None))
+                tomas.append({"ini": t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k, "fondo": f_k,
+                              "mascara": m_k, "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)]})
         for a_, b_ in zip(tomas, tomas[1:] + [{"ini": fin}]):
             a_["fin"] = b_["ini"]
         voces.append((n["wav"], t_voz))
@@ -225,10 +231,12 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         url = (lambda r: "file://" + os.path.abspath(r) if r else None)
         escenas.append({"id": e["id"], "ini": ini, "fin": fin, "mov": e.get("movimiento", "zoom_in"),
                         "atm": atm, "img": url(img), "prof": url(prof), "img2": url(img2), "prof2": url(prof2),
+                        "fondo": url(fondo), "mascara": url(masc),
                         "tono": e.get("tono", TONO_POR_ATM.get(atm, "neutro")), "intensidad": e.get("intensidad", 1),
                         "foco": e.get("foco", 0.35), "sacudida": e.get("sacudida", False),
                         "saturacion": e.get("saturacion", 0.72), "agregados": ags,
-                        "tomas": [dict(tm, img=url(tm["img"]), prof=url(tm["prof"])) for tm in tomas]})
+                        "tomas": [dict(tm, img=url(tm["img"]), prof=url(tm["prof"]), fondo=url(tm.get("fondo")),
+                                       mascara=url(tm.get("mascara"))) for tm in tomas]})
         escenas[-1]["tomas"][-1]["fin"] = fin
         t = fin
     dur = t + 0.4
@@ -395,7 +403,8 @@ def main() -> None:
               ensure_ascii=False, indent=1)
     publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
     n = imagenes.GASTO['neuronas']
-    print(f"  imágenes nuevas: {imagenes.GASTO['imagenes']} ({imagenes.GASTO.get('grandes', 0)} con el modelo grande) · "
+    print(f"  imágenes nuevas: {imagenes.GASTO['imagenes']} ({imagenes.GASTO.get('grandes', 0)} con el modelo grande, "
+          f"{imagenes.GASTO.get('capas', 0)} fondos limpios para capas) · "
           f"~{n} neuronas · costo extra estimado US${max(0, n - 10000) * 0.011 / 1000:.2f}")
     malas = [k for k, v in tl["_origenes"].items() if v == "reemplazo"]
     if a.exigir_ia and malas:

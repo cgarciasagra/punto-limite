@@ -1,0 +1,118 @@
+titulo: 'Naufragaron en la misma isla: unos sobrevivieron todos, los otros casi ninguno'
+estilo_imagen: cinematic still from a historical documentary film, year 1864, subantarctic
+  Auckland Islands, overcast sky, muted desaturated colors, 35mm film grain, dramatic
+  natural light, photorealistic, highly detailed, no text, no watermark, no gore
+personajes:
+  musgrave:
+    descripcion: Captain Thomas Musgrave, 31, tall, dark full beard, weathered face,
+      worn navy wool pea coat, flat sailor cap
+  raynal:
+    descripcion: François Raynal, 33, French, slim, thin dark moustache and short
+      beard, intelligent eyes, dark knit cap, brown wool jacket
+  grafton:
+    descripcion: 'five 1860s sailors: a tall bearded captain in a navy pea coat; a
+      slim Frenchman with thin moustache and knit cap; a stocky red-bearded Scottish
+      sailor; a clean-shaven twenty-year-old youth; a weathered older cook with grey
+      stubble'
+  invercauld:
+    descripcion: ragged 1860s merchant sailors in torn grey and brown wool clothes,
+      gaunt faces, matted hair and beards, thin blankets over their shoulders
+  holding:
+    descripcion: Robert Holding, 23, English seaman, lean and wiry, short brown beard,
+      determined eyes, torn grey wool sweater
+fuentes:
+- 'Te Ara, Encyclopedia of New Zealand: «Castaways» y «Subantarctic islands» (teara.govt.nz)'
+- 'Department of Conservation NZ: «Grafton wreck and Epigwaitt hut» (doc.govt.nz)'
+- Thomas Musgrave, Castaway on the Auckland Isles (1865)
+- François Raynal, Wrecked on a Reef (1874), NZETC
+- Joan Druett, Island of the Lost (2007)
+fuentes_url:
+- https://teara.govt.nz/en/castaways/print
+- https://www.teara.govt.nz/en/subantarctic-islands/page-6
+- https://www.doc.govt.nz/parks-and-recreation/places-to-go/southland/places/subantarctic-islands/auckland-islands/heritage-sites/grafton-wreck-and-epigwaitt/
+- https://en.wikipedia.org/wiki/Grafton_(ship)
+- https://en.wikipedia.org/wiki/Invercauld_(ship)
+publicacion:
+  titulo_b: '19 contra 5: el naufragio que demostró qué separa a los que sobreviven'
+  gancho: En 1864 dos barcos naufragaron en la misma isla, con cuatro meses de diferencia.
+    Del primero sobrevivieron todos. Del segundo, casi nadie. Nunca supieron que el
+    otro grupo existía.
+  hashtags:
+  - '#historia'
+  - '#naufragio'
+  - '#supervivencia'
+  etiquetas:
+  - naufragio
+  - islas auckland
+  - grafton
+  - invercauld
+  - supervivencia
+  - historia real
+  - documental
+  - liderazgo
+  - '1864'
+  - nueva zelanda
+  - trabajo en equipo
+escenas:
+- id: g_tormenta
+  voz: En mil ochocientos sesenta y cuatro, dos barcos naufragaron en la misma isla
+    del fin del mundo.
+  imagen:
+    prompt: a wooden sailing schooner wrecked against black basalt cliffs at night
+      during a violent storm, huge waves, rain, lightning on the horizon
+  movimiento: zoom_in
+  atmosfera: tormenta
+  musica: tension
+  agregados:
+  - tipo: palabras
+    texto: '1864'
+    al_decir: sesenta
+  - tipo: rotulo
+    texto: ISLAS AUCKLAND · NUEVA ZELANDA
+    al_decir: isla
+  tomas: 1
+- id: g_cinco
+  voz: En el primero iban cinco hombres. Sobrevivieron los cinco.
+  imagen:
+    prompt: five castaway sailors sitting around a fire inside a rough timber and
+      stone hut at night, warm firelight on determined faces
+  personajes:
+  - grafton
+  movimiento: pan_derecha
+  atmosfera: brasas
+  ambiente: interior
+  agregados:
+  - tipo: ficha
+    texto: GRAFTON
+    sub: 5 HOMBRES · ENERO 1864
+    al_decir: primero
+  - tipo: contador
+    de: 5
+    a: 5
+    color: verde
+    al_decir: Sobrevivieron
+  tomas: 1
+- id: b4_fragua
+  voz: Después dejaron de esperar un milagro. Raynal armó una fragua con un fuelle
+    de piel de foca y empezaron a fabricar sus propias herramientas y clavos.
+  imagen:
+    prompt: a Frenchman working a primitive forge with sealskin bellows, glowing iron,
+      sparks, inside a rough shelter
+  personajes:
+  - raynal
+  movimiento: orbita
+  atmosfera: fuego
+  ambiente: fuego
+  musica: esperanza
+  agregados:
+  - tipo: recuadro
+    cab: LA FRAGUA
+    items:
+    - FUELLE de piel de foca
+    - HERRAMIENTAS hechas a mano
+    - CLAVOS uno por uno
+    al_decir:
+    - fuelle
+    - herramientas
+    - clavos
+  tomas: 1
