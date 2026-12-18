@@ -9,6 +9,7 @@ En el aviso de GUION (Etapa 4):
   aprobar                       → produce el video (si hay otro en curso, queda en la cola)
   cambios: <qué cambiar>        → reescribe y te manda la versión nueva
 En el aviso de VIDEO:
+  portada 2 / portada 1 y 3     → versión final de esos bocetos con el mejor modelo (FLUX.2 dev)
   aprobar                       → publica en Facebook (video + Reel) e Instagram (Reel); YouTube lo sube el dueño
   cambios: <qué cambiar>        → corrige el guion y vuelve a producir
 
@@ -228,6 +229,17 @@ def main() -> None:
                                          "literal, y rearmá la pauta: " + texto.split(":", 1)[1])
                 commit([os.path.dirname(ruta)], "Guion corregido por el dueño")
                 comentar(numero, f"@{DUENO} Tu versión, optimizada:\n\n{md}\n\n---\n{AYUDA_GUION}")
+            elif "video" in etiquetas and re.match(r"^\s*portadas?\b", orden):
+                numeros = sorted(set(re.findall(r"\b([123])\b", orden)))
+                tag = dato_oculto(cuerpo_issue, "TAG")
+                if not numeros or not tag:
+                    comentar(numero, "Decime qué boceto querés en versión final: `portada 1`, `portada 2`, "
+                                     "`portada 3` o varios (`portada 1 y 3`).")
+                    return
+                gh("workflow", "run", "portada_final.yml", "-f", f"tag={tag}", "-f", f"numeros={' '.join(numeros)}",
+                   "-f", f"episodio={ruta}", "-f", f"aviso={numero}")
+                comentar(numero, f"Recibido ✅ Hago la versión final de {'la portada' if len(numeros) == 1 else 'las portadas'} "
+                                 f"{' y '.join(numeros)} con el mejor modelo (2 opciones cada una). Te llega en unos minutos.")
             elif re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí|seguir|sigue|seguimos|adelante)\b", orden):
                 if "guion" in etiquetas:
                     if producir(ruta) == "cola":

@@ -1,0 +1,74 @@
+name: Portada final (mejor modelo)
+
+# Lo lanza el sistema cuando respondés `portada 2` (o `portada 1 y 3`) en el aviso del video.
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag del release del video (ej. prueba-12)"
+        required: true
+      numeros:
+        description: "Bocetos aprobados, separados por espacio (ej. 2 o 1 3)"
+        required: true
+      episodio:
+        description: "Episodio (por si el video es anterior a los bocetos guardados)"
+        required: false
+        default: ""
+      aviso:
+        description: "Número del aviso donde informar"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  portada:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q requests pyyaml pillow numpy
+      - name: Bajar los datos de los bocetos
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          gh release download "${{ inputs.tag }}" -p portadas.json --dir . || {
+            echo "Este video es anterior a los bocetos guardados: rearmo las ideas desde el episodio."
+            python -c "import json,yaml; from pl import paquete; ep=yaml.safe_load(open('${{ inputs.episodio }}')); json.dump({'titulo': ep.get('titulo',''), 'portadas': [dict(i, prompt=i.get('prompt') or ep.get('miniatura','')) for i in paquete.ideas_portada(ep)]}, open('portadas.json','w'), ensure_ascii=False)"
+          }
+      - name: Hacer la versión final
+        run: python -m pl.portada_final portadas.json ${{ inputs.numeros }} --salida finales
+      - name: Subir y avisarte
+        if: always()
+        run: |
+          U="https://github.com/${{ github.repository }}/releases/download/${{ inputs.tag }}"
+          if ls finales/*.jpg >/dev/null 2>&1; then
+            gh release upload "${{ inputs.tag }}" finales/*.jpg --clobber
+            {
+              echo "@${{ github.repository_owner }} 🖼️ **Portada final con el mejor modelo (FLUX.2 dev)**"
+              echo
+              for n in ${{ inputs.numeros }}; do
+                echo "### Portada $n"
+                echo "Recomendada (la que mejor puntuó el control): [portada_${n}_final.jpg]($U/portada_${n}_final.jpg)"
+                echo
+                for o in a b; do [ -f "finales/portada_${n}_final_$o.jpg" ] && echo "![opción $o]($U/portada_${n}_final_$o.jpg)"; done
+                echo
+              done
+              echo "Si no te convence, respondé \`portada ${{ inputs.numeros }}\` otra vez y hago otras dos opciones."
+            } > cuerpo.md
+          else
+            echo "@${{ github.repository_owner }} ❌ No pude hacer la portada final. Registro: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" > cuerpo.md
+          fi
+          [ -n "${{ inputs.aviso }}" ] && gh issue comment "${{ inputs.aviso }}" --body-file cuerpo.md || cat cuerpo.md

@@ -9,7 +9,10 @@ Rol             Qué hace                                         Orden
 investigador    Lee las fuentes largas y verifica cada dato      gemini > openrouter > groq
 critico         Revisa el guion como un editor exigente           gemini > groq > openrouter
 redactor        Prompts de imagen precisos de época, títulos     groq > gemini > openrouter
-ojo             Revisa cada imagen generada (errores, anacron.)  gemini > openrouter
+ojo             Revisa cada imagen generada (errores, anacron.)  gemini > openrouter > cloudflare
+
+Cloudflare (gpt-oss-120b y un modelo de visión) va siempre último: es pago (centavos) y solo se usa
+cuando fallan o se agotan los servicios gratis, para que el sistema no se frene.
 
 Los modelos se pueden cambiar sin tocar código con variables de entorno
 (PL_GEMINI_MODELO, PL_GROQ_MODELO, PL_OPENROUTER_MODELO), porque los nombres
@@ -24,10 +27,10 @@ import time
 import requests
 
 ROLES = {
-    "investigador": ["gemini", "openrouter", "groq"],
-    "critico": ["gemini", "groq", "openrouter"],
-    "redactor": ["groq", "gemini", "openrouter"],
-    "ojo": ["gemini", "openrouter"],
+    "investigador": ["gemini", "openrouter", "groq", "cloudflare"],
+    "critico": ["gemini", "groq", "openrouter", "cloudflare"],
+    "redactor": ["groq", "gemini", "openrouter", "cloudflare"],
+    "ojo": ["gemini", "openrouter", "cloudflare"],
 }
 
 MODELOS = {
@@ -37,12 +40,18 @@ MODELOS = {
     "gemini_pro": [m for m in [os.environ.get("PL_GEMINI_MODELO_PRO"), "gemini-pro-latest"] if m],
     "groq": [m for m in [os.environ.get("PL_GROQ_MODELO"), "llama-3.3-70b-versatile", "llama-3.1-8b-instant"] if m],
     "openrouter": [m for m in [os.environ.get("PL_OPENROUTER_MODELO"), "openrouter/free"] if m],
+    # respaldo pago de Cloudflare: texto con gpt-oss-120b; imágenes con un modelo de visión
+    "cloudflare": [m for m in [os.environ.get("PL_CLOUDFLARE_MODELO"), "@cf/openai/gpt-oss-120b"] if m],
+    "cloudflare_vision": [m for m in [os.environ.get("PL_CLOUDFLARE_VISION"),
+                                      "@cf/mistralai/mistral-small-3.1-24b-instruct",
+                                      "@cf/meta/llama-4-scout-17b-16e-instruct"] if m],
 }
 
 CLAVES = {
     "gemini": "GEMINI_API_KEY",
     "groq": "GROQ_API_KEY",
     "openrouter": "OPENROUTER_API_KEY",
+    "cloudflare": "CLOUDFLARE_API_TOKEN",
 }
 
 # Si un modelo configurado ya no existe, se busca uno disponible en la lista del servicio, en este orden.
@@ -149,6 +158,10 @@ def _llamar(servicio: str, modelo: str, sistema: str, texto: str, imagenes: list
     if servicio == "groq":
         return _openai_compatible("https://api.groq.com/openai/v1/chat/completions", clave,
                                   modelo, sistema, texto, imagenes, como_json)
+    if servicio == "cloudflare":
+        cuenta = os.environ.get("CLOUDFLARE_ACCOUNT_ID", "")
+        return _openai_compatible(f"https://api.cloudflare.com/client/v4/accounts/{cuenta}/ai/v1/chat/completions",
+                                  clave, modelo, sistema, texto, imagenes, como_json)
     return _openai_compatible("https://openrouter.ai/api/v1/chat/completions", clave,
                               modelo, sistema, texto, imagenes, como_json)
 
@@ -173,6 +186,8 @@ def pedir(rol: str, sistema: str, texto: str, imagenes: list[bytes] | None = Non
         if imagenes and servicio == "groq":
             continue  # los modelos de Groq que usamos no ven imágenes
         modelos = modelos_de(servicio)
+        if servicio == "cloudflare" and imagenes:
+            modelos = MODELOS["cloudflare_vision"]
         if servicio == "gemini" and rol in ("investigador", "ojo"):
             pro = [m for m in MODELOS["gemini_pro"] if not disponibles("gemini") or m in disponibles("gemini")]
             modelos = pro + modelos

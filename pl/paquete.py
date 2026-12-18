@@ -268,10 +268,17 @@ def main() -> None:
     candidatas = [c for c in candidatas if "_prof" not in c and open(c + ".origen").read().strip() != "reemplazo"] \
         if candidatas else []
     mejores = elegir_fondos(candidatas)
-    for k, idea in enumerate(ideas_portada(ep), start=1):
+    ideas = ideas_portada(ep)
+    for k, idea in enumerate(ideas, start=1):
         portada(_fondo(idea, k - 1, a.salida, mejores), idea["texto"], idea.get("acento", "rojo"),
                 f"{destino}/youtube/portada_{k}.jpg")
-        print(f"  portada {k}: {idea['texto']}")
+        print(f"  boceto de portada {k}: {idea['texto']}")
+    # lo necesario para hacer la versión final con el mejor modelo cuando apruebes un boceto
+    for idea in ideas:
+        if not idea.get("prompt"):
+            idea["prompt"] = ep.get("miniatura", "") or ep.get("titulo", "")
+    with open(f"{destino}/youtube/portadas.json", "w", encoding="utf-8") as f:
+        json.dump({"titulo": ep.get("titulo", ""), "portadas": ideas}, f, ensure_ascii=False, indent=1)
     dur = reel(a.salida, ep, f"{destino}/instagram/reel.mp4")
     print(f"  reel vertical: {dur:.0f} s")
     if not a.sin_facebook:

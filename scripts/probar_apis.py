@@ -27,6 +27,26 @@ if cf_id and cf_tok:
         nombres = [m.get("name", "") for m in r.json().get("result", [])]
         flux = [n for n in nombres if "flux" in n]
         fila("Cloudflare Workers AI", True, f"acceso correcto. Modelos de imagen FLUX: {', '.join(flux) or '(ver lista completa)'}")
+        # respaldo de texto (gpt-oss-120b, OpenAI compatible): una respuesta corta, menos de un centavo
+        try:
+            r2 = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{cf_id}/ai/v1/chat/completions",
+                               headers={"Authorization": f"Bearer {cf_tok}"}, timeout=90,
+                               json={"model": "@cf/openai/gpt-oss-120b",
+                                     "messages": [{"role": "user", "content": "Respondé solo: listo"}]})
+            txt = r2.json()["choices"][0]["message"]["content"].strip()[:40] if r2.ok else f"HTTP {r2.status_code}: {r2.text[:150]}"
+            fila("Cloudflare · respaldo de texto (gpt-oss-120b)", r2.ok, txt)
+        except Exception as e:  # noqa: BLE001
+            fila("Cloudflare · respaldo de texto (gpt-oss-120b)", False, str(e)[:150])
+        # portada final (flux-2-dev): una imagen chica de prueba, ~US$0,01
+        try:
+            r3 = requests.post(f"https://api.cloudflare.com/client/v4/accounts/{cf_id}/ai/run/@cf/black-forest-labs/flux-2-dev",
+                               headers={"Authorization": f"Bearer {cf_tok}"}, timeout=180,
+                               files={"prompt": (None, "a lighthouse on a cliff at dusk, photorealistic"),
+                                      "width": (None, "512"), "height": (None, "512"), "steps": (None, "20")})
+            ok3 = r3.ok and (r3.headers.get("content-type", "").startswith("image") or "image" in r3.text[:200])
+            fila("Cloudflare · portadas (flux-2-dev)", ok3, "genera imágenes" if ok3 else f"HTTP {r3.status_code}: {r3.text[:200]}")
+        except Exception as e:  # noqa: BLE001
+            fila("Cloudflare · portadas (flux-2-dev)", False, str(e)[:150])
     else:
         errores = r.json().get("errors") if r.headers.get("content-type", "").startswith("application/json") else r.text[:200]
         fila("Cloudflare Workers AI", False, f"HTTP {r.status_code}: {errores}. Revisá que el token tenga permiso "
