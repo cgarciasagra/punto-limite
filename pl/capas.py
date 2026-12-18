@@ -19,7 +19,7 @@ from PIL import Image
 
 from . import imagenes
 
-ACTIVAS = os.environ.get("PL_CAPAS", "1") == "1"
+ACTIVAS = os.environ.get("PL_CAPAS", "0") == "1"  # apagadas por defecto: eran la mayor parte del gasto y de los defectos
 ANCHO, ALTO = 1920, 1080
 _sesion = None
 
@@ -108,6 +108,8 @@ def revisar_capas(original, limpio, m, nombre: str = "") -> str | None:
 
 def separar(img_jpg: str, origen: str = "", sin_red: bool = False) -> tuple[str | None, str | None]:
     """Devuelve (fondo_limpio.jpg, mascara.png) o (None, None) si la escena queda con el método anterior."""
+    if not ACTIVAS:  # apagadas: ni siquiera se usan las guardadas
+        return None, None
     fondo, masc = img_jpg.replace(".jpg", "_fondo.jpg"), img_jpg.replace(".jpg", "_mask.png")
     # marcas en .png para que queden en la caché junto con las imágenes
     marca, aprobada = img_jpg.replace(".jpg", "_capas_no.png"), img_jpg.replace(".jpg", "_capas_ok.png")

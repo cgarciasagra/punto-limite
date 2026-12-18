@@ -45,11 +45,6 @@ publicacion:
   - '1864'
   - nueva zelanda
   - trabajo en equipo
-rehacer:
-- b3_equipo
-- b6_ironia
-- b6_zarpa
-- b6_vuelve
 escenas:
 - id: g_tormenta
   capitulo: Dos naufragios, una isla
