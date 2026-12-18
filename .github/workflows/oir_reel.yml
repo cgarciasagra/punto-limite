@@ -19,7 +19,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
-          gh release download grafton-2 -p reel_instagram.mp4 -p video.mp4 -R ${{ github.repository }}
+          gh release download prueba-9 -p video.mp4 -R ${{ github.repository }}
           ffmpeg -v error -i video.mp4 -ac 1 -ar 16000 video.wav
           python - <<'PY'
           from pl.voz import _palabras_whisper
