@@ -66,6 +66,12 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   sin rostros reconocibles (de espaldas, silueta, manos, objetos, lugares). En crímenes, nunca imágenes de
   escenas del crimen, cuerpos, sangre o armas apuntando a alguien: se muestran lugares, documentos, objetos,
   mapas, la investigación (archivos, pizarras, recortes de diario) y la atmósfera.
+- CASOS REALES Y CRÍMENES: primero las IMÁGENES REALES del caso y recién después las generadas. Para cada escena
+  que muestra una persona, un lugar, un documento, un diario, una foto policial o un objeto del caso, poné
+  "imagen": {"commons": "términos exactos para buscar la foto real (nombre, lugar, año)", "prompt": "respaldo
+  generado"}: el sistema busca la foto real con licencia libre y solo si no existe usa el prompt. Las generadas
+  completan (atmósfera, lugares genéricos, detalles), nunca reemplazan a una foto real que existe, y nunca
+  inventan la cara de una persona real ni un documento que parezca auténtico.
 - Números escritos con letras en la narración (la voz los lee mejor): "mil novecientos ochenta y nueve".
 - GUION Y MONTAJE ACOPLADOS: cada escena trae su imagen, su movimiento, su agregado exacto (fecha, cifra, mapa,
   contraste) cuando corresponde y un ambiente sonoro sutil acorde al lugar.
@@ -115,7 +121,8 @@ FORMATO = """FORMATO DE SALIDA (JSON):
    "voz": "1 a 4 frases de narración",
    "pauta": "qué se ve, en español, una línea",
    "imagen": {"prompt": "photorealistic shot in English: subject, action, place, light, framing"}
-             o, para una persona real o un documento: {"commons": "términos para buscar la foto de archivo"},
+             o, para una persona, lugar o documento real: {"commons": "términos para buscar la foto real",
+             "prompt": "respaldo generado si no hay foto real"},
    "personajes": ["id_corto"],
    "personas": 5 (cuántas personas se ven, si se ven personas; tiene que coincidir con la narración),
    "chequeo": "qué verificar en la imagen: cantidad, época, ropa, objetos",
@@ -250,9 +257,23 @@ def revisar_ritmo(escenas: list[dict]) -> list[str]:
 
 
 # ---------------------------------------------------------------- validación
+CASO_REAL = re.compile(r"asesin|crimen|criminal|homicid|secuestr|estaf|narco|mafia|policí|juicio|condena|"
+                       r"prisión|cárcel|robo|atraco|fraude|desaparici", re.I)
+
+
+def es_caso_real(ep: dict) -> bool:
+    texto = " ".join([str(ep.get("tipo", "")), ep.get("titulo", "")] + [e.get("voz", "") for e in ep.get("escenas", [])])
+    return str(ep.get("tipo", "")).lower() in ("crimen", "caso real") or len(CASO_REAL.findall(texto)) >= 3
+
+
 def validar(ep: dict) -> list[str]:
     """Corrige lo que se puede y devuelve observaciones para el dueño."""
     obs = []
+    if es_caso_real(ep):
+        reales = sum(1 for e in ep.get("escenas", []) if (e.get("imagen") or {}).get("commons"))
+        if reales < max(3, len(ep.get("escenas", [])) // 5):
+            obs.append(f"Caso real: solo {reales} escenas buscan fotos reales del caso; la regla pide usar las "
+                       "imágenes reales primero y completar con generadas.")
     personajes = ep.get("personajes") or {}
     escenas = [e for e in ep.get("escenas", []) if e.get("voz") and ((e.get("imagen") or {}).get("prompt")
                                                                       or (e.get("imagen") or {}).get("commons"))]

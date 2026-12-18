@@ -444,6 +444,11 @@ def main() -> None:
     if "only adult men" in etapas.elenco(ep):
         for e in ep["escenas"]:
             e["solo_hombres"] = True
+    if not etapas.hay_chicos(ep):
+        for e in ep["escenas"]:
+            e["sin_chicos"] = True
+        for datos in (ep.get("personajes") or {}).values():  # "youth", "boy": en un relato sin chicos son adultos
+            datos["descripcion"] = etapas.adultos(datos.get("descripcion", ""))
     try:
         tl = armar_linea_de_tiempo(ep, a.salida, a.sin_red, a.voz, usar_ia=a.ia)
     except imagenes.CupoAgotado:

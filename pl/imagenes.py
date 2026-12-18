@@ -182,6 +182,21 @@ def cloudflare(prompt: str, semilla: int, referencias: list[str] | None = None,
     return None, "flux1-schnell"
 
 
+_NUM_GRUPO = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7, "eight": 8}
+
+
+def tamano_grupo(datos: dict) -> int | None:
+    """Si el personaje es un grupo ('five 1860s sailors...'), cuántos son."""
+    m = re.match(r"\s*(two|three|four|five|six|seven|eight|\d+)\b", (datos.get("descripcion") or "").lower())
+    return (_NUM_GRUPO.get(m.group(1)) or int(m.group(1))) if m else None
+
+
+def _cabe_grupo(datos: dict, personas) -> bool:
+    """Un retrato de grupo de 5 no sirve de referencia para una imagen de 3: arrastraría a los 5."""
+    n = tamano_grupo(datos)
+    return not (n and isinstance(personas, int) and personas != n)
+
+
 def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red: bool) -> str | None:
     """Genera (una vez) el retrato de referencia de un personaje."""
     import hashlib
@@ -197,10 +212,8 @@ def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red:
     if sin_red:
         return None
     d = datos["descripcion"]
-    numeros = {"two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7}
-    m = re.match(r"\s*(two|three|four|five|six|seven|\d+)\b", d.lower())
-    if m:  # retrato de grupo: todos visibles, cantidad exacta
-        n = numeros.get(m.group(1)) or int(m.group(1))
+    n = tamano_grupo(datos)
+    if n:  # retrato de grupo: todos visibles, cantidad exacta
         prompt = (f"group reference photo of EXACTLY {n} grown adult men standing side by side in one row, all {n} "
                   f"faces fully visible, every man clearly different, {d}, no children, no teenagers, no boys, "
                   f"no women, {estilo}")
@@ -208,13 +221,37 @@ def retrato_personaje(pid: str, datos: dict, estilo: str, dir_sal: str, sin_red:
     else:
         prompt = (f"character reference portrait, head and shoulders, neutral background, {d}, adult, {estilo}")
         ancho, alto = 768, 768
-    img = klein(prompt, semilla_fija("personaje:" + pid + firma), ancho=ancho, alto=alto)
-    if img is None and CUPO_AGOTADO["cloudflare"]:
-        raise CupoAgotado("Se agotó la cuota gratis de imágenes del día")
-    if img is None:
-        return None
-    img.convert("RGB").save(destino, quality=94)
+    # el retrato es el molde de todas las imágenes: se revisa (cantidad, adultos, caras distintas) y se rehace
+    for intento in range(3):
+        img = klein(prompt, semilla_fija("personaje:" + pid + firma + str(intento or "")), ancho=ancho, alto=alto)
+        if img is None and CUPO_AGOTADO["cloudflare"]:
+            raise CupoAgotado("Se agotó la cuota gratis de imágenes del día")
+        if img is None:
+            return None
+        img.convert("RGB").save(destino, quality=94)
+        problema = _revisar_retrato(destino, d, n)
+        if not problema:
+            break
+        print(f"  personaje {pid}: retrato descartado ({problema}), pruebo otro")
     return destino
+
+
+def _revisar_retrato(ruta: str, descripcion: str, n: int | None) -> str | None:
+    try:
+        from . import ia
+        r = ia.pedir("ojo", "You are a strict casting director. Return JSON only.",
+                     f"This is the reference image for: {descripcion}. "
+                     + (f"It must show EXACTLY {n} people, all fully visible, all clearly different faces. " if n else
+                        "It must show one person. ")
+                     + ("If the description says adults (or does not mention children), any child or teenager is "
+                        "ok=false. ")
+                     + "Return {\"ok\": true/false, \"personas\": number, \"problemas\": [\"...\"]}.",
+                     imagenes=[open(ruta, "rb").read()], como_json=True, tarea="retrato de referencia")
+        if r.get("ok") is False:
+            return "; ".join(r.get("problemas") or ["no coincide"])[:140]
+    except Exception:  # noqa: BLE001
+        pass
+    return None
 
 
 LICENCIAS_LIBRES = ("public domain", "pd", "cc0", "cc by", "cc-by", "cc by-sa", "cc-by-sa", "no restrictions")
@@ -307,7 +344,8 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
         if descr:
             prompt += f". Characters (keep identical to the reference images): {descr}"
         prompt += f", {estilo}"
-        referencias = [refs[p] for p in quienes if refs and refs.get(p)]
+        referencias = [refs[p] for p in quienes if refs and refs.get(p)
+                       and _cabe_grupo((personajes or {}).get(p, {}), escena.get("personas"))]
         credito = destino + ".credito"
         archivo = escena["imagen"].get("commons")
         if archivo:  # imagen real de archivo pedida a propósito

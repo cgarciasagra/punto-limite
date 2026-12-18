@@ -174,16 +174,49 @@ _FEMENINO = re.compile(r"\b(mujer|mujeres|esposa|madre|hija|niña|niñas|ella|el
                        re.I)
 
 
+_CHICOS = re.compile(r"\b(niñ[oa]s?|chic[oa]s?|nene|nenas?|bebés?|hij[oa]s?|criaturas?|adolescentes?|muchach[oa]s?|"
+                     r"menores de edad|grumetes?)\b", re.I)
+
+
+def edad_minima(texto: str) -> int | None:
+    """La menor edad que dice el relato ('de veinte años', 'tenía 19 años')."""
+    edades = []
+    for m in re.finditer(r"(\d+|[a-záéíóúñ]+) años", texto.lower()):
+        v = m.group(1)
+        n = int(v) if v.isdigit() else _NUMEROS.get(v)
+        if n and 0 < n < 120:
+            edades.append(n)
+    return min(edades) if edades else None
+
+
+def hay_chicos(ep: dict) -> bool:
+    """¿El relato tiene chicos? Solo si los nombra o dice una edad menor de 18."""
+    texto = " ".join(e.get("voz", "") for e in ep.get("escenas", []))
+    if ep.get("elenco") and re.search(r"ningún chico|ningun chico|sin chicos|no children|ningún niño", str(ep["elenco"]), re.I):
+        return False
+    n = edad_minima(texto)
+    return bool(_CHICOS.search(texto)) or (n is not None and n < 18)
+
+
+def adultos(descripcion: str) -> str:
+    """Para relatos sin chicos: las palabras que hacen dibujar un nene pasan a 'hombre joven adulto'."""
+    d = re.sub(r"\b(youths?|boys?|lads?|kids?|teen(?:ager)?s?|young boy)\b", "young adult man", descripcion, flags=re.I)
+    d = re.sub(r"\b(girls?)\b", "young adult woman", d, flags=re.I)
+    return d + ("" if "adult" in d.lower() else ", adults")
+
+
 def elenco(ep: dict) -> str:
     """Quiénes pueden aparecer en las imágenes. Si la historia es solo de hombres, lo exige en cada imagen."""
     if ep.get("elenco"):
         e = str(ep["elenco"])
         if re.search(r"solo hombres|sólo hombres|only (adult )?men", e, re.I):
             return f" Cast: only adult men; no women and no children anywhere in the image ({e})."
-        return " Cast: " + e + "."
+        return " Cast: " + e + (" All people are adults; no children or teenagers." if not hay_chicos(ep) else "") + "."
     texto = " ".join(e.get("voz", "") for e in ep.get("escenas", []))
     if not _FEMENINO.search(texto):
         return " Cast: only adult men; no women and no children anywhere in the image."
+    if not hay_chicos(ep):
+        return " Cast: all people are adults; no children or teenagers anywhere in the image."
     return ""
 
 
@@ -342,10 +375,14 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
                  f"if the count is clearly different (for example a crowd, or {n + 2} instead of {n}), ok=false.\n"
                  if n else "")
               + (f"Check list from the editor: {escena['chequeo']}\n" if escena.get("chequeo") else "")
-              + ("If the cast should be only adult men and the image shows a woman or a child, ok=false.\n"
+              + ("If the cast should be only adult men and the image shows a woman, ok=false.\n"
                  if escena.get("solo_hombres") else "")
-              + ("If several people have almost the same face (twins), say it in problems and lower the score.\n"
-                 if (n or 0) >= 2 else "") +
+              + ("All people in this story are adults: if the image shows a child or a teenager, ok=false.\n"
+                 if escena.get("sin_chicos") else "")
+              + (f"Count every person carefully: anything other than exactly {n} is ok=false.\n" if n and n <= 8 else "")
+              + ("If two or more people have almost the same face (twins or clones), ok=false.\n"
+                 if (n or 0) >= 2 or not n else "") +
+              "If the picture is a collage, a split or stacked frame, or two images joined together, ok=false. " +
               "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, modern objects "
               "or clothing, wrong era, gore, blood, wounds, dead bodies, weapons pointed at people, and above all whether it shows what the narrator is saying (for example, "
               "if he talks about exhausted starving castaways, clean well-dressed men are wrong). "

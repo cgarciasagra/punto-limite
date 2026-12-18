@@ -70,6 +70,42 @@ def mascara(original: np.ndarray, limpio: np.ndarray, rb: np.ndarray) -> np.ndar
     return cv2.GaussianBlur(limpia.astype(np.float32), (0, 0), 1.8)
 
 
+def revisar_capas(original, limpio, m, nombre: str = "") -> str | None:
+    """Arma un cuadro con el sujeto corrido como en el video y le pide a la IA de visión que lo revise.
+    Devuelve el problema si se nota el recorte (bordes negros, fantasmas, partes duplicadas, manchas o letras
+    en el fondo), o None si se ve natural. Sin servicio de visión, solo quedan los controles automáticos."""
+    # controles automáticos: máscara rota en muchos pedazos
+    k, _, st, _ = cv2.connectedComponentsWithStats((m > 0.5).astype(np.uint8))
+    grandes = sum(1 for i in range(1, k) if st[i, 4] > ANCHO * ALTO * 0.004)
+    if grandes > 4:
+        return f"el sujeto quedó partido en {grandes} pedazos"
+    # cuadro de prueba: sujeto 3 % más grande y corrido, sobre el fondo limpio
+    h, w = m.shape
+    M = cv2.getRotationMatrix2D((w / 2, h / 2), 0, 1.03)
+    M[0, 2] += w * 0.025
+    suj = cv2.warpAffine(original, M, (w, h), borderMode=cv2.BORDER_REPLICATE)
+    mm = cv2.warpAffine(m.astype(np.float32), M, (w, h))[..., None]
+    prueba = (suj * mm + limpio * (1 - mm)).astype(np.uint8)
+    ok, jpg = cv2.imencode(".jpg", cv2.resize(prueba, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 85])
+    ok2, jpg2 = cv2.imencode(".jpg", cv2.resize(limpio, (1280, 720)), [cv2.IMWRITE_JPEG_QUALITY, 85])
+    try:
+        from . import ia
+        r = ia.pedir("ojo", "You are a strict VFX supervisor. Return JSON only.",
+                     "Image 1 is a 2.5D parallax test frame: the foreground subject was cut out and moved slightly "
+                     "over an AI-generated clean background plate. Image 2 is that background plate alone. "
+                     "Mark ok=false if a viewer would notice ANY of: black or dark borders/boxes around the subject, "
+                     "halos, ghost or semi-transparent copies of people or objects, duplicated or cut body parts, "
+                     "floating fragments, smeared blobs, garbled letters or shapes in the background plate, or a "
+                     "background plate that still contains people. Return {\"ok\": true/false, \"problemas\": [\"...\"]}.",
+                     imagenes=[jpg.tobytes(), jpg2.tobytes()], como_json=True,
+                     tarea=f"capas {os.path.basename(nombre)}")
+        if r.get("ok") is False:
+            return "; ".join(r.get("problemas") or ["se nota el recorte"])[:160]
+    except Exception:  # noqa: BLE001
+        pass
+    return None
+
+
 def separar(img_jpg: str, origen: str = "", sin_red: bool = False) -> tuple[str | None, str | None]:
     """Devuelve (fondo_limpio.jpg, mascara.png) o (None, None) si la escena queda con el método anterior."""
     fondo, masc = img_jpg.replace(".jpg", "_fondo.jpg"), img_jpg.replace(".jpg", "_mask.png")
@@ -112,6 +148,9 @@ def separar(img_jpg: str, origen: str = "", sin_red: bool = False) -> tuple[str 
     m = mascara(original, limpio, rb)
     if m.mean() > 0.8:
         return descartar("máscara demasiado grande")
+    problema = revisar_capas(original, limpio, m, img_jpg)
+    if problema:
+        return descartar(f"la prueba de movimiento salió mal ({problema})")
     cv2.imwrite(fondo, limpio, [cv2.IMWRITE_JPEG_QUALITY, 92])
     cv2.imwrite(masc, (m * 255).astype(np.uint8))
     print(f"  capas: sujeto adelante y fondo limpio atrás ({m.mean():.0%} de la imagen)")
