@@ -564,6 +564,10 @@ escenas:
     texto: EL DIARIO DE MUSGRAVE
     sub: PUBLICADO EN 1865
     al_decir: diario
+  - tipo: fecha
+    texto: '1865'
+    sub: DIARIO DE MUSGRAVE
+    al_decir: publicó
 - id: b5_norte
   capitulo: El derrumbe
   voz: En el norte, la falta de reglas empezó a pasar factura.
@@ -803,11 +807,7 @@ escenas:
   atmosfera: lluvia
   ambiente: lluvia
   musica: triste
-  agregados:
-  - tipo: fecha
-    texto: '1865'
-    sub: DIARIO DE MUSGRAVE
-    al_decir: publicó
+  agregados: []
 - id: final
   voz: Lo que los separó no fue la suerte. Fue lo que hicieron con lo poco que tenían.
   imagen:
