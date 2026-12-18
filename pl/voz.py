@@ -181,6 +181,10 @@ def _palabras_whisper(wav: str) -> list | None:
     return None
 
 
+MAX_SILENCIO = 2.6   # segundos: más que esto dentro de una escena es una frase que falta
+CONTROL_VOZ = 2      # sube cuando cambia el control: lo narrado antes sin control se vuelve a revisar
+
+
 def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
     """Corta el audio de un bloque en una pista por escena, alineando el texto con las palabras de Whisper."""
     import difflib
@@ -215,7 +219,8 @@ def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
         i = inicios[k]
         fin_ant = palabras[i - 1][2] if i > 0 else palabras[i][1]
         cortes.append((fin_ant + palabras[i][1]) / 2)  # en el silencio entre las dos palabras
-    cortes.append(dur)
+    cortes.append(min(dur, palabras[-1][2] + 0.6))  # sin el silencio que a veces queda al final del audio
+    malas = []
     for k, (e, base) in enumerate(zip(escenas, destinos)):
         t0, t1 = cortes[k], cortes[k + 1]
         wav = base + ".wav"
@@ -236,10 +241,28 @@ def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
                 b = despues[0] if despues else (len(tiempos), largo)
                 tiempos[j] = a[1] + (b[1] - a[1]) * (j - a[0]) / (b[0] - a[0])
         mias = [[originales[i], max(0.0, round(t, 3))] for i, t in zip(idx, tiempos)]
+        # control: ¿la voz realmente dice esta escena? (Gemini a veces se saltea frases o deja silencios largos)
+        oidas_k = [w for w in palabras if w[1] >= t0 - 0.05 and w[2] <= t1 + 0.05]
+        huecos = [b[1] - a[2] for a, b in zip(oidas_k, oidas_k[1:])]
+        if oidas_k:
+            huecos += [oidas_k[0][1] - t0, t1 - oidas_k[-1][2]]
+        cobertura = sum(1 for i in idx if i in mapa) / max(1, len(idx))
+        esperado = len(e["voz"].split()) / 2.6
+        problema = None
+        if not oidas_k:
+            problema = "no se oye la narración"
+        elif max(huecos) > MAX_SILENCIO:
+            problema = f"silencio de {max(huecos):.1f} s en medio de la narración"
+        elif cobertura < 0.5:
+            problema = f"solo se oye el {cobertura:.0%} del texto"
+        elif largo > 2.2 * esperado + 2.5:
+            problema = f"dura {largo:.0f} s y debería durar unos {esperado:.0f} s"
+        if problema:
+            malas.append((k, problema))
         datos = {"wav": wav, "duracion": _duracion(wav), "palabras": mias or [[w, 0.0] for w in e["voz"].split()[:1]],
-                 "voz": "gemini"}
+                 "voz": "gemini", "control": CONTROL_VOZ, "problema": problema}
         json.dump(datos, open(base + ".json", "w"), ensure_ascii=False)
-    return True
+    return malas
 
 
 def narrar_episodio(ep: dict, destinos: list, voz: str = VOZ_POR_DEFECTO, sin_red: bool = False) -> str:
@@ -249,7 +272,9 @@ def narrar_episodio(ep: dict, destinos: list, voz: str = VOZ_POR_DEFECTO, sin_re
         return voz
     def hecha_con_gemini(d):
         try:
-            return json.load(open(d + ".json")).get("voz") == "gemini" and os.path.exists(d + ".wav")
+            j = json.load(open(d + ".json"))
+            return j.get("voz") == "gemini" and j.get("control") == CONTROL_VOZ and not j.get("problema") \
+                and os.path.exists(d + ".wav")
         except Exception:  # noqa: BLE001
             return False
 
@@ -285,9 +310,27 @@ def narrar_episodio(ep: dict, destinos: list, voz: str = VOZ_POR_DEFECTO, sin_re
             continue
         wav_b = os.path.join(carpeta, f"bloque_voz_{n:02d}.wav")
         texto = "\n\n".join(escenas[i]["voz"] for i in b)
-        ok = os.path.exists(wav_b) or _gemini_tts(texto, nombre, wav_b)
-        if ok:
-            ok = _cortar_bloque(wav_b, [escenas[i] for i in b], [destinos[i] for i in b])
+        ok, malas = False, []
+        for intento in range(2):  # si a la voz le faltan frases, se pide el bloque otra vez
+            if intento and os.path.exists(wav_b):
+                os.remove(wav_b)
+            if not (os.path.exists(wav_b) or _gemini_tts(texto, nombre, wav_b)):
+                break
+            malas = _cortar_bloque(wav_b, [escenas[i] for i in b], [destinos[i] for i in b])
+            ok = malas is not False
+            if ok and not malas:
+                break
+            if ok:
+                detalle = "; ".join(f"{escenas[b[k]]['id']}: {p}" for k, p in malas)
+                print(f"  voz Gemini: bloque {n + 1} con problemas ({detalle}), lo pido de nuevo")
+        # lo que siga mal se narra escena por escena, con la misma voz
+        for k, _ in (malas or []) if ok else []:
+            i = b[k]
+            wav_e = os.path.join(carpeta, f"escena_voz_{i:03d}.wav")
+            if _gemini_tts(escenas[i]["voz"], nombre, wav_e):
+                r = _cortar_bloque(wav_e, [escenas[i]], [destinos[i]])
+                estado = "bien" if r == [] else f"sigue con problemas: {r[0][1] if r else 'sin tiempos'}"
+                print(f"  voz Gemini: escena {escenas[i]['id']} narrada sola ({estado})")
         if not ok:
             print("  voz Gemini no disponible: todo el episodio va con la voz de respaldo (no se mezclan voces)")
             for d in destinos:  # se borra lo narrado con Gemini
