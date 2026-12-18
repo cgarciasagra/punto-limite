@@ -26,7 +26,9 @@ ANCHO, ALTO = 1920, 1080
 # klein-4b: 16:9 nativo y referencias de personaje a ~160 neuronas por imagen (la cuota gratis es 10.000/día,
 # o sea ~60 imágenes diarias). klein-9b se ve un poco mejor pero gasta ~1.400 por imagen (7 por día).
 MODELO_KLEIN = os.environ.get("PL_MODELO_IMAGEN", "@cf/black-forest-labs/flux-2-klein-4b")
-NEURONAS = {"flux2-klein": 160, "flux1-schnell": 60, "gemini": 0}
+# Modelo grande: solo para rehacer escenas con caras cuando el chico salió flojo (ver producir._imagen_con_control)
+MODELO_GRANDE = os.environ.get("PL_MODELO_GRANDE", "@cf/black-forest-labs/flux-2-klein-9b")
+NEURONAS = {"flux2-klein": 160, "flux2-klein-9b": 1450, "flux1-schnell": 60, "gemini": 0}
 CUPO_AGOTADO = {"cloudflare": False, "gemini": False}
 GASTO = {"neuronas": 0, "imagenes": 0}
 
@@ -78,12 +80,13 @@ def _imagen_de_respuesta(r: requests.Response, modelo: str) -> Image.Image | Non
 
 
 def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
-          ancho: int = GEN_ANCHO, alto: int = GEN_ALTO) -> Image.Image | None:
+          ancho: int = GEN_ANCHO, alto: int = GEN_ALTO, modelo: str | None = None) -> Image.Image | None:
     """FLUX.2 klein: formato libre y hasta 4 imágenes de referencia (multipart)."""
     cred = _credenciales()
     if not cred or CUPO_AGOTADO["cloudflare"]:
         return None
-    url = f"https://api.cloudflare.com/client/v4/accounts/{cred[0]}/ai/run/{MODELO_KLEIN}"
+    MODELO = modelo or MODELO_KLEIN
+    url = f"https://api.cloudflare.com/client/v4/accounts/{cred[0]}/ai/run/{MODELO}"
     campos = {"prompt": (None, prompt[:2048]), "width": (None, str(ancho)), "height": (None, str(alto)),
               "seed": (None, str(semilla))}
     for i, ref in enumerate((referencias or [])[:4]):
@@ -94,12 +97,12 @@ def klein(prompt: str, semilla: int, referencias: list[str] | None = None,
     for intento in range(2):
         try:
             r = requests.post(url, headers={"Authorization": f"Bearer {cred[1]}"}, files=campos, timeout=180)
-            img = _imagen_de_respuesta(r, MODELO_KLEIN)
+            img = _imagen_de_respuesta(r, MODELO)
             if img is not None or r.status_code in (400, 401, 403, 404, 429):
                 return img
         except Exception as e:  # noqa: BLE001
-            ULTIMO_ERROR[MODELO_KLEIN] = str(e)
-            print(f"  Cloudflare {MODELO_KLEIN} falló: {e}")
+            ULTIMO_ERROR[MODELO] = str(e)
+            print(f"  Cloudflare {MODELO} falló: {e}")
     return None
 
 
@@ -148,7 +151,16 @@ def gemini_imagen(prompt: str) -> Image.Image | None:
     return None
 
 
-def cloudflare(prompt: str, semilla: int, referencias: list[str] | None = None) -> tuple[Image.Image | None, str]:
+def cloudflare(prompt: str, semilla: int, referencias: list[str] | None = None,
+               grande: bool = False) -> tuple[Image.Image | None, str]:
+    if grande:
+        img = klein(prompt, semilla, referencias, modelo=MODELO_GRANDE)
+        if img is not None:
+            GASTO["neuronas"] += NEURONAS["flux2-klein-9b"]
+            GASTO["imagenes"] += 1
+            GASTO["grandes"] = GASTO.get("grandes", 0) + 1
+            return img, "flux2-klein-9b" + (f"+{len(referencias)}ref" if referencias else "")
+        return None, "reemplazo"
     img = klein(prompt, semilla, referencias)
     if img is not None:
         origen = "flux2-klein" + (f"+{len(referencias)}ref" if referencias else "")
@@ -262,7 +274,8 @@ def reemplazo(texto: str, semilla: int) -> Image.Image:
 
 
 def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bool = False,
-              personajes: dict | None = None, refs: dict | None = None, variante: int = 0) -> str:
+              personajes: dict | None = None, refs: dict | None = None, variante: int = 0,
+              grande: bool = False) -> str:
     marca = destino + ".origen"
     if os.path.exists(destino):
         previo = open(marca).read().strip() if os.path.exists(marca) else "cache"
@@ -284,7 +297,9 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
             img, origen = commons(archivo, credito), "commons"
         if img is None and escena["imagen"].get("prompt"):
             img, origen = cloudflare(prompt, semilla_fija(escena["id"] + escena["imagen"]["prompt"] + str(variante or "")),
-                                     referencias)
+                                     referencias, grande=grande)
+            if grande and img is None:
+                return "reemplazo"  # el grande falló: se queda la versión del chico
         if img is None:
             img, origen = commons(escena["imagen"].get("respaldo") or escena["imagen"].get("pexels", ""), credito), "commons"
         if img is None:

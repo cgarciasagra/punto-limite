@@ -7,6 +7,7 @@ Uso:
 import argparse
 import json
 import os
+import re
 import subprocess
 import sys
 import time
@@ -26,6 +27,18 @@ TONO_POR_ATM = {"brasas": "calido", "fuego": "calido", "interior": "calido", "ni
                 "mar": "frio", "lluvia": "gris", "tormenta": "noche"}
 CHROME_ARGS = ["--allow-file-access-from-files", "--force-device-scale-factor=1", "--use-angle=swiftshader",
                "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"]
+
+
+CON_GRANDE = os.environ.get("PL_USAR_GRANDE", "1") == "1"
+UMBRAL_GRANDE = int(os.environ.get("PL_UMBRAL_GRANDE", "7"))  # por debajo de este puntaje se prueba el grande
+MAX_GRANDES = int(os.environ.get("PL_MAX_GRANDES", "30"))  # tope por video (~US$0,45): el gasto no se dispara
+_CARAS = re.compile(r"\b(faces?|face|portrait|close[- ]?up|man|men|woman|women|boy|boys|sailors?|castaways?|captain|"
+                    r"officer|crew|frenchman|person|people|figure|hands?|eyes|survivors?|cook|youth|elderly)\b", re.I)
+
+
+def con_caras(e: dict) -> bool:
+    """La escena muestra personas (donde el modelo grande marca más diferencia)."""
+    return bool(e.get("personajes")) or bool(_CARAS.search(e["imagen"].get("prompt", "")))
 
 
 def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: bool, personajes: dict, refs: dict,
@@ -54,9 +67,33 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         if nota.get("ok") or (nota.get("puntaje") or 0) >= 6:
             break
     puntaje, alt, o, nota = mejor
+    # Caras: si el modelo chico salió flojo en una escena con personas, se prueba UNA vez el modelo grande
+    # y se queda el grande solo si el control lo puntúa claramente mejor (diferencia de 2 puntos o más).
+    if CON_GRANDE and con_caras(e) and puntaje < UMBRAL_GRANDE and imagenes.GASTO.get("grandes", 0) < MAX_GRANDES:
+        g = img.replace(".jpg", "_g.jpg")
+        og = imagenes.conseguir(e, estilo, g, semilla=semilla, sin_red=sin_red, personajes=personajes,
+                                refs=refs, grande=True)
+        if og != "reemplazo" and os.path.exists(g):
+            nota_g = etapas.ojo(g, e)
+            pg = nota_g.get("puntaje") or (10 if nota_g.get("ok") else 0)
+            print(f"  {e['id']}: chico {puntaje}/10, grande {pg}/10", flush=True)
+            if pg >= puntaje + 2:
+                if alt != img:
+                    os.remove(alt)
+                    if os.path.exists(alt + ".origen"):
+                        os.remove(alt + ".origen")
+                alt, o, nota = g, og, dict(nota_g, modelo="grande")
+            else:
+                os.remove(g)
+                if os.path.exists(g + ".origen"):
+                    os.remove(g + ".origen")
     if alt != img:
         os.replace(alt, img)
         os.replace(alt + ".origen", img + ".origen")
+    for sobra in (img.replace(".jpg", "_v1.jpg"), img.replace(".jpg", "_g.jpg")):  # descartes
+        for f in (sobra, sobra + ".origen"):
+            if os.path.exists(f):
+                os.remove(f)
     controles[e["id"]] = nota
     return o
 
@@ -357,7 +394,9 @@ def main() -> None:
     json.dump({k: v for k, v in tl.items() if not k.startswith("_")}, open(os.path.join(a.salida, "linea.json"), "w"),
               ensure_ascii=False, indent=1)
     publicacion.informe_imagenes(tl["_origenes"], imagenes.ULTIMO_ERROR, a.salida)
-    print(f"  imágenes nuevas hoy: {imagenes.GASTO['imagenes']} (~{imagenes.GASTO['neuronas']} neuronas de 10.000)")
+    n = imagenes.GASTO['neuronas']
+    print(f"  imágenes nuevas: {imagenes.GASTO['imagenes']} ({imagenes.GASTO.get('grandes', 0)} con el modelo grande) · "
+          f"~{n} neuronas · costo extra estimado US${max(0, n - 10000) * 0.011 / 1000:.2f}")
     malas = [k for k, v in tl["_origenes"].items() if v == "reemplazo"]
     if a.exigir_ia and malas:
         sys.exit(f"ERROR: {len(malas)} escenas sin imagen real ({', '.join(malas)}). "
