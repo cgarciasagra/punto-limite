@@ -48,8 +48,11 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   2. CONTEXTO / PLIEGUE INICIAL (300-350 palabras): quiénes, dónde, cuándo y qué estaba en juego.
   3. PRIMER GIRO O COMPLICACIÓN (300-350 palabras).
   4. SEGUNDO GIRO, RESOLUCIÓN O INVESTIGACIÓN (300-350 palabras).
-  5. DESENLACE Y CIERRE SECO (180-230 palabras): consecuencias y la lección bajada a la vida del espectador en
-     2 o 3 frases, sin pedir likes ni suscripciones.
+  5. DESENLACE Y CIERRE SECO (180-230 palabras): qué fue de cada protagonista, las cifras finales y el dato que
+     cierra la historia. Termina en una frase seca sobre los HECHOS. PROHIBIDO el tono de charla motivacional o de
+     autoayuda: nada de moralejas, ni comparaciones con empresas, trabajo, equipos, familias, proyectos o "tu
+     vida", ni preguntas al espectador ("si alguna vez…", "¿y vos?"), ni pedir likes o suscripciones. Es un canal
+     de historia, no de negocios: el espectador saca sus propias conclusiones.
 - PROHIBIDO EL RELLENO: el largo sale de hechos, decisiones, contradicciones, cronología y consecuencias. Nunca
   repetir la misma idea con otras palabras. Nada de frases de manual ("cabe destacar", "es importante mencionar",
   "a lo largo de la historia", "sin lugar a dudas", "en conclusión", "como veremos").
@@ -92,7 +95,10 @@ BLOQUES = [
 ]
 FRASES_RELLENO = ["cabe destacar", "es importante mencionar", "a lo largo de la historia", "sin lugar a dudas",
                   "en conclusión", "como veremos", "vale la pena mencionar", "no es para menos",
-                  "en este video", "hoy te voy a contar", "sin más preámbulos", "dicho esto"]
+                  "en este video", "hoy te voy a contar", "sin más preámbulos", "dicho esto",
+                  # tono motivacional o empresarial: no va en este canal
+                  "en empresas", "en tu empresa", "en tu trabajo", "en tu vida", "en tu equipo", "si alguna vez",
+                  "ya sabés", "la lección", "la moraleja", "liderazgo", "emprend", "no hace falta naufragar"]
 
 
 FORMATO = """FORMATO DE SALIDA (JSON):

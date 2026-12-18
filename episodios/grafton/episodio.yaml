@@ -1,25 +1,19 @@
-# Generado por Punto Límite (Etapas 2-4). Se puede editar a mano antes de aprobar.
 titulo: 'Naufragaron en la misma isla: unos sobrevivieron todos, los otros casi ninguno'
-estilo_imagen: cinematic still from a historical documentary film, year 1864, subantarctic Auckland Islands, overcast
-  sky, muted desaturated colors, 35mm film grain, dramatic natural light, photorealistic, highly detailed, no text,
-  no watermark, no gore
+elenco: solo hombres adultos, marineros y náufragos de 1864 (ninguna mujer, ningún chico)
+estilo_imagen: cinematic still from a historical documentary film, year 1864, subantarctic Auckland Islands, overcast sky, muted desaturated colors, 35mm film grain, dramatic natural light, photorealistic,
+  highly detailed, no text, no watermark, no gore
 personajes:
   musgrave:
-    descripcion: Captain Thomas Musgrave, 31, tall, dark full beard, weathered face, worn navy wool pea coat, flat
-      sailor cap
+    descripcion: Captain Thomas Musgrave, 31, tall, dark full beard, weathered face, worn navy wool pea coat, flat sailor cap
   raynal:
-    descripcion: François Raynal, 33, French, slim, thin dark moustache and short beard, intelligent eyes, dark
-      knit cap, brown wool jacket
+    descripcion: François Raynal, 33, French, slim, thin dark moustache and short beard, intelligent eyes, dark knit cap, brown wool jacket
   grafton:
-    descripcion: 'five 1860s sailors: a tall bearded captain in a navy pea coat; a slim Frenchman with thin moustache
-      and knit cap; a stocky red-bearded Scottish sailor; a clean-shaven twenty-year-old youth; a weathered older
-      cook with grey stubble'
+    descripcion: 'five 1860s sailors: a tall bearded captain in a navy pea coat; a slim Frenchman with thin moustache and knit cap; a stocky red-bearded Scottish sailor; a clean-shaven twenty-year-old youth;
+      a weathered older cook with grey stubble'
   invercauld:
-    descripcion: ragged 1860s merchant sailors in torn grey and brown wool clothes, gaunt faces, matted hair and
-      beards, thin blankets over their shoulders
+    descripcion: ragged 1860s merchant sailors in torn grey and brown wool clothes, gaunt faces, matted hair and beards, thin blankets over their shoulders
   holding:
-    descripcion: Robert Holding, 23, English seaman, lean and wiry, short brown beard, determined eyes, torn grey
-      wool sweater
+    descripcion: Robert Holding, 23, English seaman, lean and wiry, short brown beard, determined eyes, torn grey wool sweater
 fuentes:
 - 'Te Ara, Encyclopedia of New Zealand: «Castaways» y «Subantarctic islands» (teara.govt.nz)'
 - 'Department of Conservation NZ: «Grafton wreck and Epigwaitt hut» (doc.govt.nz)'
@@ -34,8 +28,7 @@ fuentes_url:
 - https://en.wikipedia.org/wiki/Invercauld_(ship)
 publicacion:
   titulo_b: '19 contra 5: el naufragio que demostró qué separa a los que sobreviven'
-  gancho: En 1864 dos barcos naufragaron en la misma isla, con cuatro meses de diferencia. Del primero sobrevivieron
-    todos. Del segundo, casi nadie. Nunca supieron que el otro grupo existía.
+  gancho: En 1864 dos barcos naufragaron en la misma isla, con cuatro meses de diferencia. Del primero sobrevivieron todos. Del segundo, casi nadie. Nunca supieron que el otro grupo existía.
   hashtags:
   - '#historia'
   - '#naufragio'
@@ -57,8 +50,7 @@ escenas:
   capitulo: Dos naufragios, una isla
   voz: En mil ochocientos sesenta y cuatro, dos barcos naufragaron en la misma isla del fin del mundo.
   imagen:
-    prompt: a wooden sailing schooner wrecked against black basalt cliffs at night during a violent storm, huge
-      waves, rain, lightning on the horizon
+    prompt: a wooden sailing schooner wrecked against black basalt cliffs at night during a violent storm, huge waves, rain, lightning on the horizon
   movimiento: zoom_in
   atmosfera: tormenta
   musica: tension
@@ -72,8 +64,7 @@ escenas:
 - id: g_mapa
   voz: Con apenas cuatro meses de diferencia. En extremos opuestos.
   imagen:
-    prompt: aerial view of a remote rugged green subantarctic island with long fjords under grey clouds, cold dark
-      ocean
+    prompt: aerial view of a remote rugged green subantarctic island with long fjords under grey clouds, cold dark ocean
   movimiento: zoom_out
   atmosfera: bruma
   agregados:
@@ -83,8 +74,7 @@ escenas:
 - id: g_cinco
   voz: En el primero iban cinco hombres. Sobrevivieron los cinco.
   imagen:
-    prompt: five castaway sailors sitting around a fire inside a rough timber and stone hut at night, warm firelight
-      on determined faces
+    prompt: five castaway sailors sitting around a fire inside a rough timber and stone hut at night, warm firelight on determined faces
   personajes:
   - grafton
   movimiento: pan_derecha
@@ -103,8 +93,7 @@ escenas:
 - id: g_diecinueve
   voz: En el segundo, diecinueve llegaron vivos a la orilla. Un año después, quedaban tres.
   imagen:
-    prompt: a group of exhausted shipwrecked sailors huddled on a cold foggy rocky shore at dawn, grey light, despair,
-      wreck debris
+    prompt: a group of exhausted shipwrecked sailors huddled on a cold foggy rocky shore at dawn, grey light, despair, wreck debris
   personajes:
   - invercauld
   movimiento: zoom_in
@@ -141,8 +130,7 @@ escenas:
     - frío
     - comida
 - id: g_pregunta
-  voz: ¿Qué los separó? No fue la suerte ni la fuerza física. Fue una regla brutal sobre cómo funcionan los grupos
-    humanos cuando se apaga el orden.
+  voz: ¿Qué los separó? No fue la suerte ni la fuerza física. Fue una regla brutal sobre cómo funcionan los grupos humanos cuando se apaga el orden.
   imagen:
     prompt: a warm glowing hut with firelight in the windows at night on a remote island
   imagen2:
@@ -159,8 +147,7 @@ escenas:
     al_decir: separó
 - id: b1_lejos
   capitulo: La isla
-  voz: 'Las islas Auckland están a cuatrocientos sesenta y cinco kilómetros al sur de Nueva Zelanda. Olvidate de
-    las palmeras: esto es un páramo subantártico que casi nadie pisa.'
+  voz: 'Las islas Auckland están a cuatrocientos sesenta y cinco kilómetros al sur de Nueva Zelanda. Olvidate de las palmeras: esto es un páramo subantártico que casi nadie pisa.'
   imagen:
     prompt: endless grey subantarctic ocean with a distant dark island on the horizon under heavy clouds, seabirds
   movimiento: pan_derecha
@@ -173,17 +160,14 @@ escenas:
 - id: b1_clima
   voz: Viento constante, lluvia helada casi todo el año, acantilados negros y un mar que no da segundas oportunidades.
   imagen:
-    prompt: towering dark sea cliffs battered by wind and rain, twisted southern rata trees bent by the wind on
-      the clifftop
+    prompt: towering dark sea cliffs battered by wind and rain, twisted southern rata trees bent by the wind on the clifftop
   movimiento: grua
   atmosfera: lluvia
   ambiente: viento
 - id: b1_tamano
-  voz: La isla principal mide unos cuarenta kilómetros por doce. Los árboles crecen torcidos por el viento, y la
-    temperatura media ronda los ocho grados.
+  voz: La isla principal mide unos cuarenta kilómetros por doce. Los árboles crecen torcidos por el viento, y la temperatura media ronda los ocho grados.
   imagen:
-    prompt: a dense low forest of twisted gnarled southern rata trees bent sideways by the wind, moss, grey light,
-      subantarctic
+    prompt: a dense low forest of twisted gnarled southern rata trees bent sideways by the wind, moss, grey light, subantarctic
   movimiento: pan_derecha
   atmosfera: bruma
   ambiente: viento
@@ -206,8 +190,7 @@ escenas:
   atmosfera: bruma
   ambiente: mar
 - id: b1_barcos
-  voz: En el siglo diecinueve, los barcos pasaban demasiado cerca de esas rocas. Hasta mil novecientos siete, al
-    menos nueve naufragaron ahí.
+  voz: En el siglo diecinueve, los barcos pasaban demasiado cerca de esas rocas. Hasta mil novecientos siete, al menos nueve naufragaron ahí.
   imagen:
     prompt: an old 19th century nautical chart of the Southern Ocean on a wooden table, brass dividers, candle light
   movimiento: orbita
@@ -218,8 +201,7 @@ escenas:
     texto: 9 NAUFRAGIOS
     al_decir: nueve
 - id: b1_dos
-  voz: Y en mil ochocientos sesenta y cuatro, dos cayeron uno detrás del otro. Y ahí empezó, sin que nadie lo supiera,
-    la comparación más cruel de la historia de los naufragios.
+  voz: Y en mil ochocientos sesenta y cuatro, dos cayeron uno detrás del otro. Y ahí empezó, sin que nadie lo supiera, la comparación más cruel de la historia de los naufragios.
   imagen:
     prompt: two old sailing ships drawn on an antique map converging on a small island, sepia, candle light
   movimiento: zoom_in
@@ -232,11 +214,9 @@ escenas:
     al_decir: cayeron
 - id: b2_sale
   capitulo: El Grafton
-  voz: 'El primero fue el Grafton. Zarpó de Sídney en noviembre de mil ochocientos sesenta y tres buscando estaño
-    y focas. No era una aventura: era un negocio.'
+  voz: 'El primero fue el Grafton. Zarpó de Sídney en noviembre de mil ochocientos sesenta y tres buscando estaño y focas. No era una aventura: era un negocio.'
   imagen:
-    prompt: a small two-masted schooner leaving Sydney harbour in 1863, calm morning sea, colonial buildings in
-      the distance
+    prompt: a small two-masted schooner leaving Sydney harbour in 1863, calm morning sea, colonial buildings in the distance
   movimiento: pan_derecha
   atmosfera: mar
   ambiente: oleaje
@@ -247,11 +227,9 @@ escenas:
     sub: SÍDNEY · NOV. 1863
     al_decir: Grafton
 - id: b2_tripulacion
-  voz: 'Iban solo cinco hombres: el capitán Thomas Musgrave, el francés François Raynal, Alexander Maclaren, el
-    joven George Harris de veinte años y el cocinero Henry Forges.'
+  voz: 'Iban solo cinco hombres: el capitán Thomas Musgrave, el francés François Raynal, Alexander Maclaren, el joven George Harris de veinte años y el cocinero Henry Forges.'
   imagen:
-    prompt: group portrait of five sailors standing on the deck of a small schooner, 1860s, overcast light, documentary
-      realism
+    prompt: group portrait of five sailors standing on the deck of a small schooner, 1860s, overcast light, documentary realism
   personajes:
   - grafton
   movimiento: pan_izquierda
@@ -272,11 +250,9 @@ escenas:
     - Harris
     - Forges
 - id: b2_naufragio
-  voz: En la madrugada del tres de enero de mil ochocientos sesenta y cuatro, un temporal cortó las cadenas de las
-    anclas y destrozó el barco contra las rocas.
+  voz: En la madrugada del tres de enero de mil ochocientos sesenta y cuatro, un temporal cortó las cadenas de las anclas y destrozó el barco contra las rocas.
   imagen:
-    prompt: a small schooner dragging its anchors in a storm inside a narrow fjord at night, smashing against rocks,
-      huge spray
+    prompt: a small schooner dragging its anchors in a storm inside a narrow fjord at night, smashing against rocks, huge spray
   movimiento: zoom_in
   atmosfera: tormenta
   musica: tension
@@ -290,8 +266,7 @@ escenas:
 - id: b2_repartir
   voz: Los cinco tocaron tierra empapados. Y lo primero que hicieron no fue entrar en pánico. Fue repartir.
   imagen:
-    prompt: five soaked sailors on a rocky beach at dawn laying out salvaged barrels, sacks and tools from a wreck
-      in neat rows
+    prompt: five soaked sailors on a rocky beach at dawn laying out salvaged barrels, sacks and tools from a wreck in neat rows
   personajes:
   - grafton
   movimiento: grua
@@ -305,8 +280,7 @@ escenas:
 - id: b2_carpas
   voz: Armaron carpas con las velas rotas, comieron focas y raíces, y esperaron un barco que nunca apareció.
   imagen:
-    prompt: makeshift tents made from ship sails on a rocky shore beside a dark fjord, smoke from a small fire,
-      five men looking at the empty sea
+    prompt: makeshift tents made from ship sails on a rocky shore beside a dark fjord, smoke from a small fire, five men looking at the empty sea
   personajes:
   - grafton
   movimiento: pan_izquierda
@@ -317,11 +291,9 @@ escenas:
     texto: NINGÚN BARCO
     al_decir: nunca
 - id: b2_detalle
-  voz: 'Pero hicieron algo clave desde el minuto uno: lo poco que salvaron no fue del capitán. Fue de todos. Mientras
-    tanto, a unos kilómetros de ahí, se preparaba la contracara exacta.'
+  voz: 'Pero hicieron algo clave desde el minuto uno: lo poco que salvaron no fue del capitán. Fue de todos. Mientras tanto, a unos kilómetros de ahí, se preparaba la contracara exacta.'
   imagen:
-    prompt: close-up of weathered hands dividing hard ship biscuits and salted meat into five equal portions on
-      a plank
+    prompt: close-up of weathered hands dividing hard ship biscuits and salted meat into five equal portions on a plank
   movimiento: zoom_in
   atmosfera: interior
   sonido:
@@ -333,8 +305,7 @@ escenas:
     al_decir: todos
 - id: b3_llega
   capitulo: El Invercauld
-  voz: 'Cuatro meses después, el diez de mayo, otro barco se partió contra el norte de la misma isla. El Invercauld:
-    un velero nuevo, mucho más grande, que iba de Melbourne a Perú.'
+  voz: 'Cuatro meses después, el diez de mayo, otro barco se partió contra el norte de la misma isla. El Invercauld: un velero nuevo, mucho más grande, que iba de Melbourne a Perú.'
   imagen:
     prompt: a large new three-masted barque sailing through a gale in the Southern Ocean at night, heavy seas
   movimiento: pan_izquierda
@@ -381,8 +352,7 @@ escenas:
     texto: ÷ 19
     al_decir: diecinueve
 - id: b3_papeles
-  voz: diecinueve contra cinco. Más manos, más fuerza, más chances de sobrevivir. En los papeles, este grupo tenía
-    todo para ganar.
+  voz: diecinueve contra cinco. Más manos, más fuerza, más chances de sobrevivir. En los papeles, este grupo tenía todo para ganar.
   imagen:
     prompt: a large group of sailors standing on a foggy shore
   imagen2:
@@ -407,11 +377,9 @@ escenas:
     - Diecinueve
     - cinco
 - id: b3_contrario
-  voz: En tierra pasó lo opuesto. Los oficiales tomaron el mejor espacio del refugio. Nadie organizó turnos. Nadie
-    repartió nada. El capitán, en shock, dejó de liderar.
+  voz: En tierra pasó lo opuesto. Los oficiales tomaron el mejor espacio del refugio. Nadie organizó turnos. Nadie repartió nada. El capitán, en shock, dejó de liderar.
   imagen:
-    prompt: a crude shelter of branches on a cold shore, two officers sitting inside under blankets while sailors
-      shiver outside in the rain
+    prompt: a crude shelter of branches on a cold shore, two officers sitting inside under blankets while sailors shiver outside in the rain
   personajes:
   - invercauld
   movimiento: pan_derecha
@@ -419,12 +387,10 @@ escenas:
   ambiente: viento
   musica: triste
 - id: b3_cuchillo
-  voz: 'Años después, el marinero Robert Holding contó cómo era el ambiente: los oficiales ni se ensuciaban las
-    manos. Un día Holding se negó a buscar comida para el segundo oficial, James Mahoney. Mahoney sacó un cuchillo.
-    Holding levantó una piedra. El cuchillo bajó, pero el grupo ya estaba roto por dentro.'
+  voz: 'Años después, el marinero Robert Holding contó cómo era el ambiente: los oficiales ni se ensuciaban las manos. Un día Holding se negó a buscar comida para el segundo oficial, James Mahoney. Mahoney
+    sacó un cuchillo. Holding levantó una piedra. El cuchillo bajó, pero el grupo ya estaba roto por dentro.'
   imagen:
-    prompt: tense standoff on a foggy shore between a ragged officer holding a knife and a young sailor gripping
-      a rock, others watching from a distance
+    prompt: tense standoff on a foggy shore between a ragged officer holding a knife and a young sailor gripping a rock, others watching from a distance
   personajes:
   - holding
   movimiento: zoom_in
@@ -448,8 +414,7 @@ escenas:
     al_decir: equipo
 - id: b4_votaron
   capitulo: Las reglas del Grafton
-  voz: 'En el otro extremo de la isla, los cinco del Grafton hicieron algo impensable para náufragos desesperados:
-    votaron.'
+  voz: 'En el otro extremo de la isla, los cinco del Grafton hicieron algo impensable para náufragos desesperados: votaron.'
   imagen:
     prompt: five castaways raising hands in a vote inside a tent made of ship sails, lantern light
   personajes:
@@ -478,11 +443,9 @@ escenas:
     - jefe
     - papel
 - id: b4_turnos
-  voz: 'Cada tarea tenía turno: una semana le tocaba cocinar a uno, la siguiente a otro. Nadie estaba por encima
-    del resto.'
+  voz: 'Cada tarea tenía turno: una semana le tocaba cocinar a uno, la siguiente a otro. Nadie estaba por encima del resto.'
   imagen:
-    prompt: a castaway cooking over an open fire at the entrance of a rough hut while others carry firewood and
-      water
+    prompt: a castaway cooking over an open fire at the entrance of a rough hut while others carry firewood and water
   personajes:
   - grafton
   movimiento: pan_derecha
@@ -499,11 +462,10 @@ escenas:
     - Cada
     - semana
 - id: b4_cabana
-  voz: 'Con maderas del naufragio levantaron una cabaña, Epigwaitt. Chimenea de piedra, camas, lámparas. No estaban
-    sobreviviendo: estaban construyendo un hogar, como si fueran a quedarse. Y se quedaron un año y medio.'
+  voz: 'Con maderas del naufragio levantaron una cabaña, Epigwaitt. Chimenea de piedra, camas, lámparas. No estaban sobreviviendo: estaban construyendo un hogar, como si fueran a quedarse. Y se quedaron
+    un año y medio.'
   imagen:
-    prompt: a sturdy timber hut with a stone chimney built from shipwreck timbers at the edge of a dense twisted
-      rata forest, smoke rising, overcast
+    prompt: a sturdy timber hut with a stone chimney built from shipwreck timbers at the edge of a dense twisted rata forest, smoke rising, overcast
   movimiento: grua
   atmosfera: bruma
   ambiente: viento
@@ -513,11 +475,9 @@ escenas:
     sub: LA CABAÑA DEL GRAFTON
     al_decir: Epigwaitt
 - id: b4_cabeza
-  voz: 'Y acá viene el secreto que casi nadie mira: cuidaron la cabeza, no solo el estómago. Por las noches jugaban
-    y los que sabían leer les enseñaban a los demás.'
+  voz: 'Y acá viene el secreto que casi nadie mira: cuidaron la cabeza, no solo el estómago. Por las noches jugaban y los que sabían leer les enseñaban a los demás.'
   imagen:
-    prompt: two castaways playing chess with a handmade wooden board by firelight inside a hut, a third man reading
-      a book aloud
+    prompt: two castaways playing chess with a handmade wooden board by firelight inside a hut, a third man reading a book aloud
   personajes:
   - raynal
   movimiento: zoom_in
@@ -537,8 +497,7 @@ escenas:
     - acá
     - leer
 - id: b4_lujo
-  voz: Parece un detalle menor. No lo es. Cuando llueve todos los días, el aburrimiento y la desesperación matan
-    igual que el hambre.
+  voz: Parece un detalle menor. No lo es. Cuando llueve todos los días, el aburrimiento y la desesperación matan igual que el hambre.
   imagen:
     prompt: rain streaming down a small hut window at night, warm light inside, dark storm outside
   movimiento: zoom_out
@@ -550,8 +509,7 @@ escenas:
     texto: LA DESESPERACIÓN TAMBIÉN MATA
     al_decir: desesperación
 - id: b4_fragua
-  voz: Después dejaron de esperar un milagro. Raynal armó una fragua con un fuelle de piel de foca y empezaron a
-    fabricar sus propias herramientas y clavos.
+  voz: Después dejaron de esperar un milagro. Raynal armó una fragua con un fuelle de piel de foca y empezaron a fabricar sus propias herramientas y clavos.
   imagen:
     prompt: a Frenchman working a primitive forge with sealskin bellows, glowing iron, sparks, inside a rough shelter
   personajes:
@@ -572,8 +530,7 @@ escenas:
     - herramientas
     - clavos
 - id: b4_rescue
-  voz: Con eso alargaron y reforzaron el bote chico del Grafton hasta convertirlo en una embarcación oceánica. Lo
-    llamaron Rescue.
+  voz: Con eso alargaron y reforzaron el bote chico del Grafton hasta convertirlo en una embarcación oceánica. Lo llamaron Rescue.
   imagen:
     prompt: castaways rebuilding a small wooden boat on a beach, adding planks and a deck, tools scattered, overcast
   personajes:
@@ -595,11 +552,9 @@ escenas:
   sonido:
   - golpe@salir
 - id: b4_diario
-  voz: Musgrave anotó cada día en su diario. Se publicó en mil ochocientos sesenta y cinco, y gracias a eso hoy
-    sabemos, día por día, cómo se organizaron.
+  voz: Musgrave anotó cada día en su diario. Se publicó en mil ochocientos sesenta y cinco, y gracias a eso hoy sabemos, día por día, cómo se organizaron.
   imagen:
-    prompt: an old leather-bound diary open on a rough wooden table with handwritten pages, ink and quill, candle
-      light, 1860s
+    prompt: an old leather-bound diary open on a rough wooden table with handwritten pages, ink and quill, candle light, 1860s
   movimiento: orbita
   atmosfera: interior
   ambiente: interior
@@ -609,6 +564,10 @@ escenas:
     texto: EL DIARIO DE MUSGRAVE
     sub: PUBLICADO EN 1865
     al_decir: diario
+  - tipo: fecha
+    texto: '1865'
+    sub: DIARIO DE MUSGRAVE
+    al_decir: publicó
 - id: b5_norte
   capitulo: El derrumbe
   voz: En el norte, la falta de reglas empezó a pasar factura.
@@ -619,12 +578,10 @@ escenas:
   ambiente: viento
   musica: tension
 - id: b5_hambre
-  voz: Sin plan para cazar ni almacenar comida, el hambre quebró los límites. A las pocas semanas, el grupo dejó
-    de comportarse como una tripulación y empezaron las disputas y los actos desesperados que marcarían al Invercauld
-    para siempre.
+  voz: Sin plan para cazar ni almacenar comida, el hambre quebró los límites. A las pocas semanas, el grupo dejó de comportarse como una tripulación y empezaron las disputas y los actos desesperados que
+    marcarían al Invercauld para siempre.
   imagen:
-    prompt: gaunt starving sailors sitting apart from each other on wet rocks in the fog, staring at nothing, an
-      empty cooking pot
+    prompt: gaunt starving sailors sitting apart from each other on wet rocks in the fog, staring at nothing, an empty cooking pot
   personajes:
   - invercauld
   movimiento: zoom_in
@@ -662,8 +619,7 @@ escenas:
 - id: b5_holding
   voz: 'Solo hubo una excepción: Robert Holding, de veintitrés años. El único que no bajó los brazos.'
   imagen:
-    prompt: a lean young sailor with a short beard walking alone along a misty shore carrying a bundle of roots,
-      determined
+    prompt: a lean young sailor with a short beard walking alone along a misty shore carrying a bundle of roots, determined
   personajes:
   - holding
   movimiento: pan_derecha
@@ -676,11 +632,9 @@ escenas:
     sub: MARINERO · 23 AÑOS
     al_decir: Holding
 - id: b5_hardwicke
-  voz: Holding insistió en moverse hacia una zona más protegida y encontró las ruinas de Hardwicke, un antiguo asentamiento
-    abandonado.
+  voz: Holding insistió en moverse hacia una zona más protegida y encontró las ruinas de Hardwicke, un antiguo asentamiento abandonado.
   imagen:
-    prompt: ruins of an abandoned 1850s settlement with collapsed timber houses overgrown by grass on a sheltered
-      harbour, misty
+    prompt: ruins of an abandoned 1850s settlement with collapsed timber houses overgrown by grass on a sheltered harbour, misty
   personajes:
   - holding
   movimiento: grua
@@ -690,8 +644,7 @@ escenas:
     texto: RUINAS DE HARDWICKE
     al_decir: Hardwicke
 - id: b5_balance
-  voz: Un solo hombre empujando no alcanzó para salvar a diecinueve, pero le bastó para no morir. De los diecinueve
-    que pisaron la orilla, murieron dieciséis.
+  voz: Un solo hombre empujando no alcanzó para salvar a diecinueve, pero le bastó para no morir. De los diecinueve que pisaron la orilla, murieron dieciséis.
   imagen:
     prompt: a lonely windswept grassy hill above a grey sea, simple wooden crosses half hidden in the fog
   movimiento: zoom_out
@@ -713,12 +666,10 @@ escenas:
     al_decir: dieciséis
 - id: b6_julian
   capitulo: Dos rescates y un giro
-  voz: 'En mayo de mil ochocientos sesenta y cinco, un barco portugués, el Julian, llegó a la isla con una vía de
-    agua, buscando dónde repararla. Encontró a los únicos tres sobrevivientes del Invercauld: el capitán, el primer
-    oficial y Holding.'
+  voz: 'En mayo de mil ochocientos sesenta y cinco, un barco portugués, el Julian, llegó a la isla con una vía de agua, buscando dónde repararla. Encontró a los únicos tres sobrevivientes del Invercauld:
+    el capitán, el primer oficial y Holding.'
   imagen:
-    prompt: a 19th century merchant sailing ship anchored in a misty harbour, a small rowing boat approaching three
-      ragged men on the shore
+    prompt: a 19th century merchant sailing ship anchored in a misty harbour, a small rowing boat approaching three ragged men on the shore
   movimiento: pan_izquierda
   atmosfera: bruma
   ambiente: mar
@@ -737,8 +688,7 @@ escenas:
   movimiento: zoom_in
   atmosfera: niebla
 - id: b6_ironia
-  voz: El Julian zarpó hacia Callao, en Perú, sin recorrer el resto de la isla. Nadie imaginaba que, a kilómetros
-    de distancia, los otros cinco seguían vivos.
+  voz: El Julian zarpó hacia Callao, en Perú, sin recorrer el resto de la isla. Nadie imaginaba que, a kilómetros de distancia, los otros cinco seguían vivos.
   imagen:
     prompt: a sailing ship leaving a misty island harbour, sails filling, the island fading behind it
   movimiento: zoom_out
@@ -751,9 +701,8 @@ escenas:
     texto: SE FUE SIN BUSCARLOS
     al_decir: nadie
 - id: b6_zarpa
-  voz: Dos meses después, el diecinueve de julio, el Rescue salió al mar con Musgrave, Raynal y Maclaren. Harris
-    y Forges tuvieron que quedarse porque el bote no daba para cinco. Cinco días después, en pleno invierno, llegaron
-    a la isla Stewart, en el sur de Nueva Zelanda.
+  voz: Dos meses después, el diecinueve de julio, el Rescue salió al mar con Musgrave, Raynal y Maclaren. Harris y Forges tuvieron que quedarse porque el bote no daba para cinco. Cinco días después, en
+    pleno invierno, llegaron a la isla Stewart, en el sur de Nueva Zelanda.
   imagen:
     prompt: a tiny handmade sailing boat with three men battling huge grey winter waves in the open Southern Ocean
   personajes:
@@ -780,11 +729,9 @@ escenas:
     - diecinueve
     - Stewart
 - id: b6_vuelve
-  voz: 'Y Musgrave cumplió su palabra: consiguió un barco, volvió por los dos que quedaron y los rescató vivos.
-    Cinco de cinco. Después de un año y medio.'
+  voz: 'Y Musgrave cumplió su palabra: consiguió un barco, volvió por los dos que quedaron y los rescató vivos. Cinco de cinco. Después de un año y medio.'
   imagen:
-    prompt: two thin castaways on a beach waving at an approaching sailing ship, emotional reunion, light breaking
-      through clouds
+    prompt: two thin castaways on a beach waving at an approaching sailing ship, emotional reunion, light breaking through clouds
   personajes:
   - grafton
   movimiento: zoom_out
@@ -799,8 +746,7 @@ escenas:
     color: verde
     al_decir: Cinco
 - id: b6_giro
-  voz: 'Pero en esa isla hubo un último hallazgo helado: aparecieron los restos del segundo oficial del Invercauld,
-    James Mahoney, en un refugio abandonado.'
+  voz: 'Pero en esa isla hubo un último hallazgo helado: aparecieron los restos del segundo oficial del Invercauld, James Mahoney, en un refugio abandonado.'
   imagen:
     prompt: an abandoned overgrown hut interior in grey light, an old blanket on the floor, no people, eerie
   movimiento: zoom_in
@@ -821,11 +767,9 @@ escenas:
     distancia: NUNCA LO SUPIERON
     al_decir: compartido
 - id: b6_holding
-  voz: ¿Y Holding, el marinero que sostuvo vivo a su grupo? Lo bajaron en Sudamérica sin un peso y nadie contó su
-    historia. Sesenta años después, ya anciano, escribió lo que realmente pasó.
+  voz: ¿Y Holding, el marinero que sostuvo vivo a su grupo? Lo bajaron en Sudamérica sin un peso y nadie contó su historia. Sesenta años después, ya anciano, escribió lo que realmente pasó.
   imagen:
-    prompt: an old man writing a memoir by an oil lamp in the 1920s, handwritten pages, old photograph of a ship
-      on the desk
+    prompt: an old man writing a memoir by an oil lamp in the 1920s, handwritten pages, old photograph of a ship on the desk
   movimiento: orbita
   atmosfera: interior
   ambiente: interior
@@ -836,8 +780,7 @@ escenas:
     al_decir: Sesenta
 - id: cierre
   capitulo: Lo que los separó
-  voz: diecinueve hombres sin reglas perdieron contra cinco hombres con reglas. No ganó el más grande ni el más
-    fuerte. Ganó el que repartió el pan, le dio una tarea a cada uno y mantuvo encendida la cabeza del grupo.
+  voz: Diecinueve hombres llegaron vivos a la orilla norte. Volvieron tres. Cinco llegaron a la orilla sur. Volvieron los cinco. Tenían la misma isla, el mismo frío y la misma comida.
   imagen:
     prompt: a warm glowing hut with firelight at night on a remote island
   imagen2:
@@ -846,38 +789,27 @@ escenas:
   atmosfera: ninguna
   musica: calida
   agregados:
-  - tipo: lista
-    estilo: final
-    items:
-    - 19 SIN REGLAS
-    - PERDIERON CONTRA
-    - 5 CON REGLAS
+  - tipo: comparacion
+    izq:
+      num: 3/19
+      lab: INVERCAULD
+    der:
+      num: 5/5
+      lab: GRAFTON
     al_decir:
-    - Diecinueve
-    - perdieron
+    - tres
     - cinco
 - id: espejo
-  voz: No hace falta naufragar para verlo. Pasa en empresas donde los de arriba se quedan con lo mejor. En familias
-    donde nadie decide. En equipos que esperan que alguien venga a rescatarlos.
+  voz: El diario de Musgrave salió a la luz al año siguiente. El relato de Holding tardó décadas. Dos versiones de un mismo invierno, contadas desde los dos extremos de la isla.
   imagen:
     prompt: an empty dim office meeting room at night with chairs pushed back, rain on the window, cinematic
   movimiento: pan_derecha
   atmosfera: lluvia
   ambiente: lluvia
   musica: triste
-  agregados:
-  - tipo: lista
-    estilo: check
-    items:
-    - REPARTIR LO QUE HAY
-    - UNA TAREA PARA CADA UNO
-    - QUE NADIE SE APAGUE
-    al_decir:
-    - empresa
-    - familia
-    - rescatarlo
+  agregados: []
 - id: final
-  voz: Si alguna vez estuviste en un proyecto que se hundía teniendo todo para ganar, ya sabés exactamente por qué.
+  voz: Lo que los separó no fue la suerte. Fue lo que hicieron con lo poco que tenían.
   imagen:
     prompt: the ruins of an old stone fireplace on an island hillside today, overgrown with moss, soft light
   movimiento: zoom_out

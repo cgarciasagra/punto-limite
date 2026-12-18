@@ -177,7 +177,10 @@ _FEMENINO = re.compile(r"\b(mujer|mujeres|esposa|madre|hija|niña|niñas|ella|el
 def elenco(ep: dict) -> str:
     """Quiénes pueden aparecer en las imágenes. Si la historia es solo de hombres, lo exige en cada imagen."""
     if ep.get("elenco"):
-        return " Cast: " + str(ep["elenco"]) + "."
+        e = str(ep["elenco"])
+        if re.search(r"solo hombres|sólo hombres|only (adult )?men", e, re.I):
+            return f" Cast: only adult men; no women and no children anywhere in the image ({e})."
+        return " Cast: " + e + "."
     texto = " ".join(e.get("voz", "") for e in ep.get("escenas", []))
     if not _FEMENINO.search(texto):
         return " Cast: only adult men; no women and no children anywhere in the image."
