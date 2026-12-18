@@ -83,18 +83,26 @@ const ruido=(x)=>{const i=Math.floor(x),f=x-i,h=n=>{const s=Math.sin(n*127.1)*43
 const gl=$('#gl').getContext('webgl',{preserveDrawingBuffer:true,premultipliedAlpha:false,antialias:false});
 const VS=`attribute vec2 p;varying vec2 v;void main(){v=vec2(p.x*.5+.5,.5-p.y*.5);gl_Position=vec4(p,0.,1.);}`;
 const FS=`precision highp float;varying vec2 v;
-uniform sampler2D tx,dp,tx2,dp2;uniform float split,esc,dolly,foco,alfa,sat,con,bri,vig,hayDp;
+uniform sampler2D tx,dp,tx2,dp2,fo,ma;uniform float split,esc,dolly,foco,alfa,sat,con,bri,vig,hayDp,hayCapas;
 uniform vec2 off,par,sac;uniform vec3 tinte;
 vec3 muestra(sampler2D T,sampler2D D,vec2 uv){
   vec2 c=uv;float d=foco;
   if(hayDp>.5){for(int i=0;i<4;i++){d=texture2D(D,c).r;c=uv-(par+(uv-.5)*dolly)*(d-foco);}}
   c=clamp(c,.001,.999);return texture2D(T,c).rgb;}
+// capas reales: fondo limpio (lejos, se mueve poco) + sujeto recortado (cerca, se mueve más)
+vec3 capas(vec2 uv){
+  vec2 P=par+(uv-.5)*dolly;
+  vec2 cb=clamp(uv-P*(.12-foco),.001,.999);
+  vec2 cf=clamp(uv-P*(.92-foco),.001,.999);
+  float a=texture2D(ma,cf).r;
+  return mix(texture2D(fo,cb).rgb,texture2D(tx,cf).rgb,a);}
 void main(){
   vec2 uv=(v-.5)/esc+.5-off+sac;
   vec3 col;
   if(split>.5){float lim=.5+(v.y-.5)*-.18;
     if(v.x<lim) col=muestra(tx,dp,uv+vec2(.2,0.)); else col=muestra(tx2,dp2,uv-vec2(.2,0.));
     float b=smoothstep(.004,0.,abs(v.x-lim));col=mix(col,vec3(.93,.92,.9),b*.85);}
+  else if(hayCapas>.5) col=capas(uv);
   else col=muestra(tx,dp,uv);
   float l=dot(col,vec3(.299,.587,.114));
   col=mix(vec3(l),col,sat);col=(col-.5)*con+.5;col*=bri*tinte;
@@ -104,24 +112,24 @@ function sh(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShade
 const prog=gl.createProgram();gl.attachShader(prog,sh(gl.VERTEX_SHADER,VS));gl.attachShader(prog,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(prog);gl.useProgram(prog);
 const buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
 const ap=gl.getAttribLocation(prog,'p');gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,2,gl.FLOAT,false,0,0);
-const U={};for(const n of['tx','dp','tx2','dp2','split','esc','dolly','foco','alfa','sat','con','bri','vig','hayDp','off','par','sac','tinte'])U[n]=gl.getUniformLocation(prog,n);
-gl.uniform1i(U.tx,0);gl.uniform1i(U.dp,1);gl.uniform1i(U.tx2,2);gl.uniform1i(U.dp2,3);
+const U={};for(const n of['tx','dp','tx2','dp2','fo','ma','split','esc','dolly','foco','alfa','sat','con','bri','vig','hayDp','hayCapas','off','par','sac','tinte'])U[n]=gl.getUniformLocation(prog,n);
+gl.uniform1i(U.tx,0);gl.uniform1i(U.dp,1);gl.uniform1i(U.tx2,2);gl.uniform1i(U.dp2,3);gl.uniform1i(U.fo,4);gl.uniform1i(U.ma,5);
 gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
 const negro=(()=>{const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([0,0,0,255]));return t})();
 const imgs={};let pendientes=0;
 function cargar(u){if(!u||imgs[u])return;pendientes++;const i=new Image();i.onload=i.onerror=()=>{pendientes--;};i.src=u;imgs[u]={el:i,tex:null};}
-for(const e of TL.escenas){cargar(e.img);cargar(e.prof);cargar(e.img2);cargar(e.prof2);
-  e.tomas=(e.tomas&&e.tomas.length)?e.tomas:[{ini:e.ini,fin:e.fin,img:e.img,prof:e.prof,mov:e.mov}];
-  e.tomas.forEach((tm,k)=>{cargar(tm.img);cargar(tm.prof);tm.k=k;
-    // cada toma hereda el clima de su escena y usa su propia imagen, profundidad y movimiento
-    tm.d=Object.assign({},e,{img:tm.img,prof:tm.prof,mov:tm.mov,ini:tm.ini,fin:tm.fin,img2:k===0?e.img2:null,prof2:k===0?e.prof2:null});});}
+for(const e of TL.escenas){cargar(e.img);cargar(e.prof);cargar(e.img2);cargar(e.prof2);cargar(e.fondo);cargar(e.mascara);
+  e.tomas=(e.tomas&&e.tomas.length)?e.tomas:[{ini:e.ini,fin:e.fin,img:e.img,prof:e.prof,fondo:e.fondo,mascara:e.mascara,mov:e.mov}];
+  e.tomas.forEach((tm,k)=>{cargar(tm.img);cargar(tm.prof);cargar(tm.fondo);cargar(tm.mascara);tm.k=k;
+    // cada toma hereda el clima de su escena y usa su propia imagen, profundidad, capas y movimiento
+    tm.d=Object.assign({},e,{img:tm.img,prof:tm.prof,fondo:tm.fondo||null,mascara:tm.mascara||null,mov:tm.mov,ini:tm.ini,fin:tm.fin,img2:k===0?e.img2:null,prof2:k===0?e.prof2:null});});}
 function tex(u){if(!u)return negro;const o=imgs[u];if(!o||!o.el.complete||!o.el.naturalWidth)return negro;
   if(!o.tex){o.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,o.tex);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
     gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,o.el);}
   return o.tex;}
-function liberar(t){for(const e of TL.escenas){if(t>e.fin+2||t<e.ini-6){for(const u of[e.img,e.prof,e.img2,e.prof2,...e.tomas.flatMap(x=>[x.img,x.prof])]){const o=u&&imgs[u];if(o&&o.tex){gl.deleteTexture(o.tex);o.tex=null;}}}}}
+function liberar(t){for(const e of TL.escenas){if(t>e.fin+2||t<e.ini-6){for(const u of[e.img,e.prof,e.img2,e.prof2,e.fondo,e.mascara,...e.tomas.flatMap(x=>[x.img,x.prof,x.fondo,x.mascara])]){const o=u&&imgs[u];if(o&&o.tex){gl.deleteTexture(o.tex);o.tex=null;}}}}}
 
 // Tono por clima de la escena
 const TONOS={frio:[.92,.98,1.08],calido:[1.10,.98,.84],neutro:[1,1,1],noche:[.82,.9,1.12],gris:[.97,.99,1.02]};
@@ -152,6 +160,10 @@ function dibujar(e,vis,t){
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,tex(e.prof));
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,tex(e.img2||e.img));
   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,tex(e.prof2||e.prof));
+  const conCapas=!e.img2&&e.fondo&&e.mascara&&imgs[e.fondo]&&imgs[e.fondo].el.naturalWidth&&imgs[e.mascara]&&imgs[e.mascara].el.naturalWidth;
+  gl.activeTexture(gl.TEXTURE4);gl.bindTexture(gl.TEXTURE_2D,conCapas?tex(e.fondo):negro);
+  gl.activeTexture(gl.TEXTURE5);gl.bindTexture(gl.TEXTURE_2D,conCapas?tex(e.mascara):negro);
+  gl.uniform1f(U.hayCapas,conCapas?1:0);
   gl.uniform1f(U.split,e.img2?1:0);gl.uniform1f(U.esc,c.esc);gl.uniform1f(U.dolly,c.dolly);gl.uniform1f(U.foco,e.foco??.35);
   gl.uniform1f(U.alfa,vis);gl.uniform1f(U.sat,e.saturacion??.72);gl.uniform1f(U.con,1.1);gl.uniform1f(U.bri,bri*.95);gl.uniform1f(U.vig,.55);
   gl.uniform1f(U.hayDp,e.prof?1:0);gl.uniform2f(U.off,c.off[0],c.off[1]);gl.uniform2f(U.par,c.par[0],c.par[1]);gl.uniform2f(U.sac,sac[0],sac[1]);
