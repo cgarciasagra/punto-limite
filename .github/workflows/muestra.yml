@@ -1,0 +1,52 @@
+name: Muestra de imágenes
+
+# Genera 6 imágenes de muestra con el modelo del video y te las manda por mail.
+# Corre una vez sola el 18/12 a las 00:07 UTC (21:07 Argentina), apenas se renueva la cuota gratis
+# y antes de que siga la producción (21:25). También se puede correr a mano.
+on:
+  schedule:
+    - cron: "7 0 18 12 *"
+  workflow_dispatch:
+    inputs:
+      episodio:
+        default: episodios/grafton/episodio.yaml
+      escenas:
+        default: "g_tormenta g_cinco g_diecinueve b4_fragua b6_anio b5_hardwicke"
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  muestra:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      GH_TOKEN: ${{ github.token }}
+      EPISODIO: ${{ inputs.episodio || 'episodios/grafton/episodio.yaml' }}
+      ESCENAS: ${{ inputs.escenas || 'g_tormenta g_cinco g_diecinueve b4_fragua b6_anio b5_hardwicke' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -q -r requirements.txt
+      - name: Generar
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: python scripts/muestra_imagenes.py "$EPISODIO" $ESCENAS --salida muestra
+      - name: Mandarte la muestra
+        run: |
+          TAG="muestra-${{ github.run_number }}"
+          gh release create "$TAG" muestra/*.jpg --title "Muestra de imágenes (modelo del video)" --notes "Muestra con FLUX.2 klein-4b." --prerelease
+          U="https://github.com/${{ github.repository }}/releases/download/$TAG"
+          {
+            echo "@${{ github.repository_owner }} 🖼️ **Muestra de imágenes con el modelo del video (FLUX.2 klein-4b, gratis)**"
+            echo
+            echo "Escenas del Grafton, en 1920×1080. En el video además tienen movimiento 2.5D, bruma o lluvia y los textos sobrios."
+            echo
+            for f in muestra/[0-9]*.jpg; do n=$(basename "$f"); echo "![$n]($U/$n)"; echo; done
+            echo "Hoja con todas juntas: $U/hoja_muestra.jpg"
+          } > cuerpo.md
+          gh issue create --title "🖼️ Muestra de imágenes del video" --body-file cuerpo.md

@@ -47,6 +47,9 @@ La filmación se reparte en varios procesos (uno por núcleo) y después se une 
 4. **Se produce el video.** Si la cuota gratis de imágenes del día no alcanza, queda en pausa y sigue solo a las 21:25.
 5. **Te llega el video para revisar.** Respondés `aprobar` o `cambios: ...`.
 
+**Banco de temas (`temas/banco.yaml`):** las propuestas que no elegís quedan guardadas con un código (B1, B2...).
+Cada mail de los lunes muestra las mejores del banco; elegilas con `B2` o `1 y B4`. En el buzón, `banco` lista todas.
+
 **Buzón de temas:** hay un aviso fijo "📮 Buzón de temas": respondé su mail cuando quieras con `tema: ...` o `guion: ...`.
 Las producciones van **de a una por vez** (comparten la cuota gratis diaria): si aprobás otra, queda en cola y arranca sola.
 

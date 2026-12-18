@@ -302,6 +302,10 @@ def aprobacion_md(ep: dict, obs: list[str], verificacion: str, ruta_yaml: str) -
         md.append(f"| {e['id']} | {img} ({e.get('movimiento')}, {e.get('atmosfera')}) | {ag} | {son} |")
     repo = os.environ.get("GITHUB_REPOSITORY", "cgarciasagra/punto-limite")
     txt = os.path.join(os.path.dirname(ruta_yaml), "guion.txt")
+    md += ["", "### ✏️ Para corregirlo", "",
+           "Copiá todo el bloque de abajo, cambiá lo que quieras debajo de cada marca [entre corchetes] y "
+           "respondé el mail con `guion:` y el texto pegado. Te lo devuelvo optimizado para que lo apruebes.", "",
+           "```", guion_txt(ep).strip(), "```"]
     md += ["", verificacion or "", "",
            f"📄 **Guion completo en texto para corregir:** https://github.com/{repo}/blob/main/{txt} "
            f"(botón de descarga arriba a la derecha) · Archivo del episodio: `{ruta_yaml}`"]
@@ -354,6 +358,119 @@ def aplicar_texto(ep: dict, texto: str) -> tuple[dict, list[str]]:
         obs.append(f"No encontré estas marcas en tu texto y las dejé como estaban: {', '.join(faltan[:8])}"
                    + ("…" if len(faltan) > 8 else ""))
     return ep, obs
+
+
+# ------------------------------------------------------- versión del dueño: optimizar sin perder su voz
+ROMANOS = {"XV": "quince", "XVI": "dieciséis", "XVII": "diecisiete", "XVIII": "dieciocho", "XIX": "diecinueve",
+           "XX": "veinte", "XXI": "veintiuno"}
+
+
+def para_la_voz(texto: str) -> str:
+    """Cifras y siglos en números romanos, escritos como se dicen (la voz los lee mejor y el control de
+    pronunciación y los agregados encuentran las palabras). En pantalla los agregados siguen en cifras."""
+    try:
+        from num2words import num2words
+    except ImportError:  # sin la librería, se deja como está
+        num2words = None
+    texto = re.sub(r"\bsiglo (X{0,2}(?:IX|IV|V?I{0,3}))\b",
+                   lambda m: "siglo " + ROMANOS.get(m.group(1), m.group(1)), texto)
+    if num2words:
+        texto = re.sub(r"(?<![\w.,])(\d{1,3}(?:\.\d{3})+|\d+)(?![\w.,]\d)",
+                       lambda m: num2words(int(m.group(1).replace(".", "")), lang="es"), texto)
+    return texto
+
+
+def _sincronizar_agregados(ep: dict) -> list[str]:
+    """Si un texto en pantalla esperaba una palabra que ya no está en la narración, lo engancha a otra."""
+    avisos = []
+    for e in ep["escenas"]:
+        voz = _sin_acentos(e["voz"].lower())
+        palabras = re.findall(r"\w{4,}", e["voz"])
+        for a in e.get("agregados") or []:
+            claves = a.get("al_decir")
+            lista = claves if isinstance(claves, list) else ([claves] if claves else [])
+            nuevas, cambio = [], False
+            for j, k in enumerate(lista):
+                if _sin_acentos(str(k).lower()) in voz:
+                    nuevas.append(k)
+                    continue
+                cambio = True
+                pistas = _sin_acentos(" ".join(str(x) for x in [a.get("texto", ""), *a.get("items", [])]).lower())
+                cand = next((w for w in palabras if _sin_acentos(w.lower()) in pistas), None)
+                nuevas.append(cand or (palabras[min(j, len(palabras) - 1)] if palabras else k))
+            if cambio:
+                a["al_decir"] = nuevas if isinstance(claves, list) else nuevas[0]
+                avisos.append(e["id"])
+    return avisos
+
+
+def _sin_acentos(t: str) -> str:
+    import unicodedata
+    return "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn")
+
+
+def optimizar_version(ep: dict, dir_sal: str) -> tuple[dict, list[dict]]:
+    """Revisa la versión que mandó el dueño: corrige errores de hechos contra las fuentes, frases que acusan sin
+    pruebas, exageraciones, ambigüedades que cambian el sentido y lo que la voz leería mal. Respeta su estilo y
+    sus frases; no reescribe lo que está bien. Devuelve el episodio y la lista de cambios (antes/después/motivo)."""
+    try:
+        verif = etapas.verificar(ep, dir_sal)
+    except ia.SinServicio as e:
+        verif = f"(verificación no disponible: {e})"
+    fuentes = []
+    for u in (ep.get("fuentes_url") or [])[:6]:
+        try:
+            fuentes.append(f"=== {u}\n{etapas._texto_de_url(u)[:12000]}")
+        except Exception:  # noqa: BLE001
+            pass
+    total = sum(len(e["voz"].split()) for e in ep["escenas"])
+    sistema = ("Sos el editor de un canal de documentales en español. El DUEÑO del canal reescribió el guion a su "
+               "gusto: su estilo manda. Respondé en JSON.")
+    pedido = (
+        "Optimizá la versión del dueño SIN perder su voz. Cambiá solo lo necesario, frase por frase:\n"
+        "1) Errores de hechos o frases que digan lo contrario de lo que pasó, según las FUENTES y la VERIFICACIÓN.\n"
+        "2) Acusaciones o culpas que las fuentes no prueban (usá un verbo neutro).\n"
+        "3) Exageraciones o promesas que el video no cumple.\n"
+        "4) Ambigüedades que cambian el sentido o dobles sentidos involuntarios.\n"
+        "5) Violencia explícita, sangre o detalles morbosos (contá la historia, no el daño).\n"
+        "6) Datos valiosos del original que se perdieron y suman (solo si caben en una frase).\n"
+        f"Largo actual: {total} palabras. Si quedó por debajo de 1300, sumá hechos concretos de las fuentes "
+        "(no adjetivos) hasta acercarte a 1350, en las escenas donde mejor encajen.\n"
+        "No toques lo que está bien. No cambies los id. Devolvé {\"escenas\": [{\"id\", \"voz\"}] SOLO las escenas "
+        "que cambiaste, y \"cambios\": [{\"escena\", \"antes\", \"despues\", \"motivo\"}] con el motivo en "
+        "pocas palabras}.\n\n"
+        f"{REGLAS}\n\nVERSIÓN DEL DUEÑO:\n" + "\n".join(f"[{e['id']}] {e['voz']}" for e in ep["escenas"]) +
+        f"\n\nVERIFICACIÓN:\n{verif[:6000]}\n\nFUENTES:\n" + "\n\n".join(fuentes))
+    try:
+        r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea="optimizar la versión del dueño")
+    except ia.SinServicio:
+        r = {}
+    por_id = {e["id"]: e for e in ep["escenas"]}
+    cambios = []
+    for x in (r.get("escenas") or []) if isinstance(r, dict) else []:
+        if x.get("id") in por_id and x.get("voz", "").strip():
+            por_id[x["id"]]["voz"] = re.sub(r"\s+", " ", x["voz"]).strip()
+    if isinstance(r, dict):
+        cambios = [c for c in r.get("cambios") or [] if c.get("escena") in por_id]
+    for e in ep["escenas"]:
+        e["voz"] = para_la_voz(e["voz"])
+    movidos = _sincronizar_agregados(ep)
+    if movidos:
+        cambios.append({"escena": ", ".join(movidos), "antes": "", "despues": "",
+                        "motivo": "ajusté cuándo aparece el texto en pantalla para que coincida con tu narración"})
+    return ep, cambios
+
+
+def cambios_md(cambios: list[dict]) -> str:
+    if not cambios:
+        return "### ✍️ Tu versión\n\nLa revisé contra las fuentes y no hizo falta cambiar nada.\n"
+    md = ["### ✍️ Lo que optimicé de tu versión", ""]
+    for c in cambios:
+        if c.get("antes") or c.get("despues"):
+            md.append(f"- **[{c['escena']}]** {c.get('motivo', '')}: «{c.get('antes', '')}» → «{c.get('despues', '')}»")
+        else:
+            md.append(f"- **[{c['escena']}]** {c.get('motivo', '')}")
+    return "\n".join(md) + "\n"
 
 
 def guardar(ep: dict, carpeta: str | None = None) -> str:
@@ -501,13 +618,14 @@ def main() -> None:
     if a.revisar and a.editado:
         actual = yaml.safe_load(open(a.revisar, encoding="utf-8"))
         ep, obs1 = aplicar_texto(actual, open(a.editado, encoding="utf-8").read())
+        ep, cambios = optimizar_version(ep, os.path.dirname(a.revisar))
         obs = obs1 + validar(ep) + sorted(set(detectar_relleno(ep["escenas"])))[:5]
         ruta = guardar(ep, os.path.dirname(a.revisar))
         try:
             verif = etapas.verificar(ep, os.path.dirname(ruta))
         except ia.SinServicio as e:
             verif = f"Verificación no disponible: {e}"
-        open(a.salida_md, "w", encoding="utf-8").write(aprobacion_md(ep, obs, verif, ruta))
+        open(a.salida_md, "w", encoding="utf-8").write(cambios_md(cambios) + "\n" + aprobacion_md(ep, obs, verif, ruta))
         print(ruta)
         return
     if a.revisar:
