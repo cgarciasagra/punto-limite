@@ -1,0 +1,133 @@
+name: Terminar el Grafton 2 (reusa la filmación de la corrida 50300257753)
+
+on:
+  push:
+    branches: [reunir-grafton-2]
+    paths: [".github/workflows/reunir_grafton_2.yml"]
+
+permissions:
+  contents: write
+  issues: write
+  actions: read
+
+jobs:
+  unir:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg zip fontconfig
+          pip install -q pyyaml numpy pillow requests opencv-python-headless
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50300257753
+          github-token: ${{ github.token }}
+          name: material
+          path: salida
+      - uses: actions/download-artifact@v4
+        with:
+          run-id: 50300257753
+          github-token: ${{ github.token }}
+          pattern: tramo-*
+          path: salida
+          merge-multiple: true
+      - name: Unir tramos y sonido
+        run: |
+          python -m pl.producir "episodios/grafton/episodio.yaml" --salida salida --fase unir
+          cd salida && zip -q cuadros_de_control.zip control_*.jpg && zip -q imagenes.zip [0-9][0-9]_*.jpg personaje_*.jpg || true
+
+      - name: Armar el paquete para subir (portadas, descripciones, Facebook e Instagram)
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          python -m pl.paquete "episodios/grafton/episodio.yaml" --salida salida
+          S=salida/subir
+          cp $S/youtube/descripcion.txt salida/descripcion_youtube.txt
+          cp $S/youtube/titulos.txt salida/titulos_youtube.txt
+          cp $S/youtube/etiquetas.txt salida/etiquetas_youtube.txt
+          for k in 1 2 3; do [ -f $S/youtube/portada_$k.jpg ] && cp $S/youtube/portada_$k.jpg salida/portada_$k.jpg; done
+          [ -f $S/youtube/portadas.json ] && cp $S/youtube/portadas.json salida/portadas.json
+          cp $S/instagram/reel.mp4 salida/reel_instagram.mp4 && cp $S/instagram/texto.txt salida/texto_instagram.txt
+          [ -f $S/facebook/video_facebook.mp4 ] && cp $S/facebook/video_facebook.mp4 salida/video_facebook.mp4
+          cp $S/facebook/texto.txt salida/texto_facebook.txt
+
+      - name: Publicar para revisión
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="grafton-2"
+          ARCHIVOS="salida/video.mp4 salida/cuadros_de_control.zip salida/subtitulos.srt salida/publicacion.md salida/imagenes.md"
+          for f in portada_1.jpg portada_2.jpg portada_3.jpg portadas.json descripcion_youtube.txt titulos_youtube.txt etiquetas_youtube.txt \
+                   reel_instagram.mp4 texto_instagram.txt video_facebook.mp4 texto_facebook.txt; do
+            [ -f "salida/$f" ] && ARCHIVOS="$ARCHIVOS salida/$f"
+          done
+          [ -f salida/informe_ia.md ] && ARCHIVOS="$ARCHIVOS salida/informe_ia.md"
+          [ -f salida/imagenes.zip ] && ARCHIVOS="$ARCHIVOS salida/imagenes.zip"
+          for f in salida/voz_*.mp3; do [ -f "$f" ] && ARCHIVOS="$ARCHIVOS $f"; done
+          gh release create "$TAG" $ARCHIVOS --title "Grafton · video 2" \
+            --notes "Video de prueba generado automáticamente. Revisar antes de publicar." --prerelease
+          URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"
+          URL_DESCARGA="https://github.com/${{ github.repository }}/releases/download/$TAG"
+          VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -n1 basename | sed 's/^/- /')
+          cat > cuerpo.md <<EOF
+          @${{ github.repository_owner }}
+          ## 🎬 Video listo para revisar y subir
+
+          ### Bocetos de portada (modelo económico)
+          Respondé \`portada 2\` (o \`portada 1 y 3\`) con los que te gusten y hago la versión final con el mejor
+          modelo (FLUX.2 dev), con el mismo texto y diseño. Después subí las finales en YouTube → "Probar y comparar".
+          ![portada 1]($URL_DESCARGA/portada_1.jpg) ![portada 2]($URL_DESCARGA/portada_2.jpg) ![portada 3]($URL_DESCARGA/portada_3.jpg)
+
+          ### Para descargar
+          - **YouTube:** [video.mp4]($URL_DESCARGA/video.mp4) · [subtitulos.srt]($URL_DESCARGA/subtitulos.srt) · [descripcion_youtube.txt]($URL_DESCARGA/descripcion_youtube.txt) · [titulos_youtube.txt]($URL_DESCARGA/titulos_youtube.txt) · [etiquetas_youtube.txt]($URL_DESCARGA/etiquetas_youtube.txt)
+          - **Facebook:** el mismo Reel vertical, que invita a ver el video completo en YouTube · [texto_facebook.txt]($URL_DESCARGA/texto_facebook.txt)
+          - **Instagram:** [reel_instagram.mp4]($URL_DESCARGA/reel_instagram.mp4) (vertical, gancho + cierre a YouTube) · [texto_instagram.txt]($URL_DESCARGA/texto_instagram.txt)
+
+          ### Descripción de YouTube (copiar y pegar)
+          \`\`\`
+          $(cat salida/descripcion_youtube.txt 2>/dev/null | sed 's/^/          /' | sed 's/^          //')
+          \`\`\`
+
+          ### Al subir a YouTube
+          - Marcá **Contenido alterado o sintético: Sí**.
+          - Subí \`subtitulos.srt\` en Subtítulos → Español.
+          - Subí las portadas finales en **Probar y comparar**.
+
+          **Episodio:** \`episodios/grafton/episodio.yaml\`
+          **Voz principal:** gemini:Charon
+
+          $(cat salida/imagenes.md)
+
+          $(cat salida/informe_ia.md 2>/dev/null)
+
+          👉 **Ver y descargar:** $URL
+
+          Incluye:
+          - \`video.mp4\`: la prueba completa en 1080p.
+          - \`cuadros_de_control.zip\`: un cuadro de cada escena.
+          - \`subtitulos.srt\`: subtítulos sincronizados para subir a YouTube.
+          - \`publicacion.md\`: descripción con capítulos y fuentes, etiquetas y lista de control.
+          - Muestras de voz para comparar:
+          $VOCES
+
+          **Respondé este mail (o comentá acá) con:**
+          - \`portada 2\` (o \`portada 1 y 3\`): hago la versión final de esos bocetos con el mejor modelo,
+          - \`aprobar\` cuando ya lo subiste a YouTube: publico solo el video en Facebook y el Reel en Facebook e Instagram, o
+          - \`cambios: ...\` con lo que quieras modificar (corrijo el guion y vuelvo a producir).
+
+          <!--EPISODIO:episodios/grafton/episodio.yaml-->
+          <!--TAG:$TAG-->
+          EOF
+          sed -i 's/^          //' cuerpo.md
+          gh label create video --force --color 2ea043
+          gh issue create --title "🎬 Revisar video: episodios/grafton/episodio.yaml" --label video --body-file cuerpo.md
