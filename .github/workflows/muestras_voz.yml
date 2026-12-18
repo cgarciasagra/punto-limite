@@ -20,6 +20,9 @@ jobs:
           python-version: "3.11"
       - run: sudo apt-get install -y -qq ffmpeg >/dev/null && pip install -q requests pyyaml "edge-tts>=6.1" numpy
       - run: python scripts/muestras_voz.py scripts/gancho_muestra.txt voces
+      - run: python scripts/transcribir.py voces
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
       - if: always()
         run: |
           gh release delete muestras-voz -y --cleanup-tag 2>/dev/null || true
