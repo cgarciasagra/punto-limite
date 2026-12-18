@@ -69,7 +69,8 @@ def main() -> None:
     base = cv2.resize(cv2.imread(a.imagen), (1920, 1080))
     cv2.imwrite(f"{a.salida}/{a.nombre}_original.jpg", base)
     prof = cv2.imread(profundidad.mapa(a.imagen, f"{a.salida}/{a.nombre}_prof.png"), 0)
-    prof = cv2.resize(prof, (1920, 1080)).astype(np.float32) / 255
+    prof = (cv2.resize(prof, (1920, 1080)).astype(np.float32) / 255).astype(np.float32)
+    print("fondo limpio: pidiendo a klein")
     limpio = fondo_limpio(f"{a.salida}/{a.nombre}_original.jpg", a.que, f"{a.salida}/{a.nombre}_fondo_limpio.jpg")
     alfa = mascara(f"{a.salida}/{a.nombre}_original.jpg")
     alfa3 = alfa[..., None]
@@ -81,7 +82,7 @@ def main() -> None:
     for i in range(n):
         p, zoom = camara(i / (n - 1))
         # A) método actual: cada píxel se corre según su profundidad (se estira en los bordes del sujeto)
-        mx = xs - p * amp * (0.25 + 0.75 * prof)
+        mx = (xs - p * amp * (0.25 + 0.75 * prof)).astype(np.float32)
         A = cv2.remap(base, mx, ys, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REFLECT)
         A = transformar(A, 0, zoom)
         # B) capas reales: fondo limpio lento + sujeto recortado rápido
