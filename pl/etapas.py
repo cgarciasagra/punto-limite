@@ -163,9 +163,25 @@ def _personas(escena: dict) -> int | None:
 def _cuantos(n: int | None) -> str:
     if not n:
         return ""
+    distintos = (" Every person must look clearly different from the others: different ages, faces, beards, "
+                 "hair, builds and clothes; no repeated or twin faces." if n >= 2 else "")
     if n <= 8:
-        return f" Show EXACTLY {n} {'person' if n == 1 else 'people'} in the frame, no more, no fewer."
-    return f" Show a group of about {n} people (not a crowd of hundreds)."
+        return f" Show EXACTLY {n} {'person' if n == 1 else 'people'} in the frame, no more, no fewer." + distintos
+    return f" Show a group of about {n} people (not a crowd of hundreds)." + distintos
+
+
+_FEMENINO = re.compile(r"\b(mujer|mujeres|esposa|madre|hija|niña|niñas|ella|ellas|señora|reina|monja|viuda|novia)\b",
+                       re.I)
+
+
+def elenco(ep: dict) -> str:
+    """Quiénes pueden aparecer en las imágenes. Si la historia es solo de hombres, lo exige en cada imagen."""
+    if ep.get("elenco"):
+        return " Cast: " + str(ep["elenco"]) + "."
+    texto = " ".join(e.get("voz", "") for e in ep.get("escenas", []))
+    if not _FEMENINO.search(texto):
+        return " Cast: only adult men; no women and no children anywhere in the image."
+    return ""
 
 
 def _epoca(ep: dict) -> str:
@@ -180,10 +196,13 @@ def coherencia_pauta(ep: dict, dir_sal: str) -> list[str]:
     Devuelve observaciones para el dueño."""
     obs = []
     epoca = _epoca(ep)
+    solo_hombres = "only adult men" in elenco(ep)
     for e in ep.get("escenas", []):
         n = personas_en(e.get("voz", ""))
         if n and not e.get("personas"):
             e["personas"] = n
+        if solo_hombres:
+            e["solo_hombres"] = True
     lista = "\n".join(f"[{e['id']}] VOZ: {e['voz']} | IMAGEN: {(e.get('imagen') or {}).get('prompt') or 'foto de archivo'}"
                       f"{' | PERSONAS: ' + str(e['personas']) if e.get('personas') else ''}" for e in ep.get("escenas", []))
     ruta, previo = _cache(dir_sal, "coherencia", lista + epoca)
@@ -193,7 +212,11 @@ def coherencia_pauta(ep: dict, dir_sal: str) -> list[str]:
         pedido = (f"Época y lugar: {epoca} · {ep.get('estilo_imagen', '')}\nTítulo: {ep.get('titulo', '')}\n\n"
                   "Para CADA escena revisá: (1) cantidades: si la voz dice 5 hombres, la imagen no puede mostrar una "
                   "multitud ni 7 personas; (2) época: ropa, peinados, herramientas, barcos, edificios y luz de ese año; "
-                  "(3) objetos y lugar coherentes con lo narrado; (4) nada que contradiga una cifra o un dato del guion. "
+                  "(3) objetos y lugar coherentes con lo narrado; (4) nada que contradiga una cifra o un dato del guion; "
+                  "(5) si la escena COMPARA dos grupos (por ejemplo 19 contra 5), la imagen tiene que mostrar el "
+                  "contraste: devolvé también \"prompt2\" para una imagen partida (la primera con un grupo y su "
+                  "cantidad, prompt2 con el otro grupo y su cantidad), con personas de caras claramente distintas; "
+                  "(6) si la historia es solo de hombres, ninguna mujer ni chico. "
                   "Devolvé {\"escenas\": [{\"id\", \"ok\": true/false, \"problema\": \"...\", \"prompt\": "
                   "\"prompt corregido en inglés (solo si ok es false)\", \"chequeo\": \"nota corta en español de qué "
                   "verificar en la imagen final, ej.: 5 hombres, ropa de marinero de 1864, sin objetos modernos\"}]}\n\n"
@@ -215,6 +238,11 @@ def coherencia_pauta(ep: dict, dir_sal: str) -> list[str]:
             e["imagen"]["prompt"] = r["prompt"]
             corregidas += 1
             obs.append(f"Coherencia `{e['id']}`: {r.get('problema', 'corregido')}")
+        if r.get("prompt2") and not e.get("imagen2") and (e.get("imagen") or {}).get("prompt"):
+            if r.get("prompt"):
+                e["imagen"]["prompt"] = r["prompt"]
+            e["imagen2"] = {"prompt": r["prompt2"]}
+            obs.append(f"Contraste `{e['id']}`: imagen partida para mostrar los dos grupos")
     for e in ep.get("escenas", []):  # nota mínima aunque no haya IA
         if not e.get("chequeo"):
             partes = []
@@ -249,13 +277,13 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
               "no modern objects, no gore, no blood, "
               "no dead bodies, no weapons pointed at people."
               + (f" Everything (clothing, hair, tools, ships, buildings) must be accurate for the year {_epoca(ep)}."
-                 if _epoca(ep) else "") + _cuantos(_personas(escena)))
+                 if _epoca(ep) else "") + _cuantos(_personas(escena)) + elenco(ep))
     try:
         r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"prompt {escena['id']}")
         _guardar(ruta, r)
         return r["prompt"]
     except (ia.SinServicio, KeyError):
-        return base + _cuantos(_personas(escena))
+        return base + _cuantos(_personas(escena)) + elenco(ep)
 
 
 # Regla de ritmo: cada pocos segundos cambia el tipo de plano, en este ciclo:
@@ -286,7 +314,7 @@ def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_i
               f"Write shot number {k + 1} of the scene: same place, time, weather and people, but a {plano}. It "
               "shows exactly what the narrator is saying in that sentence. Concrete period-accurate details"
               + (f" for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
-              + _cuantos(personas_en(frase) or (_personas(escena) if "wide" in plano else None)) + " "
+              + _cuantos(personas_en(frase) or (_personas(escena) if "wide" in plano else None)) + elenco(ep) + " "
               "No text, no logos, no modern objects, no gore, no blood, no dead bodies, no weapons pointed at people. "
               "If the sentence is about a death or a crime, show the place, an object, documents or the "
               "investigation instead of the act.")
@@ -310,7 +338,11 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
               + (f"The narration implies {n} {'person' if n == 1 else 'people'}: count the people in the image; "
                  f"if the count is clearly different (for example a crowd, or {n + 2} instead of {n}), ok=false.\n"
                  if n else "")
-              + (f"Check list from the editor: {escena['chequeo']}\n" if escena.get("chequeo") else "") +
+              + (f"Check list from the editor: {escena['chequeo']}\n" if escena.get("chequeo") else "")
+              + ("If the cast should be only adult men and the image shows a woman or a child, ok=false.\n"
+                 if escena.get("solo_hombres") else "")
+              + ("If several people have almost the same face (twins), say it in problems and lower the score.\n"
+                 if (n or 0) >= 2 else "") +
               "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, modern objects "
               "or clothing, wrong era, gore, blood, wounds, dead bodies, weapons pointed at people, and above all whether it shows what the narrator is saying (for example, "
               "if he talks about exhausted starving castaways, clean well-dressed men are wrong). "

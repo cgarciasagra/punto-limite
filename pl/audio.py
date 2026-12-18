@@ -263,14 +263,9 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
             c = min(n, b + int(1.2 * SR))
             silencio[b:c] = np.minimum(silencio[b:c], np.linspace(0.25, 1, c - b))
     bloques = sorted(bloques or [])
-    for t in roces:
-        if any(abs(t - b) < 0.3 for b in bloques):
-            continue  # el cambio de bloque lleva su propia transición
-        _sumar(efectos, roce(), t - 0.45, 0.16)
-    # cambio de bloque: un "aire" corto que crece y una pausa leve del fondo, sin saturar
+    # sin ruido en cada cambio de escena (molestaba): solo un "aire" muy suave al empezar cada bloque
     for t in bloques:
-        _sumar(efectos, aire(), t - 1.1, 0.16)
-        _sumar(efectos, roce(), t - 0.2, 0.10)
+        _sumar(efectos, aire(), t - 1.1, 0.07)
         a, b = int((t - 0.6) * SR), int(t * SR)
         if 0 <= a < b <= n:
             silencio[a:b] = np.minimum(silencio[a:b], np.linspace(1, 0.45, b - a))

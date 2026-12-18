@@ -179,8 +179,15 @@ def publicar(carpeta: str) -> list[str]:
     texto_ig = _leer(f"{carpeta}/texto_instagram.txt") or texto_fb
     largo, reel = f"{carpeta}/video_facebook.mp4", f"{carpeta}/reel_instagram.mp4"
 
+    youtube = os.environ.get("PL_YOUTUBE_URL", "").strip()
+    if youtube:  # el Reel invita a ver el video completo en YouTube
+        llamado = f"▶️ Video completo en YouTube: {youtube}"
+        texto_fb = f"{texto_fb}\n\n{llamado}".strip()
+        texto_ig = f"{texto_ig}\n\n▶️ Video completo en YouTube (link en la bio)".strip()
     pasos = []
-    if os.path.exists(largo):
+    # Facebook va solo con el Reel vertical (atrae hacia el video completo en YouTube); el horizontal largo, solo
+    # si se pide explícitamente
+    if os.path.exists(largo) and os.environ.get("PL_FB_VIDEO_LARGO") == "1":
         pasos.append(("Facebook · video completo", lambda: "https://www.facebook.com/" +
                       video_facebook(pagina, token, largo, titulo, texto_fb)))
     if os.path.exists(reel):

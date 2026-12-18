@@ -251,9 +251,13 @@ def main() -> None:
                 else:
                     tag = dato_oculto(cuerpo_issue, "TAG")
                     if tag:
-                        gh("workflow", "run", "publicar.yml", "-f", f"tag={tag}", "-f", f"aviso={numero}")
-                        comentar(numero, "Aprobado ✅ Estoy publicando el video completo en Facebook y el Reel en "
-                                         "Facebook e Instagram. Te aviso por mail con los links en unos minutos.\n\n"
+                        yt = re.search(r"https?://(?:www\.)?(?:youtube\.com/(?:watch\?v=|shorts/)|youtu\.be/)[\w-]+", texto)
+                        gh("workflow", "run", "publicar.yml", "-f", f"tag={tag}", "-f", f"aviso={numero}",
+                           "-f", f"youtube={yt.group(0) if yt else ''}")
+                        comentar(numero, "Aprobado ✅ Estoy publicando el Reel en Facebook e Instagram"
+                                         + (" con el link al video de YouTube" if yt else
+                                            " (la próxima vez respondé `aprobar` y el link de YouTube, y lo agrego "
+                                            "al texto del Reel)") + ". Te aviso por mail con los links en unos minutos.\n\n"
                                          "YouTube lo seguís subiendo vos (casilla de contenido sintético: Sí, "
                                          "subtítulos y las 3 portadas).")
                     else:
