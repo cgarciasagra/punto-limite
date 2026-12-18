@@ -27,7 +27,7 @@ import requests
 VERSION = "v21.0"
 API = f"https://graph.facebook.com/{VERSION}"
 API_VIDEO = f"https://graph-video.facebook.com/{VERSION}"
-PAGINA_POR_DEFECTO = "61597736930489"  # Punto Límite
+PAGINA_POR_DEFECTO = "1621052684415795"  # Punto Límite (id de la API; el de la dirección web es otro)
 TROZO = 32 * 1024 * 1024  # 32 MB por parte en la subida reanudable
 
 
@@ -58,9 +58,14 @@ def credenciales() -> tuple[str, str]:
         raise ErrorMeta("Falta el secreto META_USER_TOKEN (ver CONECTAR_META.md).")
     datos = _r(requests.get(f"{API}/me/accounts", params={
         "fields": "id,name,access_token", "limit": 100, "access_token": usuario}, timeout=30))
-    for p in datos.get("data", []):
+    paginas = datos.get("data", [])
+    for p in paginas:
         if p["id"] == pagina:
             return pagina, p["access_token"]
+    if not os.environ.get("META_PAGE_ID"):  # sin id fijado: la página que se llame Punto Límite
+        for p in paginas:
+            if "punto l" in p.get("name", "").lower():
+                return p["id"], p["access_token"]
     nombres = ", ".join(f"{p['name']} ({p['id']})" for p in datos.get("data", [])) or "ninguna"
     raise ErrorMeta(f"El token no administra la página {pagina}. Páginas que ve: {nombres}. "
                     "Al generar el token, marcá la página Punto Límite.")
