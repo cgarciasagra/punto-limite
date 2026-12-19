@@ -472,6 +472,9 @@ def main() -> None:
 
     ep = yaml.safe_load(open(a.episodio, encoding="utf-8"))
     ep["_carpeta"] = os.path.dirname(a.episodio)
+    from .guionista import marcar_protagonistas
+    for aviso in marcar_protagonistas(ep):  # regla: protagonistas marcados en toda escena que los nombra
+        print("  " + aviso)
     os.makedirs(a.salida, exist_ok=True)
     informe = []
     if a.ia and not a.sin_red:
