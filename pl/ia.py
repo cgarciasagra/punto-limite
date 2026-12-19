@@ -222,3 +222,27 @@ def informe_uso() -> str:
     filas = ["| Tarea | Servicio | Modelo | Segundos |", "|---|---|---|---|"]
     filas += [f"| {u['tarea']} | {u['servicio']} | {u['modelo']} | {u['segundos']} |" for u in USO]
     return "\n".join(filas)
+
+
+def buscar_en_google(pregunta: str, maximo: int = 8) -> list[str]:
+    """Búsqueda web con Gemini (herramienta google_search). Devuelve los links de las páginas que usó.
+    Solo con la clave principal; si no hay servicio o se agotó el cupo, devuelve [] y se sigue sin esto."""
+    cl = claves("gemini")
+    if not cl:
+        return []
+    cuerpo = {"contents": [{"role": "user", "parts": [{"text": pregunta}]}], "tools": [{"google_search": {}}],
+              "generationConfig": {"temperature": 0.2}}
+    for modelo in ("gemini-2.5-flash", "gemini-2.0-flash"):
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                              headers={"x-goog-api-key": cl[0]}, json=cuerpo, timeout=120)
+            if r.status_code != 200:
+                print(f"  búsqueda web ({modelo}): HTTP {r.status_code}")
+                continue
+            meta = r.json()["candidates"][0].get("groundingMetadata", {})
+            links = [c["web"]["uri"] for c in meta.get("groundingChunks", []) if c.get("web", {}).get("uri")]
+            USO.append({"tarea": "búsqueda web de fuentes", "servicio": "gemini", "modelo": modelo, "segundos": 0})
+            return list(dict.fromkeys(links))[:maximo]
+        except Exception as e:  # noqa: BLE001
+            print(f"  búsqueda web ({modelo}): {e}")
+    return []

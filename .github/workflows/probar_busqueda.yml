@@ -1,0 +1,26 @@
+name: Probar búsqueda web de fuentes
+on:
+  push:
+    branches: [fuentes-solas]
+    paths: [".github/workflows/probar_busqueda.yml", "pl/ia.py", "pl/guionista.py"]
+permissions:
+  contents: read
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q requests pyyaml
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          python - <<'PY'
+          from pl import guionista
+          links = guionista.prensa("Robo al Banco Río de Acassuso, el robo del siglo, 2006")
+          print("LINKS", len(links))
+          for u in links: print(" ", u[:120])
+          f = guionista.investigar(["Robo al Banco Río de Acassuso"], [])
+          for u, t in f: print("FUENTE", u[:90], len(t))
+          PY

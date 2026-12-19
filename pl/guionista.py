@@ -196,8 +196,24 @@ def wikipedia(consulta: str, idioma: str = "es", n: int = 2) -> list[tuple[str, 
         return []
 
 
-def investigar(consultas: list[str], urls: list[str]) -> list[tuple[str, str]]:
+def prensa(consulta: str) -> list[str]:
+    """Notas de diarios y medios confiables sobre el caso (y entrevistas publicadas a sus protagonistas),
+    buscadas en Google por Gemini. Así alcanza con escribir el tema: no hace falta mandar links."""
+    return ia.buscar_en_google(
+        f"Buscá notas periodísticas confiables (diarios nacionales, agencias, medios serios, documentos judiciales) "
+        f"sobre: {consulta}. Incluí entrevistas publicadas a sus protagonistas y notas de aniversario. Respondé con "
+        "un resumen breve de los hechos principales, con fechas y cifras.")
+
+
+def investigar(consultas: list[str], urls: list[str], textos: list[str] | None = None) -> list[tuple[str, str]]:
     fuentes, vistos = [], set()
+    # textos que pegó el dueño (notas de un documental, una transcripción, un artículo): valen como fuente
+    for k, t in enumerate(textos or []):
+        fuentes.append((f"texto enviado por el dueño #{k + 1}", t[:LIMITE_TEXTO_DUENO]))
+    if consultas and consultas[0]:
+        for u in prensa(consultas[0]):
+            if u not in urls:
+                urls = urls + [u]
     for u in urls:
         try:
             t = etapas._texto_de_url(u)
@@ -213,7 +229,22 @@ def investigar(consultas: list[str], urls: list[str]) -> list[tuple[str, str]]:
                     fuentes.append((u, t))
                     vistos.add(u)
     print(f"  fuentes reunidas: {len(fuentes)}")
-    return fuentes[:8]
+    return fuentes[:12]
+
+
+LIMITE_TEXTO_DUENO = 40_000
+
+
+def textos_pegados(texto: str) -> list[str]:
+    """Material pegado en el mail: lo que viene después de una línea 'fuente:' (puede haber varias), o, si no hay,
+    cualquier bloque largo (más de 800 caracteres sin contar los links)."""
+    if not texto:
+        return []
+    partes = re.split(r"(?im)^\s*fuente\s*:\s*", texto)
+    if len(partes) > 1:
+        return [p.strip() for p in partes[1:] if len(p.strip()) > 100]
+    limpio = re.sub(r"https?://\S+", "", texto).strip()
+    return [limpio] if len(limpio) > 800 else []
 
 
 def _texto_fuentes(fuentes: list) -> str:
@@ -674,8 +705,8 @@ def escribir_por_bloques(base: str, ftxt: str) -> dict:
 
 # ---------------------------------------------------------------- principal
 def armar(base: str, consultas: list[str], urls: list[str], extra: str = "", carpeta: str | None = None,
-          por_bloques: bool = True):
-    fuentes = investigar(consultas, urls)
+          por_bloques: bool = True, textos: list[str] | None = None):
+    fuentes = investigar(consultas, urls, textos)
     if not fuentes:
         raise SystemExit("No encontré fuentes confiables para este caso. Probá con otro tema o mandá links.")
     ftxt = _texto_fuentes(fuentes)
@@ -712,6 +743,11 @@ def main() -> None:
     urls = [u.rstrip(").,_*>") for u in re.findall(r"https?://\S+", (a.tema or "") + (a.cambios or "")
                                                     + (open(a.guion).read() if a.guion else ""))
             if not re.search(r"github\.com|githubusercontent|claude\.ai|anthropic\.com", u)]
+    VIDEO = r"youtube\.com|youtu\.be|netflix\.com|primevideo|disneyplus|hbomax|max\.com"
+    if any(re.search(VIDEO, u) for u in urls):
+        print("  aviso: los links de video (YouTube, Netflix…) no se pueden leer; pegá la transcripción o tus notas "
+              "en el mail después de una línea 'fuente:'")
+    urls = [u for u in urls if not re.search(VIDEO, u)]
 
     if a.revisar and a.editado:
         actual = yaml.safe_load(open(a.revisar, encoding="utf-8"))
@@ -733,7 +769,8 @@ def main() -> None:
                 f"Devolvé el JSON completo actualizado.\nCAMBIOS: {a.cambios}\n\nGUION ACTUAL:\n"
                 f"{json.dumps(actual, ensure_ascii=False)}")
         ep, obs, verif, ruta = armar(base, [actual.get("titulo", "")], (actual.get("fuentes_url") or []) + urls,
-                                     carpeta=os.path.dirname(a.revisar), por_bloques=False)
+                                     carpeta=os.path.dirname(a.revisar), por_bloques=False,
+                                     textos=textos_pegados(a.cambios))
     elif a.guion:
         texto = open(a.guion, encoding="utf-8").read()
         base = ("El dueño del canal escribió este GUION. Respetá su texto casi literal (podés corregir errores y "
@@ -750,7 +787,7 @@ def main() -> None:
         # consultas: la primera línea del tema y, si tiene "título: caso", cada parte por separado
         linea = re.sub(r"https?://\S+", "", a.tema).strip().splitlines()[0][:120] if a.tema.strip() else a.tema
         consultas = [linea] + [p.strip() for p in linea.split(":") if len(p.strip()) > 6 and p.strip() != linea]
-        ep, obs, verif, ruta = armar(base, consultas[:3], urls)
+        ep, obs, verif, ruta = armar(base, consultas[:3], urls, textos=textos_pegados(a.tema))
     else:
         datos = json.load(open(a.oportunidad, encoding="utf-8"))
         o = datos["oportunidades"][a.elegida - 1]
