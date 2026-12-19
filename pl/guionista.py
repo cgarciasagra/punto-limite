@@ -709,7 +709,9 @@ def main() -> None:
     ap.add_argument("--editado", help="archivo con el guion corregido por el dueño (con marcas [id])")
     ap.add_argument("--salida-md", default="aprobacion.md")
     a = ap.parse_args()
-    urls = re.findall(r"https?://\S+", (a.tema or "") + (a.cambios or "") + (open(a.guion).read() if a.guion else ""))
+    urls = [u.rstrip(").,_*>") for u in re.findall(r"https?://\S+", (a.tema or "") + (a.cambios or "")
+                                                    + (open(a.guion).read() if a.guion else ""))
+            if not re.search(r"github\.com|githubusercontent|claude\.ai|anthropic\.com", u)]
 
     if a.revisar and a.editado:
         actual = yaml.safe_load(open(a.revisar, encoding="utf-8"))
@@ -745,7 +747,10 @@ def main() -> None:
     elif a.tema:
         base = (f"Escribí un episodio sobre este TEMA propuesto por el dueño del canal: {a.tema}\n"
                 "Buscá el ángulo con más tensión (contraste, pérdida, error de decisión) y una lección concreta.")
-        ep, obs, verif, ruta = armar(base, [re.sub(r"https?://\S+", "", a.tema)[:120]], urls)
+        # consultas: la primera línea del tema y, si tiene "título: caso", cada parte por separado
+        linea = re.sub(r"https?://\S+", "", a.tema).strip().splitlines()[0][:120] if a.tema.strip() else a.tema
+        consultas = [linea] + [p.strip() for p in linea.split(":") if len(p.strip()) > 6 and p.strip() != linea]
+        ep, obs, verif, ruta = armar(base, consultas[:3], urls)
     else:
         datos = json.load(open(a.oportunidad, encoding="utf-8"))
         o = datos["oportunidades"][a.elegida - 1]
