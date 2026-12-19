@@ -177,7 +177,7 @@ def main() -> None:
                 comentar(numero, "Recibido ✅ Tomo tu guion, lo verifico con fuentes y armo la pauta. Te aviso por mail.")
                 open("guion_dueno.txt", "w", encoding="utf-8").write(texto.split(":", 1)[1].strip())
                 pedidos.append(("--guion", "guion_dueno.txt"))
-            elif orden.startswith("tema:"):
+            elif re.match(r"^\s*(?:el\s+|mi\s+)?temas?\s*:", orden):  # "tema:", "temas:", "el tema:"
                 tema = texto.split(":", 1)[1].strip()
                 comentar(numero, f"Recibido ✅ Investigo «{tema[:80]}» y armo guion y pauta. Te aviso por mail.")
                 pedidos.append(("--tema", tema))
