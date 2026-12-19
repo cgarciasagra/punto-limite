@@ -365,7 +365,10 @@ def montar(dir_sal: str, muda: str) -> str:
 
 
 def cuadros_de_control(tl: dict, dir_sal: str, momentos: list) -> None:
+    import glob
     from playwright.sync_api import sync_playwright
+    for viejo in glob.glob(os.path.join(dir_sal, "control_*.jpg")):  # los de corridas anteriores vienen en la caché
+        os.remove(viejo)
     tl_js = {k: v for k, v in tl.items() if not k.startswith("_")}
     with sync_playwright() as p:
         nav = p.chromium.launch(executable_path=os.environ.get("PL_CHROME") or None, args=CHROME_ARGS)
