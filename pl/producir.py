@@ -41,6 +41,27 @@ def con_caras(e: dict) -> bool:
     return bool(e.get("personajes")) or bool(_CARAS.search(e["imagen"].get("prompt", "")))
 
 
+def _control_caras(img: str, e: dict, personajes: dict, refs: dict) -> str | None:
+    """¿Las caras de la imagen son las de los retratos de sus personajes? (solo retratos individuales)."""
+    try:
+        from . import caras
+    except Exception:  # noqa: BLE001
+        return None
+    def es_grupo(datos: dict) -> bool:
+        return bool(imagenes.tamano_grupo(datos)) or bool(re.search(
+            r"\b(sailors|men|women|crew|group|people|soldiers|castaways|survivors|officers|workers)\b",
+            datos.get("descripcion", ""), re.I))
+    individuales = {p: r for p, r in (refs or {}).items() if r and not es_grupo((personajes or {}).get(p, {}))}
+    esperados = [p for p in (e.get("personajes") or []) if p in individuales]
+    if not esperados:
+        return None
+    try:
+        return caras.revisar(img, esperados, individuales)
+    except Exception as ex:  # noqa: BLE001
+        print(f"  caras: no pude revisar {os.path.basename(img)} ({ex})")
+        return None
+
+
 def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: bool, personajes: dict, refs: dict,
                         semilla: int, controles: dict) -> str:
     """Genera la imagen; con IA, mejora el prompt y la revisa. Si el control la rechaza, prueba otra variante."""
@@ -61,7 +82,13 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         else:
             alt, o = img, origen
         nota = etapas.ojo(alt, e)
+        cara = _control_caras(alt, e, personajes, refs)
+        if cara:  # misma persona de principio a fin: si la cara no es la del retrato, se hace otra
+            nota = dict(nota, ok=False, problemas=(nota.get("problemas") or []) + [cara])
+            print(f"  {e['id']}: {cara}", flush=True)
         puntaje = nota.get("puntaje") or (10 if nota.get("ok") else 0)
+        if cara:
+            puntaje = min(puntaje, 4)
         if mejor is None or puntaje > mejor[0]:
             mejor = (puntaje, alt, o, nota)
         if nota.get("ok") is not False:  # un buen puntaje no salva una imagen que rompe una regla
