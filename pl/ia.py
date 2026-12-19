@@ -232,7 +232,7 @@ def buscar_en_google(pregunta: str, maximo: int = 8) -> list[str]:
         return []
     cuerpo = {"contents": [{"role": "user", "parts": [{"text": pregunta}]}], "tools": [{"google_search": {}}],
               "generationConfig": {"temperature": 0.2}}
-    for modelo in ("gemini-2.5-flash", "gemini-2.0-flash"):
+    for modelo in (modelos_de("gemini") or ["gemini-flash-latest"])[:3]:
         try:
             r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
                               headers={"x-goog-api-key": cl[0]}, json=cuerpo, timeout=120)
