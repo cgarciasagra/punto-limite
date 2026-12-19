@@ -79,6 +79,12 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   cinco hombres, la imagen muestra cinco ("five men"), nunca una multitud ni siete. Si la escena muestra personas,
   poné "personas": N. Época, ropa, peinados, herramientas, barcos y edificios exactos del año del relato, y nada
   moderno. Cada escena lleva "chequeo": nota corta de qué verificar en la imagen final.
+- PROTAGONISTAS SIEMPRE IGUALES (para que el espectador lleve el hilo): cada persona con nombre que aparece en
+  más de una escena va en "personajes" con un id corto y una descripción en inglés con edad, rasgos de la cara,
+  pelo y UNA vestimenta fija que se repite en todo el video (ejemplo: "50-year-old man, combed-back silver hair,
+  neat grey mustache, grey two-piece suit and dark tie"). Toda escena en la que se lo ve lleva su id en
+  "personajes", aunque se lo vea de lejos o de espaldas. Si cambia la ropa en la historia (preso, disfrazado),
+  describilo en el prompt de esa escena, pero la cara sigue siendo la del personaje.
 - ELENCO Y CONTRASTES: poné en el episodio "elenco" (por ejemplo "solo hombres adultos, marineros del siglo
   diecinueve"); si la historia no tiene mujeres ni chicos, no aparecen en ninguna imagen. Cada persona con cara,
   edad, barba y ropa distintas (nada de caras repetidas). Cuando la voz compara dos grupos ("19 contra 5"), usá
@@ -112,7 +118,8 @@ FORMATO = """FORMATO DE SALIDA (JSON):
  "titulo": "...", "titulo_b": "título alternativo para prueba A/B",
  "miniatura": "concepto: qué se ve, máx. 3 palabras de texto, colores",
  "estilo_imagen": "cinematic still from a historical documentary film, <época y lugar>, muted desaturated colors, 35mm film grain, dramatic natural light, photorealistic, no text, no watermark, no gore",
- "personajes": {"id_corto": {"descripcion": "aspecto físico fijo en inglés: edad, pelo, barba, ropa"}},
+ "personajes": {"id_corto": {"descripcion": "aspecto físico fijo en inglés: edad, cara, pelo, barba y UNA ropa fija",
+                             "nombres": "cómo se lo nombra en la narración, separado por comas (Vitette, el uruguayo)"}},
  "fuentes": ["fuente legible 1", "..."], "fuentes_url": ["https://..."],
  "publicacion": {"gancho": "2 frases para la descripción", "hashtags": ["#a", "#b", "#c"], "etiquetas": ["..."]},
  "notas": "qué no se pudo confirmar o qué conviene revisar",
@@ -297,9 +304,40 @@ def es_caso_real(ep: dict) -> bool:
     return str(ep.get("tipo", "")).lower() in ("crimen", "caso real") or len(CASO_REAL.findall(texto)) >= 3
 
 
+def _alias(pid: str, datos: dict) -> list[str]:
+    """Cómo se nombra a un personaje en la narración: su id y los nombres que tenga anotados."""
+    nombres = [pid] + [n for n in re.split(r"[,;/]", str(datos.get("nombres", ""))) if n.strip()]
+    return [n.strip().lower() for n in nombres if len(n.strip()) >= 4]
+
+
+def marcar_protagonistas(ep: dict) -> list[str]:
+    """Regla: toda escena que nombra a un protagonista lo lleva en "personajes" (así su cara se mantiene igual y
+    el control facial la compara con su retrato). Agrega las marcas que falten y avisa cuántas."""
+    pers = ep.get("personajes") or {}
+    agregadas = []
+    for e in ep.get("escenas", []):
+        texto = (e.get("voz", "") + " " + str((e.get("imagen") or {}).get("prompt", ""))).lower()
+        actuales = list(e.get("personajes") or [])
+        for pid, datos in pers.items():
+            if pid in actuales or imagenes_grupo(datos):
+                continue
+            if any(re.search(rf"\b{re.escape(a)}\b", texto) for a in _alias(pid, datos)):
+                actuales.append(pid)
+                agregadas.append(f"{e['id']}→{pid}")
+        if actuales:
+            e["personajes"] = actuales[:3]
+    return ([f"Protagonistas: marqué {len(agregadas)} escenas que los nombraban sin tenerlos asignados "
+             f"({', '.join(agregadas[:6])}{'…' if len(agregadas) > 6 else ''})."] if agregadas else [])
+
+
+def imagenes_grupo(datos: dict) -> bool:
+    return bool(re.match(r"\s*(two|three|four|five|six|seven|eight|\d+)\b", datos.get("descripcion", "").lower())) or \
+        bool(re.search(r"\b(sailors|men|crew|group|people|soldiers|castaways|survivors)\b", datos.get("descripcion", ""), re.I))
+
+
 def validar(ep: dict) -> list[str]:
     """Corrige lo que se puede y devuelve observaciones para el dueño."""
-    obs = []
+    obs = marcar_protagonistas(ep)
     if es_caso_real(ep):
         reales = sum(1 for e in ep.get("escenas", []) if (e.get("imagen") or {}).get("commons"))
         if reales < max(3, len(ep.get("escenas", [])) // 5):
