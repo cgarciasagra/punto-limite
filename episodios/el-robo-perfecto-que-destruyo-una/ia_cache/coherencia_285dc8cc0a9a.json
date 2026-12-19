@@ -1,0 +1,174 @@
+{
+ "escenas": [
+  {
+   "id": "g_cerco",
+   "ok": true,
+   "chequeo": "Cerco policial masivo con patrulleros argentinos de 2006, cinta perimetral, Acassuso."
+  },
+  {
+   "id": "g_rehenes",
+   "ok": false,
+   "problema": "La locución indica expresamente veintitrés rehenes, pero la escena tiene un recuento de solo 8 personas.",
+   "prompt": "Cinematic interior shot of a 2000s Argentine bank branch lobby, dim ambient light, exactly twenty-three hostages sitting on the floor in anxious silence, dark silhouette of a bank robber in the background holding a telephone receiver, realistic documentary reconstruction, dramatic shadows, 35mm film grain.",
+   "chequeo": "Exactamente 23 rehenes sentados en el suelo más la silueta del ladrón al teléfono, sucursal de 2006."
+  },
+  {
+   "id": "g_asalto",
+   "ok": true,
+   "chequeo": "4 agentes tácticos del Grupo Halcón con equipo de asalto negro ingresando al banco, año 2006."
+  },
+  {
+   "id": "g_boveda",
+   "ok": true,
+   "chequeo": "Cajas de seguridad abiertas y vacías, nota en rima sobre un carro, sin personas."
+  },
+  {
+   "id": "g_escape",
+   "ok": false,
+   "problema": "La escena contrapone explícitamente dos grupos antagónicos: doscientos policías en la superficie contra siete asaltantes escapando bajo tierra. Requiere imagen dividida y corregir la presencia de los 7 hombres.",
+   "prompt": "Left split screen: Wide angle archival documentary shot of daytime suburban street in 2006 Buenos Aires, over two hundred Argentine police officers forming a tight barricade with dozens of patrol cars surrounding a bank, flashing blue emergency lights.",
+   "prompt2": "Right split screen: Subterranean dark storm drain tunnel, low angle shot of exactly seven men in dark wet utility clothes wading through ankle-deep water carrying heavy duffel bags of cash toward an escape route, gritty 35mm film grain.",
+   "chequeo": "Pantalla dividida: a la izquierda cerco exterior masivo de 200 policías; a la derecha exactamente 7 hombres cargados de bolsos bajo tierra."
+  },
+  {
+   "id": "c_araujo_calle",
+   "ok": true,
+   "chequeo": "1 hombre de 36 años con gorra mirando la rejilla pluvial en la vereda, año 2004."
+  },
+  {
+   "id": "c_araujo_bolster",
+   "ok": true,
+   "chequeo": "2 hombres (Araujo y Bolster) en taller mecánico con planos de desagües, año 2004."
+  },
+  {
+   "id": "c_medicion_desague",
+   "ok": true,
+   "chequeo": "2 hombres con linternas y cinta métrica dentro del colector pluvial oscuro."
+  },
+  {
+   "id": "c_suman_ladrones",
+   "ok": true,
+   "chequeo": "Reunión de 3 hombres: Araujo de 36, Vitette de 50 de traje gris y De la Torre de 54."
+  },
+  {
+   "id": "c_canon_power",
+   "ok": true,
+   "chequeo": "Primer plano de manos ensamblando el pistón hidráulico artesanal, sin elementos modernos post-2006."
+  },
+  {
+   "id": "c_kombi_escape",
+   "ok": true,
+   "chequeo": "Furgoneta VW Kombi blanca con agujero circular cortado en el piso, gomones y trajes de neopreno."
+  },
+  {
+   "id": "c_armas_juguete",
+   "ok": true,
+   "chequeo": "Mesa con réplicas plásticas de pistolas de juguete y escopeta sin munición, libros de leyes penales."
+  },
+  {
+   "id": "c_pregunta_tension",
+   "ok": true,
+   "chequeo": "Boca de tormenta vista desde el interior del túnel pluvial hacia la calle, sin personas."
+  },
+  {
+   "id": "g_teatro_banco",
+   "ok": false,
+   "problema": "El guion señala que redujeron y reunieron a veintitrés rehenes, pero la escena contabiliza solo 4 personas en total.",
+   "prompt": "Cinematic documentary shot inside an Argentine bank branch in 2006, two robbers active: one man wearing a white medical coat and another man wearing an elegant grey suit, guarding twenty-three hostages sitting on the floor with visible hands, muted 35mm film aesthetic, low warm ambient light.",
+   "chequeo": "2 ladrones (uno con guardapolvo médico y otro con traje gris) custodiando a 23 rehenes en el piso."
+  },
+  {
+   "id": "g_vitette_sileo",
+   "ok": true,
+   "chequeo": "1 hombre (Vitette) de 50 años de traje gris al teléfono con réplicas plásticas en el escritorio."
+  },
+  {
+   "id": "g_araujo_radio",
+   "ok": true,
+   "chequeo": "1 hombre de 36 años con gorra y handy policial junto a la ventana del banco."
+  },
+  {
+   "id": "g_boveda_bolster",
+   "ok": true,
+   "chequeo": "1 hombre (Bolster) accionando el pistón hidráulico artesanal contra cajas de seguridad en el subsuelo."
+  },
+  {
+   "id": "g_pedido_pizzas",
+   "ok": false,
+   "problema": "La narración remarca que el edificio ya estaba vacío, pero el tag incluye 16 personas contradiciendo la imagen y el texto.",
+   "prompt": "Cinematic wide shot of an empty bank hall in 2006, abandoned teller counters, a disconnected landline phone receiver resting on a wooden desk, blurry red and blue police emergency lights shining through glass entrance doors from outside, completely empty of people, eerie silence, 35mm film grain.",
+   "chequeo": "Salón del banco completamente vacío, teléfono descolgado, luces de patrulleros afuera, cero personas."
+  },
+  {
+   "id": "g_escape_pluvial",
+   "ok": false,
+   "problema": "El tag enumera 17 personas en el túnel cuando la banda que huye son únicamente los siete miembros.",
+   "prompt": "Dark subterranean brick storm drain with shallow water, exactly seven men wearing waterproof clothing navigating aboard two black inflatable rubber zodiac boats loaded with large canvas duffel bags, dim halogen lantern light, curved wet brick ceiling, 2006 documentary aesthetic, 35mm grain.",
+   "chequeo": "Exactamente 7 hombres navegando en 2 gomones inflables con bolsos de botín en el túnel pluvial."
+  },
+  {
+   "id": "g_trampa_cazabobos",
+   "ok": true,
+   "chequeo": "Boquete en pared de hormigón con falso artefacto explosivo señuelo y cables visibles."
+  },
+  {
+   "id": "g_reparto_garaje",
+   "ok": true,
+   "chequeo": "1 hombre en garaje del conurbano con bolsos abiertos repletos de fajos de dólares, año 2006."
+  },
+  {
+   "id": "g_denuncia_ditullio",
+   "ok": false,
+   "problema": "La imagen describe a dos personas (silueta de la mujer y el fiscal frente a frente), pero el tag declara 1 persona.",
+   "prompt": "Argentine judicial prosecutor office in 2006, cinematic shot of a woman seen from behind sitting across a wooden desk from a male prosecutor in a suit, desk covered with stamped criminal case files and typewriter folios, serious tension, cold daylight from window, 35mm film grain.",
+   "chequeo": "2 personas: Alicia Di Tullio de espaldas y el fiscal en su despacho judicial de 2006."
+  },
+  {
+   "id": "g_captura_delatorre",
+   "ok": true,
+   "chequeo": "Bolso abierto sobre la cama con 700.000 dólares en fajos y regla pericial forense, sin personas."
+  },
+  {
+   "id": "g_detencion_bolster",
+   "ok": true,
+   "chequeo": "3 hombres: 2 policías escoltando a García Bolster con ropa de mecánico en Villa Gesell."
+  },
+  {
+   "id": "g_cerco_vitette",
+   "ok": true,
+   "chequeo": "1 hombre (Vitette) de traje gris y bigote atendiendo el teléfono en Montevideo."
+  },
+  {
+   "id": "g_captura_araujo",
+   "ok": true,
+   "chequeo": "3 hombres: Araujo saliendo de su carpa y 2 gendarmes en paisaje árido de San Juan."
+  },
+  {
+   "id": "g_dilema_tribunales",
+   "ok": true,
+   "chequeo": "Pizarrón policial de corcho con mapa de Argentina y Uruguay con hilos rojos entre ciudades."
+  },
+  {
+   "id": "g_cierre_1",
+   "ok": false,
+   "problema": "El guion afirma que cuatro acusados ocuparon el banquillo, pero la imagen muestra a 4 jueces en el estrado (en un tribunal oral argentino hay 3 jueces).",
+   "prompt": "Cinematic shot inside an Argentine courtroom in 2010, focusing on the dock where exactly four male defendants sit side by side in casual civilian clothing, seen from behind and side profile, guarded by uniform courtroom security officers, solemn legal trial atmosphere, 35mm film grain.",
+   "chequeo": "Exactamente 4 acusados hombres sentados juntos en el banquillo, juicio oral argentino año 2010."
+  },
+  {
+   "id": "g_cierre_2",
+   "ok": true,
+   "chequeo": "Portón pesado de penal abriéndose hacia la luz exterior, sin personas visibles."
+  },
+  {
+   "id": "g_cierre_3",
+   "ok": true,
+   "chequeo": "1 hombre de espaldas (Vitette) de traje gris caminando con bolso en pista aérea."
+  },
+  {
+   "id": "g_cierre_4",
+   "ok": true,
+   "chequeo": "Bóveda vacía con puertas de cajas de seguridad abiertas y piso de hormigón con polvo, sin personas."
+  }
+ ]
+}

@@ -1,0 +1,132 @@
+{
+ "datos": [
+  {
+   "escena": "g_cerco",
+   "afirmacion": "El trece de enero de dos mil seis, más de dos policías cercaron el Banco Río de Acassuso.",
+   "estado": "confirmado",
+   "evidencia": "El robo al Banco Río de Acassuso... llevado a cabo el 13 de enero de 2006",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_rehenes",
+   "afirmacion": "Adentro, veintitrés rehenes aguardaban",
+   "estado": "confirmado",
+   "evidencia": "El establecimiento se encontraba con 23 rehenes en total.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_asalto",
+   "afirmacion": "Siete horas después, el Grupo Halcón reventó las puertas blindadas con arietes y granadas de aturdimiento.",
+   "estado": "sin_fuente",
+   "evidencia": "Cerca de las 19... la División Especial de Seguridad Halcón ingresara al establecimiento",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "La fuente menciona el ingreso del Grupo Halcón cerca de las 19 hs, pero no especifica el uso exacto de arietes y granadas de aturdimiento ni menciona que hayan sido \"siete horas después\"."
+  },
+  {
+   "escena": "g_boveda",
+   "afirmacion": "ciento cuarenta y tres cajas de seguridad destrozadas y una nota burlona en rima",
+   "estado": "confirmado",
+   "evidencia": "los ladrones ya llevaban 143 cajas de seguridad abiertas... encontró con un cartel que decía «En barrio de ricachones, sin armas ni rencores, es sólo plata y no amores»",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_araujo_calle",
+   "afirmacion": "En septiembre de dos mil cuatro, dieciséis meses antes del asalto, Fernando Araujo pasaba horas frente a la sucursal bancaria de San Isidro.",
+   "estado": "confirmado",
+   "evidencia": "En septiembre del año 2004, Fernando Araujo... empezó a idear el robo a un banco.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_araujo_bolster",
+   "afirmacion": "A diez cuadras del edificio, Araujo descubrió la entrada a un conducto aliviador. Para perforar el hormigón convocó a Sebastián García Bolster.",
+   "estado": "confirmado",
+   "evidencia": "Retomó el objetivo semanas después al investigar y encontrar un desaguadero a diez cuadras del banco... Araujo tenía un conocido de la escuela secundaria llamado Sebastián García Bolster",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_canon_power",
+   "afirmacion": "Bolster diseñó una máquina hidráulica artesanal a la que bautizaron Cañón Power.",
+   "estado": "confirmado",
+   "evidencia": "fabricaron una herramienta hidráulica para abrir las cajas de seguridad del banco al que llamaron «Cañón Power».",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_armas_juguete",
+   "afirmacion": "La banda adoptó una regla insólita: utilizar únicamente réplicas de plástico para neutralizar imputaciones de homicidio.",
+   "estado": "confirmado",
+   "evidencia": "compraron herramientas, equipos de buceo, botes, armas de juguetes, entre otras utilerías.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_teatro_banco",
+   "afirmacion": "Alberto de la Torre ingresó con un guardapolvo médico blanco, mientras Vitette Sellanes avanzaba vistiendo un impecable traje gris.",
+   "estado": "confirmado",
+   "evidencia": "ingresaron al Banco Río dos personas, uno vestido con un traje gris y otro con un delantal y una peluca, eran El Doc y Alberto de la Torre.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_vitette_sileo",
+   "afirmacion": "Vitette tomó el teléfono de la garita y asumió la interlocución directa con el negociador policial Miguel Sileo.",
+   "estado": "confirmado",
+   "evidencia": "El encargado de comunicarse con el negociador de la policía fue Luis Mario Vitette Sellanes... Miguel Sileo fue el encargado de la negociación de parte de la Policía Federal Argentina",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_pedido_pizzas",
+   "afirmacion": "A las dieciséis y treinta Vitette hizo el pedido que selló el engaño. Solicitó pizzas calientes y gaseosas",
+   "estado": "confirmado",
+   "evidencia": "A una hora después, a las 16:30, Vitette se comunicó con Sileo para pedirle que les enviaran comida y bebida",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_captura_delatorre",
+   "afirmacion": "En febrero de dos mil seis, allanaron la casa de De la Torre e incautaron setecientos mil dólares en un bolso.",
+   "estado": "confirmado",
+   "evidencia": "Al mes de realizarse el robo, Alberto de la Torre fue el primer detenido, al que le encontraron U$S 700 mil dólares dentro de un bolso",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_detencion_bolster",
+   "afirmacion": "En el balneario de Villa Gesell, una comisión detuvo a Sebastián García Bolster.",
+   "estado": "confirmado",
+   "evidencia": "Sebastián García Bolster fue detenido en Villa Gesell",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_cierre_1",
+   "afirmacion": "El quince de febrero de dos mil diez comenzó el juicio oral en los tribunales de San Isidro.",
+   "estado": "confirmado",
+   "evidencia": "El 15 de febrero de 2010, cuatro años después del hecho, comenzó el juicio a los detenidos... en los tribunales de San Isidro (contexto general de la causa en San Isidro)",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_cierre_2",
+   "afirmacion": "Alberto de la Torre recibió quince años de prisión, Fernando Araujo catorce, Julián Zalloecheverría diez y Sebastián García Bolster nueve.",
+   "estado": "confirmado",
+   "evidencia": "Alberto «Beto» de la Torre fue condenado a 15 años de prisión; Fernando Araujo, a 14; José Julián «El paisa» Zalloecheverría, a 10; y Sebastián García Bolster «El Ingeniero», a 9",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_cierre_3",
+   "afirmacion": "Luis Mario Vitette Sellanes pactó un juicio abreviado. En agosto de dos mil trece obtuvo la expulsión hacia Uruguay bajo la ley de extrañamiento",
+   "estado": "confirmado",
+   "evidencia": "Vitette acordó un juicio abreviado con la justicia argentina",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  }
+ ]
+}
