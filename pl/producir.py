@@ -158,6 +158,16 @@ def rehacer_imagenes(ep: dict, dir_sal: str) -> None:
     print(f"  rehacer: {len(ids)} escenas, {borradas} archivos borrados para generarlos de nuevo")
 
 
+def foto_propia(ep: dict, escena_id: str) -> str | None:
+    """fotos/<id de la escena>.jpg (o .png/.jpeg/.webp) junto al episodio: la foto que mandó el dueño."""
+    carpeta = os.path.join(ep.get("_carpeta", ""), "fotos")
+    for ext in (".jpg", ".jpeg", ".png", ".webp"):
+        f = os.path.join(carpeta, escena_id + ext)
+        if os.path.exists(f):
+            return f
+    return None
+
+
 def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str, usar_ia: bool = False) -> dict:
     escenas, voces, ambientes, golpes, roces, tics, origenes, frases = [], [], [], [], [], [], {}, []
     bloques = []  # inicio de cada bloque (capítulo): transición sonora corta
@@ -178,7 +188,14 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     for i, e in enumerate(ep["escenas"]):
         print(f"[{i + 1}/{len(ep['escenas'])}] {e['id']}")
         img = os.path.join(dir_sal, f"{i:02d}_{e['id']}.jpg")
-        origenes[e["id"]] = _imagen_con_control(e, ep, img, sin_red, usar_ia, personajes, refs, i, controles)
+        propia = foto_propia(ep, e["id"])
+        if propia:  # foto que mandó el dueño para esta escena: manda sobre todo lo demás
+            imagenes.ajustar_foto(propia, img)
+            open(img + ".origen", "w").write("propia")
+            origenes[e["id"]] = "propia"
+            e = dict(e, tomas=1, capas=False)  # la foto real queda sola en la escena, sin recortes
+        else:
+            origenes[e["id"]] = _imagen_con_control(e, ep, img, sin_red, usar_ia, personajes, refs, i, controles)
         print("  imagen:", origenes[e["id"]])
         prof = img2 = prof2 = None
         if e.get("profundidad", True):
@@ -427,6 +444,7 @@ def main() -> None:
         return
 
     ep = yaml.safe_load(open(a.episodio, encoding="utf-8"))
+    ep["_carpeta"] = os.path.dirname(a.episodio)
     os.makedirs(a.salida, exist_ok=True)
     informe = []
     if a.ia and not a.sin_red:

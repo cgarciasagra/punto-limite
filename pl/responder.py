@@ -37,7 +37,10 @@ AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
                "- `guion:` y pegá tu versión (copiá el bloque ✏️ de arriba y no borres las marcas [entre corchetes]). "
                "También podés adjuntar un .txt comentando en GitHub. La optimizo: verifico los datos con las "
                "fuentes y corrijo lo necesario sin cambiar tu estilo, y te la devuelvo para aprobar.\n"
-               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.\n" +
+               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.\n"
+               "- **Tus fotos:** comentá en GitHub y arrastrá las fotos; cada archivo con el nombre de la escena "
+               "(por ejemplo `g_cerco.jpg`). Van en esa escena en lugar de la imagen generada. Las fotos que bajes "
+               "de diarios o de la web tienen dueño: usarlas es decisión tuya.\n" +
                "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso o la idea (podés sumar links).\n"
                "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.\n"
@@ -64,6 +67,59 @@ def texto_adjunto(cuerpo: str) -> str | None:
         except Exception:  # noqa: BLE001
             continue
     return None
+
+
+IMAGEN_MD = re.compile(r"!\[([^\]]*)\]\((https://[^)\s]+)\)|<img[^>]*?alt=\"([^\"]*)\"[^>]*?src=\"([^\"]+)\"|"
+                       r"<img[^>]*?src=\"([^\"]+)\"[^>]*?alt=\"([^\"]*)\"")
+
+
+def fotos_del_comentario(cuerpo: str, ruta_ep: str) -> str | None:
+    """Fotos que el dueño arrastró al comentario en GitHub. Cada una va a la escena que dice el nombre del archivo
+    (g_cerco.jpg → escena g_cerco) o la línea `foto g_cerco:` que tenga arriba. Devuelve el mensaje para el dueño,
+    o None si el comentario no trae fotos."""
+    import requests
+    import yaml
+    from PIL import Image
+    halladas = []
+    for m in IMAGEN_MD.finditer(cuerpo or ""):
+        alt, url = (m.group(1), m.group(2)) if m.group(2) else ((m.group(3), m.group(4)) if m.group(4)
+                                                                 else (m.group(6), m.group(5)))
+        antes = (cuerpo or "")[:m.start()].rstrip().splitlines()
+        pedido = re.match(r"^\s*foto\s+([\w-]+)\s*:?\s*$", antes[-1], re.I) if antes else None
+        halladas.append(((pedido.group(1) if pedido else os.path.splitext(alt or "")[0]).strip().lower(), url))
+    if not halladas:
+        return None
+    ep = yaml.safe_load(open(ruta_ep, encoding="utf-8"))
+    ids = {e["id"].lower(): e["id"] for e in ep["escenas"]}
+    carpeta = os.path.join(os.path.dirname(ruta_ep), "fotos")
+    os.makedirs(carpeta, exist_ok=True)
+    puestas, sin_escena = [], []
+    for nombre, url in halladas:
+        escena = ids.get(nombre) or ids.get(nombre.replace("-", "_"))
+        if not escena:
+            sin_escena.append(nombre or "(sin nombre)")
+            continue
+        try:
+            r = requests.get(url, timeout=60, headers={"Authorization": f"token {os.environ.get('GH_TOKEN', '')}"}
+                             if "github" in url else {})
+            r.raise_for_status()
+            destino = os.path.join(carpeta, escena + ".jpg")
+            open(destino + ".tmp", "wb").write(r.content)
+            Image.open(destino + ".tmp").convert("RGB").save(destino, quality=95)
+            os.remove(destino + ".tmp")
+            puestas.append(escena)
+        except Exception as e:  # noqa: BLE001
+            sin_escena.append(f"{escena} (no pude bajarla: {e})")
+    msg = []
+    if puestas:
+        msg.append("📷 Listo, uso tus fotos en: " + ", ".join(f"`{x}`" for x in puestas) +
+                   ". En esas escenas va tu foto entera, sin recortarle caras, con zoom lento.")
+    if sin_escena:
+        msg.append("No supe a qué escena va: " + ", ".join(f"`{x}`" for x in sin_escena) +
+                   ". Poné de nombre del archivo el id de la escena (por ejemplo `g_cerco.jpg`), o escribí "
+                   "`foto g_cerco:` en la línea de arriba de la foto.\n\nEscenas: " +
+                   ", ".join(f"`{e['id']}`" for e in ep["escenas"]))
+    return "\n\n".join(msg)
 
 
 def comentar(numero: int, texto: str) -> None:
@@ -120,9 +176,56 @@ def guionista(*args) -> tuple[str, str]:
     return ruta, open("aprobacion.md", encoding="utf-8").read()
 
 
+def proximo_numero() -> int | None:
+    """Número que va a tener el próximo issue (issues y PRs comparten la numeración)."""
+    try:
+        ult = json.loads(gh("api", f"repos/{REPO}/issues?state=all&sort=created&direction=desc&per_page=1"))
+        pr = json.loads(gh("api", f"repos/{REPO}/pulls?state=all&sort=created&direction=desc&per_page=1"))
+        return max([x["number"] for x in ult + pr] or [0]) + 1
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def seccion_github(ruta: str, numero: int | None) -> str:
+    """Cómo usar GitHub desde el mail: el link directo para comentar, las fotos y los archivos."""
+    import yaml
+    link = f"https://github.com/{REPO}/issues/{numero}#new_comment_field" if numero else None
+    try:
+        ep = yaml.safe_load(open(ruta, encoding="utf-8"))
+        nombres = [n.split()[-1] for n in re.findall(r"\b[A-ZÁÉÍÓÚ][a-záéíóúñ]+(?: [A-ZÁÉÍÓÚ][a-záéíóúñ]+)+", ep.get("titulo", ""))]
+        con_gente = [e["id"] for e in ep["escenas"] if e.get("personas") or e.get("personajes")
+                     or (e.get("imagen") or {}).get("commons")]
+        todas = [e["id"] for e in ep["escenas"]]
+    except Exception:  # noqa: BLE001
+        con_gente, todas, nombres = [], [], []
+    partes = ["### 📷 Subir tus fotos (o archivos) desde GitHub",
+              (f"**Link directo:** {link}" if link else "Tocá **View it on GitHub** al pie de este mail."),
+              "",
+              "1. Abrí el link: te lleva al cuadro de comentario de este aviso (si te lo pide, iniciá sesión en GitHub).",
+              "2. Guardá cada foto con el **nombre de la escena** donde va (por ejemplo `g_cerco.jpg`).",
+              "3. **Arrastrá todas las fotos juntas** al cuadro (o tocá el ícono 📎 de abajo y elegilas). Esperá a que "
+              "terminen de subirse: aparece una línea `![nombre](...)` por cada una.",
+              "4. Si querés, escribí `aprobar` en el mismo comentario. Tocá el botón verde **Comment**.",
+              "",
+              "El sistema te contesta en qué escena puso cada foto: va entera, sin recortar caras, en lugar de la "
+              "imagen generada. Las que no tengan foto tuya salen generadas. Las fotos de diarios o de la web tienen "
+              "dueño: usarlas es decisión tuya.",
+              "",
+              "**Otras cosas que podés hacer en ese mismo cuadro:** arrastrar un `.txt` con tu versión del guion (cuenta "
+              "como `guion:`), o pegar un texto largo (notas de un documental, una transcripción) debajo de una línea "
+              "`fuente:`. Por mail se puede responder todo menos los archivos: GitHub no recibe adjuntos por correo."]
+    if con_gente:
+        partes += ["", "**Escenas con personas o lugares reales:** " + ", ".join(f"`{x}`" for x in con_gente)]
+    if todas:
+        partes += ["", "<details><summary>Todas las escenas</summary>\n\n" + ", ".join(f"`{x}`" for x in todas) +
+                   "\n\n</details>"]
+    return "\n".join(partes)
+
+
 def enviar_guion(ruta: str, md: str, origen: int) -> str:
     commit([os.path.dirname(ruta)], f"Guion para aprobar: {ruta}")
-    cuerpo = f"@{DUENO} {md}\n\n---\n{AYUDA_GUION}\n\n<!--EPISODIO:{ruta}-->"
+    cuerpo = (f"@{DUENO} {md}\n\n---\n{AYUDA_GUION}\n\n{seccion_github(ruta, proximo_numero())}"
+              f"\n\n<!--EPISODIO:{ruta}-->")
     url = nuevo_aviso(f"📝 Aprobar guion: {os.path.basename(os.path.dirname(ruta))}", cuerpo, "guion")
     comentar(origen, f"Listo, el guion está para aprobar acá: {url}")
     return url
@@ -224,6 +327,14 @@ def main() -> None:
             if not ruta:
                 comentar(numero, "No encuentro el archivo del episodio en este aviso.")
                 return
+            fotos = fotos_del_comentario(evento["comment"]["body"], ruta)
+            if fotos is not None:
+                commit([os.path.join(os.path.dirname(ruta), "fotos")], "Fotos del dueño para el episodio")
+                comentar(numero, fotos)
+                if not re.search(r"^\s*(aprobar|aprobado|apruebo|ok|dale|seguir|cambios?:|guion:|guión:)", orden, re.M):
+                    return
+                orden = re.sub(r"(?s)^.*?(?=^\s*(aprobar|aprobado|apruebo|ok|dale|seguir|cambios?:|guion:|guión:))", "",
+                               orden, count=1, flags=re.M)
             if orden.startswith("guion:") or orden.startswith("guión:"):
                 comentar(numero, "Recibido ✅ Optimizo tu versión: verifico los datos con las fuentes y corrijo solo "
                                  "lo necesario, sin cambiar tu estilo. Te la devuelvo por mail para aprobar.")
@@ -235,7 +346,8 @@ def main() -> None:
                                          "Reemplazá toda la narración por este texto del dueño, respetándolo casi "
                                          "literal, y rearmá la pauta: " + texto.split(":", 1)[1])
                 commit([os.path.dirname(ruta)], "Guion corregido por el dueño")
-                comentar(numero, f"@{DUENO} Tu versión, optimizada:\n\n{md}\n\n---\n{AYUDA_GUION}")
+                comentar(numero, f"@{DUENO} Tu versión, optimizada:\n\n{md}\n\n---\n{AYUDA_GUION}\n\n"
+                                 f"{seccion_github(ruta, numero)}")
             elif "video" in etiquetas and re.match(r"^\s*portadas?\b", orden):
                 numeros = sorted(set(re.findall(r"\b([123])\b", orden)))
                 tag = dato_oculto(cuerpo_issue, "TAG")
@@ -280,7 +392,8 @@ def main() -> None:
                     producir(ruta)
                     comentar(numero, f"Cambios aplicados y producción relanzada.\n\n{md}")
                 else:
-                    comentar(numero, f"@{DUENO} Versión nueva:\n\n{md}\n\n---\n{AYUDA_GUION}")
+                    comentar(numero, f"@{DUENO} Versión nueva:\n\n{md}\n\n---\n{AYUDA_GUION}\n\n"
+                                     f"{seccion_github(ruta, numero)}")
             else:
                 comentar(numero, "No entendí la respuesta. " + AYUDA_GUION)
     except Exception as e:  # noqa: BLE001
