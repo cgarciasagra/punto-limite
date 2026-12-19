@@ -81,7 +81,11 @@ def limpiar(texto: str) -> str:
     """Saca la parte citada de un mail de respuesta."""
     lineas = []
     for l in texto.replace("\r", "").split("\n"):
-        if l.startswith(">") or re.match(r"^(El|On) .+(escribió|wrote):\s*$", l.strip()) or l.strip() == "--":
+        t = l.strip()
+        # la cita del mail ("El vie, 18 dic 2026, 23:37, ... escribió:", a veces en dos líneas), la firma
+        # ("--") o un pie agregado ("---")
+        if l.startswith(">") or re.match(r"^(El|On) .+(escribió|wrote):\s*$", t) or t in ("--", "---") or \
+                re.match(r"^(El|On) \w{3}.*\d{4}", t) or t in ("escribió:", "wrote:"):
             break
         lineas.append(l)
     return "\n".join(lineas).strip()
