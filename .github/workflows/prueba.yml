@@ -93,6 +93,7 @@ jobs:
         with:
           path: |
             salida/*.jpg
+            !salida/control_*.jpg
             salida/*.png
             salida/*.origen
             salida/*.credito
