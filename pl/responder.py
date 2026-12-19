@@ -78,9 +78,6 @@ def fotos_del_comentario(cuerpo: str, ruta_ep: str) -> str | None:
     """Fotos que el dueño arrastró al comentario en GitHub. Cada una va a la escena que dice el nombre del archivo
     (g_cerco.jpg → escena g_cerco) o la línea `foto g_cerco:` que tenga arriba. Devuelve el mensaje para el dueño,
     o None si el comentario no trae fotos."""
-    import requests
-    import yaml
-    from PIL import Image
     halladas = []
     for m in IMAGEN_MD.finditer(cuerpo or ""):
         alt, url = (m.group(1), m.group(2)) if m.group(2) else ((m.group(3), m.group(4)) if m.group(4)
@@ -90,6 +87,9 @@ def fotos_del_comentario(cuerpo: str, ruta_ep: str) -> str | None:
         halladas.append(((pedido.group(1) if pedido else os.path.splitext(alt or "")[0]).strip().lower(), url))
     if not halladas:
         return None
+    import requests
+    import yaml
+    from PIL import Image
     ep = yaml.safe_load(open(ruta_ep, encoding="utf-8"))
     ids = {e["id"].lower(): e["id"] for e in ep["escenas"]}
     carpeta = os.path.join(os.path.dirname(ruta_ep), "fotos")
