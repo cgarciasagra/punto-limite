@@ -227,6 +227,9 @@ def informe_uso() -> str:
 def buscar_en_google(pregunta: str, maximo: int = 8) -> list[str]:
     """Búsqueda web con Gemini (herramienta google_search). Devuelve los links de las páginas que usó.
     Solo con la clave principal; si no hay servicio o se agotó el cupo, devuelve [] y se sigue sin esto."""
+    links = _buscar_con_groq(pregunta, maximo)
+    if links:
+        return links
     cl = claves("gemini")
     if not cl:
         return []
@@ -243,6 +246,36 @@ def buscar_en_google(pregunta: str, maximo: int = 8) -> list[str]:
             links = [c["web"]["uri"] for c in meta.get("groundingChunks", []) if c.get("web", {}).get("uri")]
             USO.append({"tarea": "búsqueda web de fuentes", "servicio": "gemini", "modelo": modelo, "segundos": 0})
             return list(dict.fromkeys(links))[:maximo]
+        except Exception as e:  # noqa: BLE001
+            print(f"  búsqueda web ({modelo}): {e}")
+    return []
+
+
+def _buscar_con_groq(pregunta: str, maximo: int) -> list[str]:
+    """Groq Compound: modelo con búsqueda web incluida (cupo gratis). Devuelve los links que encontró."""
+    cl = claves("groq")
+    if not cl:
+        return []
+    for modelo in ("groq/compound", "groq/compound-mini"):
+        try:
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
+                              headers={"Authorization": f"Bearer {cl[0]}"},
+                              json={"model": modelo, "messages": [{"role": "user", "content": pregunta +
+                                    " Al final, listá los links (URL completas) de las notas que usaste, uno por línea."}]})
+            if r.status_code != 200:
+                print(f"  búsqueda web ({modelo}): HTTP {r.status_code} {r.text[:120]}")
+                continue
+            msg = r.json()["choices"][0]["message"]
+            texto = msg.get("content") or ""
+            for t in msg.get("executed_tools") or []:
+                for res in ((t.get("search_results") or {}).get("results") or []):
+                    texto += "\n" + (res.get("url") or "")
+            links = [u.rstrip(").,]>*") for u in re.findall(r"https?://[^\s)\]>\"']+", texto)]
+            links = [u for u in dict.fromkeys(links) if not re.search(r"youtube|youtu\.be|netflix|facebook|instagram|"
+                                                                      r"tiktok|twitter|x\.com", u)]
+            USO.append({"tarea": "búsqueda web de fuentes", "servicio": "groq", "modelo": modelo, "segundos": 0})
+            if links:
+                return links[:maximo]
         except Exception as e:  # noqa: BLE001
             print(f"  búsqueda web ({modelo}): {e}")
     return []
