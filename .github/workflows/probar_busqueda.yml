@@ -18,10 +18,17 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           python - <<'PY'
-          from pl import guionista
-          links = guionista.prensa("Robo al Banco Río de Acassuso, el robo del siglo, 2006")
-          print("LINKS", len(links))
-          for u in links: print(" ", u[:120])
-          f = guionista.investigar(["Robo al Banco Río de Acassuso"], [])
-          for u, t in f: print("FUENTE", u[:90], len(t))
+          import os, requests, json
+          from pl import ia
+          r = requests.get("https://api.groq.com/openai/v1/models", headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"]})
+          print("GROQ", [m["id"] for m in r.json().get("data", [])])
+          m = ia.modelos_de("gemini")[0]
+          r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                            json={"contents": [{"parts": [{"text": "robo banco rio acassuso"}]}], "tools": [{"google_search": {}}]})
+          print("GEMINI", m, r.status_code, r.text[:600])
+          r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{m}:generateContent",
+                            headers={"x-goog-api-key": os.environ["GEMINI_API_KEY"]},
+                            json={"contents": [{"parts": [{"text": "hola"}]}]})
+          print("GEMINI sin busqueda", r.status_code, r.text[:200])
           PY
