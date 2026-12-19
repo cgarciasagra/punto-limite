@@ -18,12 +18,10 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         run: |
           python - <<'PY'
-          import os, requests, json
-          r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
-                            headers={"Authorization": "Bearer " + os.environ["GROQ_API_KEY"]},
-                            json={"model": "openai/gpt-oss-120b", "tools": [{"type": "browser_search"}],
-                                  "messages": [{"role": "user", "content": "Buscá notas periodísticas sobre el robo al Banco Río de Acassuso 2006 y listá las URL."}]})
-          print("STATUS", r.status_code)
-          j = r.json()
-          print(json.dumps(j, ensure_ascii=False)[:3000])
+          from pl import guionista
+          links = guionista.prensa("Robo al Banco Río de Acassuso, el robo del siglo, 2006")
+          print("LINKS", len(links))
+          for u in links: print("  LINK", u[:140])
+          f = guionista.investigar(["Robo al Banco Río de Acassuso"], [])
+          for u, t in f: print("FUENTE", u[:100], len(t))
           PY

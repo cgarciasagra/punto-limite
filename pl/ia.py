@@ -252,21 +252,23 @@ def buscar_en_google(pregunta: str, maximo: int = 8) -> list[str]:
 
 
 def _buscar_con_groq(pregunta: str, maximo: int) -> list[str]:
-    """Groq Compound: modelo con búsqueda web incluida (cupo gratis). Devuelve los links que encontró."""
+    """Groq con su herramienta de búsqueda web (browser_search, cupo gratis). Devuelve los links que encontró."""
     cl = claves("groq")
     if not cl:
         return []
-    for modelo in ("groq/compound", "groq/compound-mini"):
+    for modelo in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
         try:
             r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
                               headers={"Authorization": f"Bearer {cl[0]}"},
-                              json={"model": modelo, "messages": [{"role": "user", "content": pregunta +
+                              json={"model": modelo, "tools": [{"type": "browser_search"}],
+                                    "messages": [{"role": "user", "content": pregunta +
                                     " Al final, listá los links (URL completas) de las notas que usaste, uno por línea."}]})
             if r.status_code != 200:
                 print(f"  búsqueda web ({modelo}): HTTP {r.status_code} {r.text[:120]}")
                 continue
             msg = r.json()["choices"][0]["message"]
-            texto = msg.get("content") or ""
+            texto = (msg.get("content") or "") + "\n" + (msg.get("reasoning") or "")
+            texto += "\n" + json.dumps(msg.get("executed_tools") or [], ensure_ascii=False)
             for t in msg.get("executed_tools") or []:
                 for res in ((t.get("search_results") or {}).get("results") or []):
                     texto += "\n" + (res.get("url") or "")
