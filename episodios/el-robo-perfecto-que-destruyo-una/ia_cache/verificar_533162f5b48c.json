@@ -1,0 +1,364 @@
+{
+ "datos": [
+  {
+   "escena": "g_cerco",
+   "afirmacion": "El 13 de enero de 2006, más de doscientos efectivos de la policía bonaerense rodearon la sucursal del Banco Río en Acassuso.",
+   "estado": "confirmado",
+   "evidencia": "Así, los asaltantes burlaron a los 200 efectivos de la policía bonaerense que rodeaban el banco.",
+   "fuente": "https://www.lanacion.com.ar/seguridad/adn-del-crimen-el-robo-del-siglo-solo-dejo-un-camino-de-victimas-inocentes-nid09072022",
+   "correccion": null
+  },
+  {
+   "escena": "g_cerco",
+   "afirmacion": "Los accesos estaban sellados y los francotiradores apuntaban a cada ventanal.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes solo indican que había apostados francotiradores en las afueras, pero no mencionan accesos sellados ni que apuntaran a cada ventanal."
+  },
+  {
+   "escena": "g_rehenes",
+   "afirmacion": "En el interior, veintitrés rehenes permanecían retenidos en el vestíbulo.",
+   "estado": "dudoso",
+   "evidencia": "El establecimiento se encontraba con 23 rehenes en total.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "Eran 23 rehenes en total dentro del establecimiento, pero las fuentes no precisan que estuvieran en el vestíbulo (uno estaba en la garita del subsuelo)."
+  },
+  {
+   "escena": "g_rehenes",
+   "afirmacion": "Durante casi cinco horas los asaltantes pidieron pizzas calientes para alimentar a los cautivos.",
+   "estado": "contradicho",
+   "evidencia": "pidió comida y bebida, ya que se encontraban acorralados y sentían que no iban a comer por mucho tiempo después de entregarse",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "Pidieron comida y bebida argumentando que ellos mismos no comerían por mucho tiempo tras entregarse, no específicamente pizzas calientes para los cautivos."
+  },
+  {
+   "escena": "g_asalto",
+   "afirmacion": "A las diecinueve horas, las fuerzas especiales del Grupo Halcón detonaron los accesos y coparon el edificio con armas largas y visores nocturnos.",
+   "estado": "dudoso",
+   "evidencia": "Cerca de las 19... dio pie a que la División Especial de Seguridad Halcón ingresara al establecimiento",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "El Grupo Halcón ingresó cerca de las 19, pero las fuentes no mencionan que hayan detonado los accesos ni el uso de visores nocturnos."
+  },
+  {
+   "escena": "g_boveda",
+   "afirmacion": "Los ladrones se esfumaron junto a 19 millones de dólares en efectivo y alhajas.",
+   "estado": "confirmado",
+   "evidencia": "los delincuentes se apoderaron de un botín estimado en U$S19.000.000, luego de saquear 145 cajas de seguridad.",
+   "fuente": "https://www.lanacion.com.ar/seguridad/a-14-anos-del-robo-del-siglo-nid2323410",
+   "correccion": null
+  },
+  {
+   "escena": "g_boveda",
+   "afirmacion": "Dejaron atrás ciento cuarenta y cinco cajas de seguridad reventadas y una nota burlona en verso.",
+   "estado": "dudoso",
+   "evidencia": "saquear 145 cajas de seguridad de la entidad situada en Perú y Avenida del Libertador.",
+   "fuente": "https://www.lanacion.com.ar/seguridad/el-cerebro-sombras-del-robo-del-siglo-nid2244342",
+   "correccion": "Algunas fuentes citan 145 cajas saqueadas mientras que otras mencionan 143."
+  },
+  {
+   "escena": "c_araujo_idea",
+   "afirmacion": "En septiembre de 2004, a los 36 años, Fernando Araujo comenzó a diagramar el plan; era artista plástico y profesor de artes marciales en la zona norte bonaerense.",
+   "estado": "confirmado",
+   "evidencia": "En septiembre del año 2004, Fernando Araujo, oriundo de San Isidro, artista plástico, profesor de karate y jiu-jitsu-brasileño de 36 años, empezó a idear",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_araujo_calle",
+   "afirmacion": "Araujo eligió la sucursal del Banco Río en la intersección de Perú y Avenida del Libertador, enfocándose en los desagües pluviales.",
+   "estado": "confirmado",
+   "evidencia": "Allí se encontró con el Banco Río, ubicado en la Avenida del Libertador y calle Perú... al investigar y encontrar un desaguadero",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_araujo_bolster",
+   "afirmacion": "Convocó a Sebastián García Bolster, técnico mecánico y especialista en náutica con quien compartió aulas en la escuela técnica de San Isidro.",
+   "estado": "confirmado",
+   "evidencia": "Con Araujo, un excompañero suyo de la Escuela de Educación Técnica (ENET) N° 1, de San Isidro... García Bolster tenía un negocio de venta de equipos náuticos",
+   "fuente": "https://www.lanacion.com.ar/seguridad/el-cerebro-sombras-del-robo-del-siglo-nid2244342",
+   "correccion": null
+  },
+  {
+   "escena": "c_medicion_desague",
+   "afirmacion": "Midieron distancias entre alcantarillas con cintas métricas y plomadas en el aliviador que desemboca en el Río de la Plata.",
+   "estado": "confirmado",
+   "evidencia": "Cualquiera lo pudo hacer, con el metro y la plomada... Araujo y Bolster midieron las cuadras con metros en cada tapa de alcantarilla",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_cerebro_sombras",
+   "afirmacion": "La investigación judicial detectó el rol de un delincuente apodado El Enano, veterano ladrón recibido de abogado en la cárcel de Villa Devoto.",
+   "estado": "confirmado",
+   "evidencia": "Este exladrón de bancos y blindados, recibido de abogado en el Centro Universitario de la cárcel de Villa Devoto... fue el verdadero cerebro",
+   "fuente": "https://www.lanacion.com.ar/seguridad/el-cerebro-sombras-del-robo-del-siglo-nid2244342",
+   "correccion": null
+  },
+  {
+   "escena": "c_suman_ladrones",
+   "afirmacion": "Se sumaron Alberto Beto de la Torre y el uruguayo Luis Mario Vitette Sellanes, experto en asaltar departamentos.",
+   "estado": "confirmado",
+   "evidencia": "El Doc integró a Alberto de la Torre, y también a Luis Mario Vitette Sellanes, un delincuente oriundo de Uruguay... modalidad “hombre araña”... asaltar tres departamentos",
+   "fuente": "https://www.lanacion.com.ar/seguridad/adn-del-crimen-el-robo-del-siglo-solo-dejo-un-camino-de-victimas-inocentes-nid09072022",
+   "correccion": null
+  },
+  {
+   "escena": "c_version_siete",
+   "afirmacion": "Según relató Vitette años después en prisión, el grupo operativo estuvo compuesto por siete hombres y dos nunca fueron identificados.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes no mencionan esta declaración de Vitette sobre siete hombres ni sobre dos miembros jamás identificados."
+  },
+  {
+   "escena": "c_canon_power",
+   "afirmacion": "Fabricaron una herramienta hidráulica llamada Cañón Power, descripta por Vitette como un pistón neumático telescópico de doble percusión sin detonaciones sísmicas.",
+   "estado": "dudoso",
+   "evidencia": "También fabricaron una herramienta hidráulica para abrir las cajas de seguridad del banco al que llamaron «Cañón Power».",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "Se confirma la creación de la herramienta hidráulica «Cañón Power», pero la descripción técnica detallada atribuida a Vitette carece de fuente."
+  },
+  {
+   "escena": "c_kombi_escape",
+   "afirmacion": "Adquirieron botes de goma y una furgoneta Volkswagen Kombi conducida por Julián Zalloecheverría, El Paisa.",
+   "estado": "confirmado",
+   "evidencia": "Compraron una furgoneta Volkswagen Kombi T1.5 modificada... Julián Zalloechevarría, alias El Paisa, sería el encargado de manejar la furgoneta.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "c_kombi_escape",
+   "afirmacion": "A la furgoneta le cortaron un orificio en el suelo de chapa para subir las bolsas directamente desde la boca de tormenta.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "La fuente solo señala que la furgoneta estaba modificada y que cargaron las bolsas saliendo por una alcantarilla, sin detallar el orificio en el suelo."
+  },
+  {
+   "escena": "c_armas_juguete",
+   "afirmacion": "Araujo impuso no portar armas de fuego operativas y usar réplicas de plástico para evitar homicidios y la figura de robo agravado.",
+   "estado": "dudoso",
+   "evidencia": "compraron herramientas, equipos de buceo, botes, armas de juguetes... eran de juguete y fueron dejadas en el banco",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "Las fuentes confirman el uso de armas de juguete dejadas en el banco, pero no detallan que haya sido una imposición explícita de Araujo con esa fundamentación jurídica."
+  },
+  {
+   "escena": "g_teatro_banco",
+   "afirmacion": "A las 12:20 del 13 de enero de 2006 ingresó la banda; Alberto de la Torre vestía guardapolvo médico y peluca, y Vitette Sellanes traje gris.",
+   "estado": "contradicho",
+   "evidencia": "ingresaron al Banco Río dos personas, uno vestido con un traje gris y otro con un delantal y una peluca, eran El Doc y Alberto de la Torre.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "A las 12:20 ingresaron De la Torre (con delantal y peluca) y El Doc (de traje gris). Vitette ingresó minutos después, a las 12:38, aunque luego actuó como el hombre del traje gris."
+  },
+  {
+   "escena": "g_vitette_sileo",
+   "afirmacion": "Vitette asumió la negociación directa con el oficial Miguel Sileo haciéndose llamar Walter.",
+   "estado": "confirmado",
+   "evidencia": "Walter, como se hacía llamar Vitette Sellanes... Miguel Sileo fue el encargado de la negociación de parte de la Policía Federal Argentina con Vitette.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_version_monedas",
+   "afirmacion": "Vitette se ponía monedas en la boca para deformar la voz, estudió manuales de toma de rehenes y atendió llamados de familiares.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes solo mencionan que tomó clases de teatro antes del robo, sin aludir a monedas en la boca, manuales ni atender a familiares."
+  },
+  {
+   "escena": "g_araujo_radio",
+   "afirmacion": "Araujo monitoreaba la frecuencia policial con un aparato de radio, supo de los francotiradores y liberó a un empleado de seguridad y a una embarazada.",
+   "estado": "confirmado",
+   "evidencia": "Araujo escuchaba una conversación intervenida del Grupo Halcón vía un walkie-talkie... apostados francotiradores... Walter Serrano, empleado de seguridad... clienta... embarazada.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_rehenes_contraste",
+   "afirmacion": "En el juicio las víctimas relataron el terror vivido, culatazos de armas y secuelas que requirieron terapia.",
+   "estado": "confirmado",
+   "evidencia": "recordó que le apoyaron “la culata de un arma”... debieron realizar terapia para atravesar la crisis producto de su experiencia",
+   "fuente": "https://www.lanacion.com.ar/seguridad/adn-del-crimen-el-robo-del-siglo-solo-dejo-un-camino-de-victimas-inocentes-nid09072022",
+   "correccion": null
+  },
+  {
+   "escena": "g_boveda_saqueo",
+   "afirmacion": "García Bolster accionaba el pistón hidráulico abriendo cajas hasta romperse en la número 140.",
+   "estado": "contradicho",
+   "evidencia": "Bolster, el cual se encontraba en el pozo subterráneo que habían cavado... García Bolster a bordo de dos gomones",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "García Bolster se encontraba esperando en el pozo/desagüe pluvial con los gomones, no accionando el pistón en la bóveda, y no hay registro de que la máquina se rompiera en la caja 140."
+  },
+  {
+   "escena": "g_pedido_pizzas",
+   "afirmacion": "A las 16:30 Vitette pidió comida y bebida con la excusa de entregarse tras comer.",
+   "estado": "confirmado",
+   "evidencia": "A las 16:30, Vitette se comunicó con Sileo para pedirle que les enviaran comida y bebida, ya que... sentían que no iban a comer... después de entregarse",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_escape_pluvial",
+   "afirmacion": "Los ladrones escaparon antes de las 17:00 en dos botes con motor recorriendo 14 cuadras por el desagüe.",
+   "estado": "confirmado",
+   "evidencia": "se fugaron del banco antes de las 17:00... bolsas con dinero en dos botes con un motor... Tres Sargentos y Libertad, a 14 cuadras",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_trampa_cazabobos",
+   "afirmacion": "En Tres Sargentos y Libertad subieron las bolsas a la camioneta y dejaron en el túnel una bomba cazabobos falsa que demoró dos horas a los peritos de explosivos.",
+   "estado": "confirmado",
+   "evidencia": "Tres Sargentos y Libertad... saliendo por una alcantarilla... En el túnel, una bomba cazabobos detuvo a los agentes. Dos horas más tarde, la Brigada de Explosivos comprobó que era falsa.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_reparto_garaje",
+   "afirmacion": "Llevaron una máquina de contar billetes que se mojó en el túnel, obligándolos a contar fajos a mano.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "No se menciona en las fuentes la existencia de una máquina contadora de billetes averiada por agua."
+  },
+  {
+   "escena": "g_error_ditullio",
+   "afirmacion": "Alicia Di Tullio delató a su esposo Alberto de la Torre al enterarse de que planeaba irse con otra mujer.",
+   "estado": "confirmado",
+   "evidencia": "quien como su esposo estaba a punto de abandonarla para irse con otra lo denunció.",
+   "fuente": "https://www.lanacion.com.ar/seguridad/robo-del-siglo-gasto-cinco-veces-parte-vitette-sellanes-nid1862083/",
+   "correccion": null
+  },
+  {
+   "escena": "g_medalla_traicion",
+   "afirmacion": "De la Torre regaló a su mujer una medalla de oro sustraída de una caja que llevaba grabado 'para la abuela'.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes provistas no mencionan el obsequio de dicha medalla grabada."
+  },
+  {
+   "escena": "g_denuncia_fiscalia",
+   "afirmacion": "Di Tullio exigió trescientos mil dólares para no delatar a los miembros de la banda.",
+   "estado": "confirmado",
+   "evidencia": "este le comentó a Vitette que di Tullio quería U$S 300 mil para no delatar a los ladrones.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_captura_delatorre",
+   "afirmacion": "En la vivienda de De la Torre secuestraron setecientos mil dólares, 54 monedas antiguas y 33 relojes de lujo.",
+   "estado": "confirmado",
+   "evidencia": "le encontraron en su casa 700.000 dólares, 54 monedas antiguas y 33 relojes de lujo",
+   "fuente": "https://www.lanacion.com.ar/seguridad/robo-del-siglo-gasto-cinco-veces-parte-vitette-sellanes-nid1862083/",
+   "correccion": null
+  },
+  {
+   "escena": "g_detencion_bolster",
+   "afirmacion": "García Bolster fue arrestado en Villa Gesell, no le hallaron dinero y confesó inmediatamente.",
+   "estado": "confirmado",
+   "evidencia": "Sebastián García Bolster fue detenido en Villa Gesell; este inmediatamente confesó... no encontraron ningún monto de dinero.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_captura_araujo",
+   "afirmacion": "Araujo fue hallado durmiendo en una carpa en San Juan con cuerpos de su expediente penal, aduciendo un retiro espiritual.",
+   "estado": "confirmado",
+   "evidencia": "encontrándose en las sierras de San Juan, recibió el expediente... durmiendo... Araujo, comentó que un retiro espiritual.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_araujo_entrega",
+   "afirmacion": "Al ser descubierto por la Gendarmería, Araujo dijo: 'no pierdan tiempo, yo soy Fernando Araujo'.",
+   "estado": "confirmado",
+   "evidencia": "los interrumpió diciéndoles «no pierdan tiempo, yo soy Fernando Araujo».",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_vitette_uruguay",
+   "afirmacion": "Vitette patentó una cupé deportiva comprada al contado en Montevideo cinco días después del robo y luego cayó al regresar a Buenos Aires.",
+   "estado": "dudoso",
+   "evidencia": "acordó un juicio abreviado con la justicia argentina, por lo que se entregó en Buenos Aires",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": "La compra y patentamiento de la cupé deportiva no figura en las fuentes. Además, una fuente indica que Vitette acordó un juicio abreviado y se entregó en Buenos Aires."
+  },
+  {
+   "escena": "g_enano_abogado",
+   "afirmacion": "El hombre de chomba rosa grabado por las cámaras no fue detenido ni citado, y los jueces rechazaron los pedidos de captura.",
+   "estado": "confirmado",
+   "evidencia": "vestido con una chomba rosa... nunca fue procesado ni detenido... ni siquiera lo citó a indagatoria y rechazó los reiterados pedidos de capturas",
+   "fuente": "https://www.lanacion.com.ar/seguridad/el-cerebro-sombras-del-robo-del-siglo-nid2244342",
+   "correccion": null
+  },
+  {
+   "escena": "g_juicio_inicio",
+   "afirmacion": "El 15 de febrero de 2010 inició el juicio oral en San Isidro contra De la Torre, Araujo, Zalloecheverría y García Bolster.",
+   "estado": "confirmado",
+   "evidencia": "El 15 de febrero de 2010, cuatro años después del hecho, comenzó el juicio a los detenidos: Rubén Alberto De la Torre... Fernando Araujo... Sebastián García Bolster y Julián Zalloecheverría",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_peritaje_armas",
+   "afirmacion": "Las armas halladas en el banco eran réplicas de plástico no aptas para el disparo.",
+   "estado": "confirmado",
+   "evidencia": "las que se encontraron con coincidencia, eran de juguete y fueron dejadas en el banco al momento de la fuga.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_condenas_mayo",
+   "afirmacion": "En mayo de 2010 se dictaron penas de 15 años para De la Torre, 14 para Araujo, 10 para Zalloecheverría y 9 para García Bolster.",
+   "estado": "confirmado",
+   "evidencia": "Alberto «Beto» de la Torre fue condenado a 15 años de prisión; Fernando Araujo, a 14; José Julián «El paisa» Zalloecheverría, a 10; y Sebastián García Bolster «El Ingeniero», a 9",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_reduccion_casacion",
+   "afirmacion": "Casación redujo las penas y hacia mediados de 2014 todos los condenados del juicio oral habían salido en libertad.",
+   "estado": "confirmado",
+   "evidencia": "penas fueron reducidas por casación penal y ya a mediados del año 2014, todos los imputados habían recuperado la libertad.",
+   "fuente": "https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso",
+   "correccion": null
+  },
+  {
+   "escena": "g_vitette_extranamiento",
+   "afirmacion": "Vitette acordó un juicio abreviado con pena unificada de 21 años y medio y fue expulsado a Uruguay bajo la ley de extrañamiento en 2013.",
+   "estado": "confirmado",
+   "evidencia": "pena única de 21 años y medio... Vitette Sellanes fue beneficiado con la denominada ley de extrañamiento... En 2013, Vitette regresó a Uruguay",
+   "fuente": "https://www.lanacion.com.ar/seguridad/adn-del-crimen-el-robo-del-siglo-solo-dejo-un-camino-de-victimas-inocentes-nid09072022",
+   "correccion": null
+  },
+  {
+   "escena": "g_vitette_uruguay_joyeria",
+   "afirmacion": "Vitette abrió una joyería en Uruguay, interactúa en redes sociales y aseguró haber gastado cinco veces su botín.",
+   "estado": "confirmado",
+   "evidencia": "retiradísimo, jugando con las redes sociales. Trabajo todos los días (tiene una joyería)... Ya me gasté cinco veces el botín del Banco Río.",
+   "fuente": "https://www.lanacion.com.ar/seguridad/robo-del-siglo-gasto-cinco-veces-parte-vitette-sellanes-nid1862083/",
+   "correccion": null
+  },
+  {
+   "escena": "g_victimas_impacto",
+   "afirmacion": "El juez Ortolani destacó la pérdida de joyas familiares de cuatro generaciones, ahorros para cáncer y el fallecimiento de un jubilado tras el shock.",
+   "estado": "confirmado",
+   "evidencia": "desaparición de joyas de familia de cuarta generación... tratamiento contra el cáncer... Silvana Miriam Lacampagne relacionó de manera directa el fallecimiento de su padre, jubilado",
+   "fuente": "https://www.lanacion.com.ar/seguridad/adn-del-crimen-el-robo-del-siglo-solo-dejo-un-camino-de-victimas-inocentes-nid09072022",
+   "correccion": null
+  },
+  {
+   "escena": "g_cierre_cifras",
+   "afirmacion": "De 19 millones de dólares se recuperaron solo 1.172.000 dólares más vehículos; 17.828.000 siguen sin aparecer y ningún autor está preso.",
+   "estado": "confirmado",
+   "evidencia": "recuperó U$S 1.172.000... cuatro automóviles... nada se sabe qué pasó con los U$S 17.828.000... ninguno de los cuatro condenados sigue preso.",
+   "fuente": "https://www.lanacion.com.ar/seguridad/a-14-anos-del-robo-del-siglo-nid2323410",
+   "correccion": null
+  }
+ ]
+}

@@ -6,109 +6,145 @@ así el sistema sabe qué imagen y qué dato en pantalla va con cada parte.
 Para devolverlo, respondé el mail con:  guion:  y pegá todo este texto.
 
 
-===== EL BANCO VACÍO =====
+===== EL CERCO SOBRE EL VACÍO =====
 
 [g_cerco]
-El trece de enero de dos mil seis, más de doscientos policías cercaron el Banco Río de Acassuso.
+El trece de enero de dos mil seis, más de doscientos efectivos de la policía bonaerense rodearon la sucursal del Banco Río en Acassuso. Los accesos estaban sellados y los francotiradores apuntaban a cada ventanal.
 
 [g_rehenes]
-Adentro, veintitrés rehenes aguardaban un desenlace trágico mientras una banda negociaba con calma insólita.
+En el interior, veintitrés rehenes permanecían retenidos en el vestíbulo. Durante casi cinco horas, los asaltantes entablaron una negociación serena y pidieron pizzas calientes para alimentar a los cautivos.
 
 [g_asalto]
-Siete horas después, el Grupo Halcón reventó las puertas blindadas con arietes y granadas de aturdimiento.
+A las diecinueve horas, las fuerzas especiales del Grupo Halcón detonaron los accesos y coparon el edificio con armas largas y visores nocturnos.
 
 [g_boveda]
-Pero en el edificio no quedaba nadie. Ni un rehén herido, ni un tirador: solo ciento cuarenta y tres cajas de seguridad destrozadas y una nota burlona en rima.
+Pero adentro no quedaba nadie. Los ladrones se habían esfumado junto a diecinueve millones de dólares en efectivo y alhajas, dejando atrás ciento cuarenta y cinco cajas de seguridad reventadas y una nota burlona en verso.
 
-[g_escape]
-Doscientos efectivos en la superficie, cero detenidos. ¿Cómo escaparon siete hombres cargados de dinero a través de un cerco impenetrable?
+[g_escape_pregunta]
+Doscientos agentes cercando la manzana y cero capturas en el lugar. ¿Cómo logró evaporarse una banda cargando cientos de kilos de botín por debajo de un cerco policial impenetrable?
 
 
-===== LA INGENIERÍA DEL TÚNEL =====
+===== LA INGENIERÍA DEL SUBSUELO =====
+
+[c_araujo_idea]
+En septiembre de dos mil cuatro, dieciséis meses antes del atraco, Fernando Araujo comenzó a diagramar el plan. Tenía treinta y seis años, era artista plástico y profesor de artes marciales en la zona norte bonaerense.
 
 [c_araujo_calle]
-En septiembre de dos mil cuatro, dieciséis meses antes del asalto, Fernando Araujo pasaba horas frente a la sucursal bancaria de San Isidro. No observaba las cámaras ni el blindaje de las puertas. Su obsesión estaba fija contra el asfalto: la proximidad exacta de la red pluvial.
+Araujo eligió la sucursal del Banco Río en la intersección de Perú y Avenida del Libertador. Su foco no apuntaba a los blindajes de las puertas principales, sino a los desagües pluviales que pasaban bajo el asfalto.
 
 [c_araujo_bolster]
-A diez cuadras del edificio, Araujo descubrió la entrada a un conducto aliviador. Para perforar el hormigón desde las cloacas convocó a Sebastián García Bolster, un técnico mecánico meticuloso capaz de resolver cualquier dilema físico bajo tierra.
+Para perforar la tierra y calcular las pendientes convocó a Sebastián García Bolster, un técnico mecánico y especialista en náutica con quien había compartido aulas en la escuela técnica de San Isidro.
 
 [c_medicion_desague]
-De madrugada, ambos descendían al fango fétido del colector pluvial con linternas y cintas métricas. Medían distancias entre boca y boca de tormenta, trazando un mapa subterráneo para cavar un túnel que impactara justo debajo del tesoro.
+Durante meses descendieron de noche al fango del aliviador pluvial que desembocaba en el Río de la Plata. Con cintas métricas y plomadas midieron las distancias entre alcantarillas hasta fijar el punto exacto bajo el tesoro.
+
+[c_cerebro_sombras]
+La logística exigía capital, vehículos y experiencia carcelaria. La investigación judicial detectó entonces el rol de un delincuente apodado El Enano, un veterano ladrón recibido de abogado en la cárcel de Villa Devoto.
 
 [c_suman_ladrones]
-El proyecto demandaba dinero, vehículos y temple profesional. Araujo reclutó entonces a hombres del crimen organizado: Alberto de la Torre y el uruguayo Luis Mario Vitette Sellanes, dos figuras con prontuario y experiencia carcelaria para ejecutar el golpe.
+A través de esos contactos ingresaron Alberto Beto de la Torre, un asaltante fogueado, y el uruguayo Luis Mario Vitette Sellanes, experto en robos de departamentos y conocido en el hampa como un operador de sangre fría.
+
+[c_version_siete]
+Según relató Vitette años después en prisión, el grupo operativo real estuvo compuesto por siete hombres. Cinco entraron a la sucursal y quedaron registrados por las cámaras, pero dos miembros de la banda jamás pudieron ser identificados por la justicia.
 
 [c_canon_power]
-En su taller, Bolster diseñó una máquina hidráulica artesanal a la que bautizaron Cañón Power. Con ese pistón abrirían las cajas de caudales por pura presión mecánica, sin detonaciones ni alarmas sísmicas.
+En el taller montaron una herramienta hidráulica casera bautizada Cañón Power. Según Vitette, se trataba de un pistón neumático telescópico de doble percusión capaz de descalzar la traba de una caja en escasos segundos sin provocar detonaciones sísmicas.
 
 [c_kombi_escape]
-Compraron botes inflables, trajes de agua y una furgoneta Volkswagen Kombi con el piso perforado. Durante la huida, el vehículo se detendría sobre una alcantarilla exacta para cargar el botín directo desde el subsuelo, invisibles a los ojos de la superficie.
+Adquirieron botes de goma y una furgoneta Volkswagen Kombi conducida por Julián Zalloecheverría, El Paisa. Al vehículo le cortaron un orificio en el suelo de chapa para estacionar exactamente sobre una boca de tormenta y subir las bolsas desde el drenaje.
 
 [c_armas_juguete]
-La banda adoptó una regla insólita impuesta por Araujo: utilizar únicamente réplicas de plástico. Reemplazaron las balas por utilería para neutralizar imputaciones de homicidio y eludir la carátula de robo a mano armada agravado si caían presos.
+Araujo impuso una condición rectora: no portar armas de fuego operativas. Sustituyeron proyectiles y calibres por réplicas de plástico para evitar homicidios accidentales y neutralizar la figura judicial de robo agravado por uso de armas.
 
 [c_pregunta_tension]
-Tenían el conducto secreto y las herramientas listas. Sin embargo, la mayor contradicción del plan seguía abierta: ¿cómo mantendrían a raya a las fuerzas de seguridad durante horas dentro del banco sin disparar un solo tiro?
+El túnel estaba cavado y la maquinaria lista. Pero faltaba resolver el desafío más riesgoso: ¿cómo retener a decenas de rehenes y burlar a doscientos policías durante horas sin efectuar un solo disparo?
 
 
-===== TEATRO EN LA SUCURSAL =====
+===== LA FARSA DEL TRAJE GRIS =====
 
 [g_teatro_banco]
-Pasadas las doce y veinte del trece de enero de dos mil seis, el asalto comenzó sin violencia desmedida. Alberto de la Torre ingresó con un guardapolvo médico blanco, mientras Vitette Sellanes avanzaba vistiendo un impecable traje gris. En pocos minutos redujeron a los guardias y reunieron a veintitrés rehenes en la planta baja.
+A las doce y veinte del viernes trece de enero de dos mil seis, la banda ingresó al Banco Río. Alberto de la Torre vestía un guardapolvo médico blanco y peluca, mientras Vitette Sellanes avanzaba con un traje gris formal y corbata oscura.
 
 [g_vitette_sileo]
-Vitette tomó el teléfono de la garita y asumió la interlocución directa con el negociador policial Miguel Sileo. Fingía ataques de nervios y dudas para consumir minutos, mientras sobre el mostrador descansaban únicamente réplicas de plástico frente a doscientos agentes fuertemente armados.
+Vitette tomó el teléfono y asumió la negociación directa con el oficial Miguel Sileo, del Grupo Halcón. Se identificó como Walter y moduló el ritmo del diálogo para que las fuerzas de seguridad creyeran que controlaban la crisis.
+
+[g_version_monedas]
+Según Vitette, se colocaba monedas en la boca para deformar su timbre vocal y había estudiado manuales de toma de rehenes para fingir desgaste psicológico. Aseguró además que atendió llamados de familiares en los teléfonos secuestrados para calmar la situación exterior.
 
 [g_araujo_radio]
-En un rincón de las oficinas, Fernando Araujo sintonizaba con un receptor portátil la frecuencia operativa del Grupo Halcón. Escuchaba en tiempo real el posicionamiento de los francotiradores externos y ordenó liberar a un vigilador y a una mujer embarazada para fingir debilidad.
+En la planta alta, Araujo monitoreaba la frecuencia radial de la policía con un escáner portátil. Sabía con precisión los movimientos tácticos de los francotiradores y ordenó liberar a un vigilador y a una rehén embarazada para aparentar debilidad en el mando.
 
-[g_boveda_bolster]
-Bajo tierra, la verdadera operación transcurría a contrarreloj. Sebastián García Bolster acoplaba el pistón hidráulico contra las cerraduras blindadas del tesoro. Con un repiqueteo seco y constante, abrieron ciento cuarenta y tres cajas de caudales, embolsando fajos de billetes y joyas hacia el boquete del desagüe.
+[g_rehenes_contraste]
+En sus apariciones públicas, Vitette afirmó que los rehenes estuvieron tranquilos e incluso cantaron un cumpleaños. Sin embargo, en el juicio oral las víctimas declararon el terror que padecieron, los culatazos recibidos y las secuelas psicológicas que perduraron durante años.
+
+[g_boveda_saqueo]
+En el subsuelo, García Bolster accionaba el pistón hidráulico contra los paneles metálicos. Según Vitette, el equipo abrió las cajas en fila hasta romperse en la número ciento cuarenta, obligándolos a detener el saqueo y cargar el botín en bolsas de consorcio.
 
 [g_pedido_pizzas]
-A las dieciséis y treinta Vitette hizo el pedido que selló el engaño. Solicitó pizzas calientes y gaseosas con la promesa de entregarse pacíficamente apenas terminaran de almorzar. La policía aceptó el trato para evitar un asalto sangriento, sin saber que el edificio ya estaba vacío.
+A las dieciséis y treinta, Vitette ejecutó la maniobra final: pidió gaseosas y pizzas calientes con el compromiso formal de entregarse al terminar de comer. Los negociadores accedieron para dilatar el desenlace.
 
 [g_escape_pluvial]
-Antes de las diecisiete horas cargaron dos gomones inflables impulsados por un motor artesanal y navegaron catorce cuadras por la oscuridad del colector pluvial. En la esquina de Tres Sargentos y Libertad, subieron el botín directo a la furgoneta a través de una alcantarilla.
+Pero a las diecisiete horas el banco ya estaba desierto. Los ladrones bajaron al boquete subterráneo, abordaron dos gomones inflables y navegaron catorce cuadras por el aliviador pluvial impulsados por un motor eléctrico.
 
 [g_trampa_cazabobos]
-En el boquete del tesoro dejaron colocada una trampa cazabobos simulada con cables falsos que congeló el avance de los peritos en explosivos durante dos horas más. La fuga subterránea había sido impecable y limpia, pero ningún plan criminal resiste a los errores de la vida personal.
+En la intersección de Tres Sargentos y Libertad traspasaron el botín a la furgoneta Kombi a través de la alcantarilla. En el túnel del banco dejaron una trampa cazabobos con cables simulados que paralizó a la brigada de explosivos durante dos valiosas horas.
 
 
-===== LA DELACIÓN =====
+===== LA DELACIÓN Y LA CAÍDA =====
 
 [g_reparto_garaje]
-En un garaje seguro del conurbano, la banda descargó los bolsos, repartió las divisas y selló un pacto estricto: cortar cualquier contacto y dispersarse para siempre. Alberto de la Torre trasladó su parte millonaria en efectivo directo al domicilio que compartía con su esposa, Alicia di Tullio.
+En un garaje del conurbano los asaltantes descargaron las bolsas y dividieron las divisas. Vitette sostuvo en entrevistas que llevaron una máquina de contar billetes pero que se mojó en el túnel, obligándolos a contar fajos a mano antes de separarse definitivamente.
 
-[g_denuncia_ditullio]
-Pero el peligro real no provino de la policía científica. Di Tullio descubrió un pasaje y los preparativos de De la Torre para fugarse al exterior con otra mujer y el dinero. Despechada, exigió un rescate de trescientos mil dólares para callar. Al no recibir la plata, se presentó ante los fiscales y entregó cada nombre.
+[g_error_ditullio]
+El pacto de silencio parecía inquebrantable, pero Alberto de la Torre cometió un error doméstico letal. Llevó su parte del botín a la vivienda que compartía con su esposa, Alicia Di Tullio, y comenzó a planear su partida con otra mujer.
+
+[g_medalla_traicion]
+Según relató Vitette, el cómplice le regaló además a su mujer una medalla de oro sustraída de una caja que llevaba grabada la leyenda para la abuela y los nombres de los nietos. La joya terminó incorporada como prueba irrefutable en el expediente penal.
+
+[g_denuncia_fiscalia]
+Al descubrir la fuga proyectada y la relación paralela de su esposo, Di Tullio exigió trescientos mil dólares para callar. Al no obtener el dinero, se presentó ante los fiscales de San Isidro y desgranó cada apodo y domicilio de la banda.
 
 [g_captura_delatorre]
-En febrero de dos mil seis, las sirenas rompieron la madrugada. La policía allanó la casa de De la Torre e incautó setecientos mil dólares escondidos en un bolso de mano. El primer eslabón del asalto perfecto quedaba formalmente quebrado.
+En febrero de dos mil seis, la policía allanó la vivienda de De la Torre. Secuestraron setecientos mil dólares en efectivo dentro de un bolso de viaje, cincuenta y cuatro monedas antiguas y treinta y tres relojes de alta gama.
 
 [g_detencion_bolster]
-A partir del testimonio judicial, los allanamientos se multiplicaron en cadena. En el balneario de Villa Gesell, una comisión detuvo a Sebastián García Bolster. Los peritos no encontraron dinero en su taller, pero el técnico admitió de inmediato su colaboración artesanal bajo tierra.
-
-[g_cerco_vitette]
-Al otro lado del Río de la Plata, en Montevideo, Luis Mario Vitette Sellanes atendió un llamado urgente que le advirtió sobre la delación de Di Tullio. Sin margen de maniobra y con la orden de captura activada, el hombre del traje gris quedó acorralado.
+Días después, los efectivos arrestaron a Sebastián García Bolster en su taller mecánico del balneario bonaerense de Villa Gesell. Aunque no hallaron fondos en su poder, el técnico admitió de inmediato su labor de excavación y ensamble.
 
 [g_captura_araujo]
-El mentor intelectual cayó en las alturas de la provincia de San Juan. Fernando Araujo dormía en una carpa solitaria, fingiendo un retiro espiritual en la montaña mientras leía el expediente judicial. Cuando la Gendarmería cercó su refugio, interrumpió la requisa admitiendo su identidad con absoluta frialdad.
+En las alturas de la cordillera de San Juan, la Gendarmería cercó una carpa solitaria. Allí dormía Fernando Araujo, fingiendo un retiro espiritual mientras leía los cuerpos de su propio expediente penal.
 
-[g_dilema_tribunales]
-Una obra de ingeniería subterránea diseñada al milímetro se desmoronaba por un bolso oculto en un armario y un conflicto matrimonial. Con los asaltantes presos pero casi todo el tesoro desaparecido, ¿qué resolverían los tribunales?
+[g_araujo_entrega]
+Al ver a los gendarmes rodear la lona, Araujo mantuvo la frialdad y evitó cualquier intento de escape. Interrumpió a los efectivos diciendo con calma: no pierdan tiempo, yo soy Fernando Araujo.
+
+[g_vitette_uruguay]
+Por su parte, Vitette Sellanes se refugió en Uruguay. Cinco días después del golpe patentó en San José de Mayo una cupé deportiva adquirida al contado en Montevideo. Poco después, cercado por las órdenes de captura internacional, cayó detenido al regresar a Buenos Aires.
+
+[g_enano_abogado]
+Pese a las detenciones en cadena, el hombre de chomba rosa grabado por las cámaras bancarias jamás pisó un calabozo por esta causa. La justicia rechazó reiteradas veces los pedidos de detención de los fiscales y su identidad continuó bajo reserva oficial.
 
 
 ===== LAS CUENTAS FINALES =====
 
-[g_cierre_1]
-El quince de febrero de dos mil diez comenzó el juicio oral en los tribunales de San Isidro. Cuatro acusados ocuparon el banquillo. Los peritajes balísticos confirmaron que las armas abandonadas en la entidad eran réplicas inaptas para el disparo, un tecnicismo legal que redujo sustancialmente las escalas penales.
+[g_juicio_inicio]
+El quince de febrero de dos mil diez comenzó el juicio oral en los tribunales de San Isidro. Cuatro acusados se sentaron en el banquillo: Alberto de la Torre, Fernando Araujo, Julián Zalloecheverría y Sebastián García Bolster.
 
-[g_cierre_2]
-Alberto de la Torre recibió quince años de prisión, Fernando Araujo catorce, Julián Zalloecheverría diez y Sebastián García Bolster nueve. No obstante, las rebajas dictadas por la Cámara de Casación aceleraron las excarcelaciones. Hacia mediados de dos mil catorce, todos los condenados habían recuperado formalmente la libertad.
+[g_peritaje_armas]
+Los peritajes balísticos fueron categóricos: ninguna de las armas halladas en el banco era apta para el disparo. Se trataba de réplicas plásticas, un factor técnico clave que impidió aplicar las penas máximas por robo con arma de fuego.
 
-[g_cierre_3]
-Por su parte, Luis Mario Vitette Sellanes pactó un juicio abreviado por causas acumuladas. En agosto de dos mil trece obtuvo la expulsión hacia Uruguay bajo la ley de extrañamiento, regresando a su país en libertad y con la prohibición definitiva de pisar suelo argentino.
+[g_condenas_mayo]
+En mayo de dos mil diez, el Tribunal Oral Número Uno dictó el fallo: quince años de prisión para De la Torre, catorce para Araujo, diez para Zalloecheverría y nueve para García Bolster por robo agravado en poblado y en banda.
 
-[g_cierre_4]
-El operativo policial y el despliegue judicial insumieron recursos millonarios durante casi una década. Del botín total, calculado en diecinueve millones de dólares entre divisas y alhajas, los tribunales recuperaron únicamente setecientos mil dólares. Dieciocho millones trescientos mil dólares continúan en paradero desconocido.
+[g_reduccion_casacion]
+Sin embargo, las defensas apelaron y la Cámara de Casación redujo los montos penales al ratificar la inaptitud de las armas de plástico. Hacia mediados de dos mil catorce, todos los integrantes juzgados en el proceso oral habían recuperado formalmente la libertad.
+
+[g_vitette_extranamiento]
+Vitette Sellanes evitó el debate público acordando un juicio abreviado. Recibió una pena unificada de veintiún años y medio que incluía condenas anteriores por asaltos bajo la modalidad de hombre araña. En agosto de dos mil trece obtuvo la expulsión a Uruguay mediante la ley de extrañamiento.
+
+[g_vitette_uruguay_joyeria]
+Instalado en San José de Mayo, Vitette abrió una joyería, formó una nueva familia y desafió públicamente a la justicia en redes sociales, asegurando en medios de prensa haberse gastado cinco veces el botín que le correspondió.
+
+[g_victimas_impacto]
+Lejos de la mística construida por los delincuentes, el juez Alberto Ortolani remarcó en los fundamentos del fallo la desolación de los clientes que perdieron joyas de cuatro generaciones, ahorros destinados a tratamientos oncológicos e incluso el fallecimiento de un jubilado tras el shock.
+
+[g_cierre_cifras]
+Del botín total estimado en diecinueve millones de dólares entre moneda extranjera y alhajas, los tribunales lograron recuperar únicamente un millón ciento setenta y dos mil dólares y algunos vehículos. Diecisiete millones ochocientos mil dólares continúan en paradero desconocido. Ningún autor está preso.

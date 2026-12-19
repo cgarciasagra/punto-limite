@@ -1,0 +1,229 @@
+{
+ "escenas": [
+  {
+   "id": "g_cerco",
+   "ok": true,
+   "chequeo": "Múltiples patrulleros bonaerenses de 2006, cinta perimetral, sucursal bancaria suburbana, sin elementos anacrónicos."
+  },
+  {
+   "id": "g_rehenes",
+   "ok": true,
+   "chequeo": "Exactamente 23 rehenes sentados en el piso y 1 asaltante de traje gris de pie (24 personas en total)."
+  },
+  {
+   "id": "g_asalto",
+   "ok": true,
+   "chequeo": "4 efectivos del Grupo Halcón con equipo táctico negro y armas largas irrumpiendo por puerta de vidrio."
+  },
+  {
+   "id": "g_boveda",
+   "ok": true,
+   "chequeo": "Recinto de cajas de seguridad forzadas, cartel blanco sobre carrito metálico, sin personas."
+  },
+  {
+   "id": "g_escape_pregunta",
+   "ok": true,
+   "chequeo": "Pantalla dividida: superficie con cerco policial a la izquierda y túnel pluvial subterráneo vacío a la derecha."
+  },
+  {
+   "id": "c_araujo_idea",
+   "ok": true,
+   "chequeo": "1 hombre de 36 años en taller de arte observando plano municipal de San Isidro en pared de ladrillo."
+  },
+  {
+   "id": "c_araujo_calle",
+   "ok": true,
+   "chequeo": "1 hombre de espaldas con gorra observando el exterior del banco y alcantarillas, luz diurna de 2004."
+  },
+  {
+   "id": "c_araujo_bolster",
+   "ok": true,
+   "chequeo": "2 hombres en taller mecánico revisando planos sobre banco de trabajo, herramientas y ropa de 2004."
+  },
+  {
+   "id": "c_medicion_desague",
+   "ok": true,
+   "chequeo": "2 hombres con agua a la cintura dentro del desagüe pluvial con cinta métrica y linternas halógenas."
+  },
+  {
+   "id": "c_cerebro_sombras",
+   "ok": true,
+   "chequeo": "Primer plano de expedientes judiciales y diagramas de llamadas telefónicas, sin personas."
+  },
+  {
+   "id": "c_suman_ladrones",
+   "ok": true,
+   "chequeo": "3 hombres con las edades y descripciones exactas (36, 54 y 50 años) reunidos en galpón tenue."
+  },
+  {
+   "id": "c_version_siete",
+   "ok": false,
+   "problema": "El conteo indica 7 personas pero el monitor de seguridad solo registró a los 5 asaltantes que ingresaron al banco; los otros dos miembros jamás entraron ni fueron filmados.",
+   "prompt": "Grainy low-resolution monochrome security camera monitor displaying exactly five men entering a bank branch door in 2006, technical timecode overlay on top, dark surveillance control room setting, photorealistic 35mm grain",
+   "chequeo": "Exactamente 5 figuras masculinas visibles en la pantalla del monitor de seguridad, estética analógica de 2006."
+  },
+  {
+   "id": "c_canon_power",
+   "ok": true,
+   "chequeo": "Manos de 1 mecánico ensamblando pistón hidráulico sobre banco de trabajo con virutas metálicas."
+  },
+  {
+   "id": "c_kombi_escape",
+   "ok": true,
+   "chequeo": "Furgoneta VW Kombi blanca en taller con compuerta abierta y agujero circular cortado en el piso sobre boca de tormenta."
+  },
+  {
+   "id": "c_armas_juguete",
+   "ok": true,
+   "chequeo": "Réplicas plásticas de pistolas sobre banco de carpintero con costuras de molde visibles y códigos penales abiertos, sin personas."
+  },
+  {
+   "id": "c_pregunta_tension",
+   "ok": true,
+   "chequeo": "Plano contrapicado desde el interior del desagüe mirando hacia las rejas de la alcantarilla en la calle."
+  },
+  {
+   "id": "g_teatro_banco",
+   "ok": true,
+   "chequeo": "4 personas: 2 asaltantes (guardapolvo médico con peluca y traje gris) reduciendo a 2 guardias del banco."
+  },
+  {
+   "id": "g_vitette_sileo",
+   "ok": true,
+   "chequeo": "1 hombre de 50 años de traje gris y bigote hablando calmadamente por teléfono fijo de oficina bancaria."
+  },
+  {
+   "id": "g_version_monedas",
+   "ok": true,
+   "chequeo": "Monedas de pesos argentinos junto a teléfono celular con tapa de 2006 y handy policial sobre escritorio."
+  },
+  {
+   "id": "g_araujo_radio",
+   "ok": true,
+   "chequeo": "1 hombre con gorra y escáner radial en la oreja espiando por persiana hacia la calle."
+  },
+  {
+   "id": "g_rehenes_contraste",
+   "ok": true,
+   "chequeo": "Hojas judiciales mecanografiadas con declaraciones testimoniales y sellos oficiales bajo lámpara de escritorio."
+  },
+  {
+   "id": "g_boveda_saqueo",
+   "ok": true,
+   "chequeo": "1 hombre en ropa de mecánico operando pistón hidráulico contra cerraduras de cajas de seguridad."
+  },
+  {
+   "id": "g_pedido_pizzas",
+   "ok": false,
+   "problema": "El prompt describe un bodegón del mostrador con cajas de pizza y teléfono descolgado sin personas, pero se asignaron erróneamente 16 personas en los metadatos.",
+   "prompt": "Cinematic documentary shot of an empty suburban bank counter desk in 2006, disconnected landline phone receiver resting on desktop beside unopened cardboard pizza delivery boxes, flashing blue and red emergency light reflections on glass entrance doors, completely empty room with no people visible, photorealistic 35mm grain",
+   "chequeo": "Mostrador bancario con cajas de pizza y tubo de teléfono descolgado, luces de patrullero de fondo, cero personas."
+  },
+  {
+   "id": "g_escape_pluvial",
+   "ok": false,
+   "problema": "Se fijaron 17 personas en los metadatos, lo cual contradice el guion y la historia real: eran exactamente 5 ladrones evacuando por el desagüe en dos gomones.",
+   "prompt": "Cinematic subterranean shot of dark brick arched stormwater canal with waist-deep water, two black inflatable rubber zodiac boats carrying exactly five men in dark clothing with duffel bags navigating along the tunnel under dim yellow lanterns, realistic 2006 documentary film still, 35mm grain",
+   "chequeo": "Exactamente 5 hombres distribuidos en dos botes inflables dentro del túnel pluvial oscuro, con bolsos y linternas."
+  },
+  {
+   "id": "g_trampa_cazabobos",
+   "ok": true,
+   "chequeo": "Boquete en pared de hormigón con artefacto simulado con cables y temporizador visible iluminado por linterna."
+  },
+  {
+   "id": "g_reparto_garaje",
+   "ok": true,
+   "chequeo": "Garaje suburbano tenue con bolsos abiertos en el suelo de cemento mostrando fajos de dólares, sin personas."
+  },
+  {
+   "id": "g_error_ditullio",
+   "ok": true,
+   "chequeo": "Dormitorio de 2006 con ropero entreabierto que deja ver bolso negro oculto entre abrigos, sin personas."
+  },
+  {
+   "id": "g_medalla_traicion",
+   "ok": true,
+   "chequeo": "Plano macro de medalla dorada grabada sobre foja judicial con regla milimetrada forense."
+  },
+  {
+   "id": "g_denuncia_fiscalia",
+   "ok": true,
+   "chequeo": "2 personas: silueta de mujer de espaldas frente a fiscal de traje en despacho judicial con expedientes."
+  },
+  {
+   "id": "g_captura_delatorre",
+   "ok": true,
+   "chequeo": "Mesa de pruebas policiales con fajos de dólares, monedas antiguas, relojes y marcadores numerados."
+  },
+  {
+   "id": "g_detencion_bolster",
+   "ok": true,
+   "chequeo": "3 hombres: 2 policías de civil escoltando a 1 mecánico frente a taller en Villa Gesell con patrulleros de 2006."
+  },
+  {
+   "id": "g_captura_araujo",
+   "ok": false,
+   "problema": "Se indican 3 personas en metadatos pero el prompt describe únicamente a dos gendarmes custodiando el exterior de la carpa (Araujo está dentro durmiendo sin verse).",
+   "prompt": "Arid barren mountainous landscape of San Juan Argentina, harsh sun, small green dome camping tent pitched among rocks, exactly two Argentine National Gendarmerie officers in green olive uniforms standing guard outside, documentary film still, 35mm grain",
+   "chequeo": "Exactamente 2 gendarmes en uniforme verde oliva parados fuera de la carpa domo en paisaje montañoso árido."
+  },
+  {
+   "id": "g_araujo_entrega",
+   "ok": true,
+   "chequeo": "2 hombres: Araujo de 36 años en ropa de montaña frente a frente con 1 gendarme argentino."
+  },
+  {
+   "id": "g_vitette_uruguay",
+   "ok": true,
+   "chequeo": "Coupé deportiva negra estacionada en calle tranquila de San José de Mayo en 2006, sin personas."
+  },
+  {
+   "id": "g_enano_abogado",
+   "ok": true,
+   "chequeo": "Pizarra de corcho policial con fotos conectadas por hilos rojos y captura borrosa central de hombre con chomba rosa con signo de interrogación."
+  },
+  {
+   "id": "g_juicio_inicio",
+   "ok": false,
+   "problema": "Se indica PERSONAS: 4, pero el prompt incluye jueces y abogados en un plano general. Para cumplir la cifra exacta de 4, el encuadre debe cerrarse exclusivamente sobre los cuatro imputados.",
+   "prompt": "Argentine judicial courtroom in 2010, medium shot focused strictly on the wooden defense bench where exactly four male defendants sit side by side in civilian clothing, solemn atmosphere, neutral daylight from court windows, no other people visible in frame, 35mm documentary realism",
+   "chequeo": "Exactamente 4 hombres imputados sentados uno al lado del otro en el banquillo, sin abogados ni jueces visibles en cuadro."
+  },
+  {
+   "id": "g_peritaje_armas",
+   "ok": true,
+   "chequeo": "Mesa de peritaje con réplicas de plástico rotuladas y carpetas de informes balísticos mecanografiados."
+  },
+  {
+   "id": "g_condenas_mayo",
+   "ok": true,
+   "chequeo": "3 jueces (dos hombres y una mujer) con togas/trajes leyendo sentencia en estrado judicial de caoba."
+  },
+  {
+   "id": "g_reduccion_casacion",
+   "ok": true,
+   "chequeo": "Portón corredizo metálico de penal bonaerense abriéndose hacia patio de cemento iluminado por luz diurna, sin personas."
+  },
+  {
+   "id": "g_vitette_extranamiento",
+   "ok": true,
+   "chequeo": "1 hombre mayor de espaldas con pelo canoso y traje gris caminando por pista de aeropuerto con bolso de cuero."
+  },
+  {
+   "id": "g_vitette_uruguay_joyeria",
+   "ok": true,
+   "chequeo": "1 hombre mayor de espaldas mirando vitrinas iluminadas con joyas dentro de un local comercial."
+  },
+  {
+   "id": "g_victimas_impacto",
+   "ok": true,
+   "chequeo": "Primer plano de foja judicial con texto mecanografiado en castellano sobre el daño a las víctimas y sello judicial."
+  },
+  {
+   "id": "g_cierre_cifras",
+   "ok": true,
+   "chequeo": "Plano cenital de bóveda bancaria subterránea vacía con casilleros metálicos abiertos y suelo polvoriento, sin personas."
+  }
+ ]
+}
