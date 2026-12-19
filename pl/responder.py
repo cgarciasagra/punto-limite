@@ -29,17 +29,20 @@ DUENO = os.environ.get("DUENO", REPO.split("/")[0])
 AYUDA_PROPUESTAS = ("Respondé este mail (o comentá acá) con una de estas opciones:\n"
                     "- `1`, `2` o `3`, o varias (`1 y 3`): armo el guion de cada una (hasta 3 por semana).\n"
                     "- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).\n"
-                    "- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.")
+                    "- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.\n" +
+                    "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
                "- `aprobar` (o `seguir`): sigo con este guion y empiezo las imágenes y el video (con la cuota gratis "
                "puede tardar 2 o 3 días).\n"
                "- `guion:` y pegá tu versión (copiá el bloque ✏️ de arriba y no borres las marcas [entre corchetes]). "
                "También podés adjuntar un .txt comentando en GitHub. La optimizo: verifico los datos con las "
                "fuentes y corrijo lo necesario sin cambiar tu estilo, y te la devuelvo para aprobar.\n"
-               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.")
+               "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.\n" +
+               "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso o la idea (podés sumar links).\n"
                "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.\n"
-               "- `banco`: te muestro todos los temas guardados.\n- `B2` (o el código que sea): armo ese tema del banco.")
+               "- `banco`: te muestro todos los temas guardados.\n- `B2` (o el código que sea): armo ese tema del banco.\n" +
+               "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 
 
 def gh(*args, entrada: str | None = None) -> str:

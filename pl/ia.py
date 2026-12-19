@@ -222,3 +222,65 @@ def informe_uso() -> str:
     filas = ["| Tarea | Servicio | Modelo | Segundos |", "|---|---|---|---|"]
     filas += [f"| {u['tarea']} | {u['servicio']} | {u['modelo']} | {u['segundos']} |" for u in USO]
     return "\n".join(filas)
+
+
+def buscar_en_google(pregunta: str, maximo: int = 8) -> list[str]:
+    """Búsqueda web con Gemini (herramienta google_search). Devuelve los links de las páginas que usó.
+    Solo con la clave principal; si no hay servicio o se agotó el cupo, devuelve [] y se sigue sin esto."""
+    links = _buscar_con_groq(pregunta, maximo)
+    if links:
+        return links
+    cl = claves("gemini")
+    if not cl:
+        return []
+    cuerpo = {"contents": [{"role": "user", "parts": [{"text": pregunta}]}], "tools": [{"google_search": {}}],
+              "generationConfig": {"temperature": 0.2}}
+    for modelo in (modelos_de("gemini") or ["gemini-flash-latest"])[:3]:
+        try:
+            r = requests.post(f"https://generativelanguage.googleapis.com/v1beta/models/{modelo}:generateContent",
+                              headers={"x-goog-api-key": cl[0]}, json=cuerpo, timeout=120)
+            if r.status_code != 200:
+                print(f"  búsqueda web ({modelo}): HTTP {r.status_code}")
+                continue
+            meta = r.json()["candidates"][0].get("groundingMetadata", {})
+            links = [c["web"]["uri"] for c in meta.get("groundingChunks", []) if c.get("web", {}).get("uri")]
+            USO.append({"tarea": "búsqueda web de fuentes", "servicio": "gemini", "modelo": modelo, "segundos": 0})
+            return list(dict.fromkeys(links))[:maximo]
+        except Exception as e:  # noqa: BLE001
+            print(f"  búsqueda web ({modelo}): {e}")
+    return []
+
+
+def _buscar_con_groq(pregunta: str, maximo: int) -> list[str]:
+    """Groq con su herramienta de búsqueda web (browser_search, cupo gratis). Devuelve los links que encontró."""
+    cl = claves("groq")
+    if not cl:
+        return []
+    for modelo in ("openai/gpt-oss-120b", "openai/gpt-oss-20b"):
+        try:
+            r = requests.post("https://api.groq.com/openai/v1/chat/completions", timeout=180,
+                              headers={"Authorization": f"Bearer {cl[0]}"},
+                              json={"model": modelo, "tools": [{"type": "browser_search"}],
+                                    "messages": [{"role": "user", "content": pregunta +
+                                    " Al final, listá los links (URL completas) de las notas que usaste, uno por línea."}]})
+            if r.status_code != 200:
+                print(f"  búsqueda web ({modelo}): HTTP {r.status_code} {r.text[:120]}")
+                continue
+            msg = r.json()["choices"][0]["message"]
+            texto = (msg.get("content") or "") + "\n" + (msg.get("reasoning") or "")
+            texto += "\n" + json.dumps(msg.get("executed_tools") or [], ensure_ascii=False)
+            for t in msg.get("executed_tools") or []:
+                for res in ((t.get("search_results") or {}).get("results") or []):
+                    texto += "\n" + (res.get("url") or "")
+            links = [re.split(r"\\n|\\", u)[0].rstrip(").,]>*") for u in re.findall(r"https?://[^\s)\]>\"']+", texto)]
+            # solo notas: nada de portadas de sitios ni de buscadores
+            links = [u for u in links if len(re.sub(r"^https?://[^/]+", "", u).strip("/")) > 12
+                     and not re.search(r"exa\.ai|google\.|bing\.|duckduckgo|search\?", u)]
+            links = [u for u in dict.fromkeys(links) if not re.search(r"youtube|youtu\.be|netflix|facebook|instagram|"
+                                                                      r"tiktok|twitter|x\.com", u)]
+            USO.append({"tarea": "búsqueda web de fuentes", "servicio": "groq", "modelo": modelo, "segundos": 0})
+            if links:
+                return links[:maximo]
+        except Exception as e:  # noqa: BLE001
+            print(f"  búsqueda web ({modelo}): {e}")
+    return []
