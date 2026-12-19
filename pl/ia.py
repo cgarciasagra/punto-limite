@@ -272,7 +272,10 @@ def _buscar_con_groq(pregunta: str, maximo: int) -> list[str]:
             for t in msg.get("executed_tools") or []:
                 for res in ((t.get("search_results") or {}).get("results") or []):
                     texto += "\n" + (res.get("url") or "")
-            links = [u.rstrip(").,]>*") for u in re.findall(r"https?://[^\s)\]>\"']+", texto)]
+            links = [re.split(r"\\n|\\", u)[0].rstrip(").,]>*") for u in re.findall(r"https?://[^\s)\]>\"']+", texto)]
+            # solo notas: nada de portadas de sitios ni de buscadores
+            links = [u for u in links if len(re.sub(r"^https?://[^/]+", "", u).strip("/")) > 12
+                     and not re.search(r"exa\.ai|google\.|bing\.|duckduckgo|search\?", u)]
             links = [u for u in dict.fromkeys(links) if not re.search(r"youtube|youtu\.be|netflix|facebook|instagram|"
                                                                       r"tiktok|twitter|x\.com", u)]
             USO.append({"tarea": "búsqueda web de fuentes", "servicio": "groq", "modelo": modelo, "segundos": 0})
