@@ -59,7 +59,8 @@ def gh(*args, entrada: str | None = None) -> str:
 def texto_adjunto(cuerpo: str) -> str | None:
     """Si el comentario trae un .txt adjunto (subido en GitHub), devuelve su contenido."""
     import requests
-    for url in re.findall(r"https://github\.com/user-attachments/files/\S+?\.txt|https://\S+?\.txt", cuerpo or ""):
+    # solo archivos subidos a GitHub (no cualquier link .txt, como el guion.txt que viene citado en el mail)
+    for url in re.findall(r"https://github\.com/user-attachments/files/\S+?\.txt", cuerpo or ""):
         try:
             r = requests.get(url.rstrip(")>]"), timeout=30)
             if r.ok and len(r.text) > 50:
@@ -262,7 +263,7 @@ def main() -> None:
     numero, cuerpo_issue = issue["number"], issue.get("body") or ""
     etiquetas = {l["name"] for l in issue.get("labels", [])}
     texto = limpiar(evento["comment"]["body"])
-    adjunto = texto_adjunto(evento["comment"]["body"])
+    adjunto = texto_adjunto(texto)  # en lo que escribió el dueño, no en la parte citada del mail
     if adjunto and not re.match(r"^\s*gui[oó]n:", texto, re.I):
         texto = "guion: " + adjunto  # un .txt adjunto cuenta como "guion:" con ese texto
     orden = texto.lower().strip()
