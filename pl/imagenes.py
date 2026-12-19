@@ -365,3 +365,24 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
     with open(marca, "w") as f:
         f.write(origen)
     return origen
+
+
+def ajustar_foto(origen: str, destino: str, ancho: int = 1920, alto: int = 1080) -> None:
+    """Lleva una foto del dueño a 16:9 sin recortarle caras: la foto entera al centro y, de fondo, la misma
+    foto ampliada y desenfocada (si ya es apaisada, se recorta apenas para llenar)."""
+    im = Image.open(origen).convert("RGB")
+    r = im.width / im.height
+    if 1.6 <= r <= 1.95:
+        esc = max(ancho / im.width, alto / im.height)
+        im = im.resize((round(im.width * esc), round(im.height * esc)), Image.LANCZOS)
+        x, y = (im.width - ancho) // 2, (im.height - alto) // 2
+        im.crop((x, y, x + ancho, y + alto)).save(destino, quality=93)
+        return
+    fondo = im.resize((ancho, round(ancho / r)) if r < ancho / alto else (round(alto * r), alto), Image.LANCZOS)
+    x, y = (fondo.width - ancho) // 2, (fondo.height - alto) // 2
+    fondo = fondo.crop((x, y, x + ancho, y + alto)).filter(ImageFilter.GaussianBlur(28))
+    fondo = Image.eval(fondo, lambda v: int(v * 0.55))
+    esc = min(ancho / im.width, alto / im.height)
+    frente = im.resize((round(im.width * esc), round(im.height * esc)), Image.LANCZOS)
+    fondo.paste(frente, ((ancho - frente.width) // 2, (alto - frente.height) // 2))
+    fondo.save(destino, quality=93)
