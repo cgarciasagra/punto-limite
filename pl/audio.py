@@ -284,17 +284,18 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
 
     # La voz manda: ambiente y música bajan mientras alguien habla.
     hablando = np.convolve(np.abs(voz) > 0.02, np.ones(int(0.3 * SR)) / int(0.3 * SR), "same")
-    ducking = 1 - 0.5 * np.clip(hablando * 3, 0, 1)
+    ducking = 1 - 0.3 * np.clip(hablando * 3, 0, 1)
 
     mezcla = np.zeros((2, n))
     paneo = (0.92, 1.0)  # leve ancho estéreo en la música
-    fondos = [(amb[c] * 0.15 + mus[0] * 0.075 * paneo[c]) * ducking * silencio for c in range(2)]
-    # regla fija: mientras hay voz, el fondo (ambiente + música) queda al menos 16 dB por debajo
+    # la música lleva el clima y el ambiente es solo textura (antes el ruido tapaba a la música)
+    fondos = [(amb[c] * 0.07 + mus[0] * 0.17 * paneo[c]) * ducking * silencio for c in range(2)]
+    # regla fija: mientras hay voz, el fondo (ambiente + música) queda al menos 13 dB por debajo
     habla = hablando > 0.5
     if habla.any():
         rms_voz = np.sqrt(np.mean(voz[habla] ** 2))
         rms_fondo = max(np.sqrt(np.mean(f[habla] ** 2)) for f in fondos)
-        tope = rms_voz * 10 ** (-16 / 20)
+        tope = rms_voz * 10 ** (-13 / 20)
         if rms_fondo > tope:
             fondos = [f * (tope / rms_fondo) for f in fondos]
     for c in range(2):
