@@ -35,3 +35,13 @@ El mail de cada guion trae la pauta por bloque, y cada fila tiene:
 3. **Capas 2.5D.** Antes de usar las capas de una imagen se arma un cuadro de prueba con el movimiento, y la IA de visión lo revisa. Si se notan bordes negros, fantasmas, partes duplicadas o letras raras en el fondo, esa imagen va sin capas.
 4. **Casos reales y crímenes.** Primero se usan las imágenes reales del caso, con licencia libre: personas, lugares, documentos, diarios y fotos policiales. Las generadas solo completan donde no existe ninguna real, y nunca inventan la cara de una persona real ni un documento que parezca auténtico. Nada de escenas del crimen, cuerpos, sangre ni armas apuntando.
 5. **Protagonistas siempre iguales.** Cada persona con nombre que aparece en más de una escena tiene un retrato de referencia y una vestimenta fija. Toda escena que la nombra la lleva asignada: si el guionista se olvida, el sistema la marca solo. En cada imagen donde se le ve la cara, el reconocimiento facial comprueba que sea la misma persona del retrato, más parecida a ese retrato que a cualquier otro personaje. Si no lo es, la imagen se rehace. Así el espectador sigue el hilo: Vitette es el mismo de principio a fin.
+
+## Controles automáticos (no dependen de nadie)
+
+Cada producción se cuida sola, sin que haga falta corregir a mano:
+
+- **Antes de generar imágenes**, cada prompt se revisa contra reglas fijas y se reescribe si las rompe: nada de manos en primer plano, la ropa de cada protagonista es siempre la de su descripción, todo texto visible en español (POLICÍA, no POLICE) y disfraces sobrios (nada de pelucas exageradas). Si un protagonista no tiene ropa fija, se le asigna una.
+- **Cada imagen** pasa por el control visual: manos deformes, texto en inglés, ropa distinta a la del personaje o su cara puesta en otra persona → se descarta y se genera otra variante.
+- **La voz** de cada escena se mide después de cortarla: si quedó muda, se vuelve a pedir.
+- **El sonido final** se mide solo: todas las escenas con narración, música presente y fondo entre 9 y 22 dB bajo la voz (si queda más bajo, se sube; si tapa la voz, se baja).
+- **El aviso de revisión** empieza con el "Control automático": ✅ lo que salió bien, ⚠️/❌ lo que no, con las escenas afectadas.
