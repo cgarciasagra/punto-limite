@@ -285,7 +285,16 @@ jobs:
             --notes "Video de prueba generado automáticamente. Revisar antes de publicar." --prerelease
           URL="https://github.com/${{ github.repository }}/releases/tag/$TAG"
           URL_DESCARGA="https://github.com/${{ github.repository }}/releases/download/$TAG"
-          VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -n1 basename | sed 's/^/- /')
+          VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -r -n1 basename | sed 's/^/- /' || true)
+          # GitHub no acepta avisos de más de 65.536 caracteres: los informes largos van como link (están en la Release).
+          IMAGENES_MD=$(cat salida/imagenes.md 2>/dev/null || true)
+          INFORME_MD=$(cat salida/informe_ia.md 2>/dev/null || true)
+          if [ ${#IMAGENES_MD} -gt 15000 ]; then
+            IMAGENES_MD="### Imágenes"$'\n'"Informe completo: [imagenes.md]($URL_DESCARGA/imagenes.md) (demasiado largo para este aviso)."
+          fi
+          if [ ${#INFORME_MD} -gt 25000 ]; then
+            INFORME_MD="### Controles de calidad con IA"$'\n'"Informe completo: [informe_ia.md]($URL_DESCARGA/informe_ia.md) (demasiado largo para este aviso)."
+          fi
           cat > cuerpo.md <<EOF
           @${{ github.repository_owner }}
           ## 🎬 Video listo para revisar y subir
@@ -313,9 +322,9 @@ jobs:
           **Episodio:** \`${{ inputs.episodio }}\`
           **Voz principal:** ${{ inputs.voz }}
 
-          $(cat salida/imagenes.md)
+          $IMAGENES_MD
 
-          $(cat salida/informe_ia.md 2>/dev/null)
+          $INFORME_MD
 
           👉 **Ver y descargar:** $URL
 
@@ -337,6 +346,10 @@ jobs:
           EOF
           sed -i 's/^          //' cuerpo.md
           gh label create video --force --color 2ea043
+          # Última red: si igual quedó muy largo, se recorta (el material completo está en la Release).
+          if [ $(wc -m < cuerpo.md) -gt 60000 ]; then
+            head -c 55000 cuerpo.md > c.md; printf '\n\n…(recortado; todo está en %s)\n\n<!--EPISODIO:%s-->\n<!--TAG:%s-->\n' "$URL" "${{ inputs.episodio }}" "$TAG" >> c.md; mv c.md cuerpo.md
+          fi
           gh issue create --title "🎬 Revisar video: ${{ inputs.episodio }}" --label video --body-file cuerpo.md
 
   avisar_fallo:
