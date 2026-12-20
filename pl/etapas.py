@@ -205,6 +205,81 @@ def adultos(descripcion: str) -> str:
     return d + ("" if "adult" in d.lower() else ", adults")
 
 
+# Reglas fijas de toda imagen (se suman en cada prompt; el control visual las verifica)
+REGLAS_IMAGEN = ("Never a close-up of hands and no shot built around hands holding something (the image model deforms "
+                 "fingers): show faces at a distance, the place, or objects resting on a surface instead. Avoid "
+                 "readable writing; if any writing is unavoidable (police cars, uniforms, signs, papers) it is in "
+                 "Spanish, never English (POLICÍA, not POLICE). Disguises and costumes are sober and realistic "
+                 "(a short neat wig of normal volume), never exaggerated or carnival-like.")
+
+_MANOS = re.compile(r"\b(hands?|fingers?|fists?|palms?|gloved|knuckles?)\b", re.I)
+_ROPA = re.compile(r"\b(jacket|shirt|t-shirt|tee|suit|uniform|coat|hoodie|sweatshirt|sweater|overalls|dungarees|"
+                   r"vest|blazer|jeans|trousers|cap|hat|helmet|wig|clothes|clothing|outfit|dressed|wearing)\b", re.I)
+_INGLES = re.compile(r"\b(POLICE|SHERIFF|BANK)\b|sign (reading|that reads|saying)|text (reading|saying)|labeled|lettering")
+
+
+def problemas_prompt(escena: dict, ep: dict) -> list[str]:
+    """Lo que un prompt de escena hace mal según las reglas fijas (sin IA: siempre corre)."""
+    p = (escena.get("imagen") or {}).get("prompt") or ""
+    out = []
+    if _MANOS.search(p):
+        out.append("muestra manos")
+    if _INGLES.search(p) and not re.search(r"POLIC[IÍ]A|en espa[nñ]ol|in Spanish", p):
+        out.append("pide texto que puede salir en inglés")
+    pers = ep.get("personajes") or {}
+    desc = " ".join(pers[x].get("descripcion", "") for x in (escena.get("personajes") or []) if x in pers).lower()
+    if desc:
+        ajenas = {m.lower() for m in _ROPA.findall(p)} - set(re.findall(r"[a-z-]+", desc)) - {
+            "wearing", "dressed", "clothes", "clothing", "outfit"}
+        if ajenas:
+            out.append("le cambia la ropa a un personaje (" + ", ".join(sorted(ajenas)) + ")")
+    if re.search(r"\bwig\b", p, re.I) and not re.search(r"short|neat|normal volume|discreet", p, re.I):
+        out.append("peluca sin describir (sale exagerada)")
+    return out
+
+
+def sanear_prompts(ep: dict, dir_sal: str, usar_ia: bool) -> list[str]:
+    """Antes de generar: revisa cada prompt contra las reglas y reescribe los que las rompen. Corre en toda
+    producción (también en guiones viejos), así los errores no dependen de que alguien los corrija a mano."""
+    cambios = []
+    pers = ep.get("personajes") or {}
+    for pid, d in pers.items():  # cada protagonista necesita UNA ropa fija descripta
+        if not _ROPA.search(d.get("descripcion", "")):
+            d["descripcion"] = d.get("descripcion", "") + ", always the same plain dark everyday clothes"
+            cambios.append(f"{pid}: no tenía ropa fija; se le fijó una")
+    for e in ep.get("escenas", []):
+        im = e.get("imagen") or {}
+        malos = problemas_prompt(e, ep)
+        if not malos or not im.get("prompt"):
+            continue
+        nuevo = None
+        if usar_ia:
+            ruta, previo = _cache(dir_sal, "saneado", im["prompt"] + vestuario(e, ep) + "v1")
+            if previo:
+                nuevo = previo.get("prompt")
+            else:
+                try:
+                    r = ia.pedir("redactor", "You fix prompts for a photorealistic image model. English only. "
+                                 "Return JSON {\"prompt\": \"...\"}.",
+                                 f"Prompt: {im['prompt']}\nProblems: {'; '.join(malos)}\nRules: {REGLAS_IMAGEN} "
+                                 + vestuario(e, ep) + "Rewrite the prompt keeping the same scene and meaning, fixing "
+                                 "every problem. Do not describe clothes for those people other than the ones given.",
+                                 como_json=True, tarea=f"sanear {e['id']}")
+                    _guardar(ruta, r)
+                    nuevo = r.get("prompt")
+                except (ia.SinServicio, KeyError):
+                    nuevo = None
+        if not nuevo or problemas_prompt(dict(e, imagen=dict(im, prompt=nuevo)), ep):
+            # sin IA (o si la IA no lo arregló): se quitan las partes problemáticas a mano
+            nuevo = _MANOS.sub("objects", im["prompt"])
+            nuevo = re.sub(r"\bwig\b", "short neat dark men's wig of normal volume", nuevo, flags=re.I)
+            if e.get("personajes"):
+                nuevo += ". " + vestuario(e, ep)
+        e["imagen"] = dict(im, prompt=nuevo)
+        cambios.append(f"{e['id']}: {'; '.join(malos)} → corregido")
+    return cambios
+
+
 def vestuario(escena: dict, ep: dict) -> str:
     """Los personajes de la escena con su aspecto y su ropa fija: la toma no les cambia la vestimenta."""
     pers = ep.get("personajes") or {}
@@ -309,7 +384,7 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     if escena.get("pedida"):  # toma escrita a mano: se respeta tal cual, solo se suman época, cantidad y elenco
         return (base + (f", accurate for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
                 + _cuantos(_personas(escena)) + elenco(ep))
-    ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", "") + "v2")
+    ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", "") + vestuario(escena, ep) + "v3")
     if previo:
         return previo["prompt"]
     # los agregados viven en el tercio inferior y en la esquina superior derecha: ahí no puede haber caras
@@ -323,8 +398,8 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     pedido = (f"Documentary: {ep.get('titulo', '')}\nNarration of this shot (Spanish): {escena['voz']}\n"
               f"Draft prompt: {base}\n\nRewrite it: concrete period-accurate details (clothing, tools, ships, light), "
               f"camera framing and lens, weather. Composition: {espacio}, because text will appear there. "
-              "Faces must never be in the lower third. Moody, sober, desaturated color grade. No text, no logos, "
-              "no modern objects, no gore, no blood, "
+              "Faces must never be in the lower third. Moody, sober, desaturated color grade. "
+              + vestuario(escena, ep) + REGLAS_IMAGEN + " No logos, no modern objects, no gore, no blood, "
               "no dead bodies, no weapons pointed at people."
               + (f" Everything (clothing, hair, tools, ships, buildings) must be accurate for the year {_epoca(ep)}."
                  if _epoca(ep) else "") + _cuantos(_personas(escena)) + elenco(ep))
@@ -339,7 +414,8 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
 # Regla de ritmo: cada pocos segundos cambia el tipo de plano, en este ciclo:
 # general/histórico -> detalle -> contraste (otro ángulo, escala o luz que marque el dato de la frase)
 PLANOS = ["wide establishing shot that shows the whole place and situation",
-          "close-up detail shot of hands, an object, a texture or a face that carries the sentence",
+          "close-up detail shot of an object, a document, a texture or a face that carries the sentence "
+          "(never hands: the image model deforms fingers)",
           "contrasting shot: a different angle, scale or light (high angle, low angle or silhouette) that "
           "underlines the key fact of the sentence"]
 
@@ -365,11 +441,7 @@ def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_i
               "shows exactly what the narrator is saying in that sentence. Concrete period-accurate details"
               + (f" for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
               + _cuantos(personas_en(frase) or (_personas(escena) if "wide" in plano else None)) + elenco(ep) + " "
-              + vestuario(escena, ep) +
-              "Never a close-up of hands and no shot built around hands holding something (the image model deforms "
-              "fingers): show faces at a distance, the place, or objects resting on a surface instead. "
-              "Avoid readable writing; if any writing is unavoidable (police cars, uniforms, signs, papers) it is in "
-              "Spanish, never English (POLICÍA, not POLICE). "
+              + vestuario(escena, ep) + REGLAS_IMAGEN + " "
               "No logos, no modern objects, no gore, no blood, no dead bodies, no weapons pointed at people. "
               "If the sentence is about a death or a crime, show the place, an object, documents or the "
               "investigation instead of the act.")
@@ -399,6 +471,9 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
                  f"if the count is clearly different (for example a crowd, or {n + 2} instead of {n}), ok=false.\n"
                  if n else "")
               + (f"Check list from the editor: {escena['chequeo']}\n" if escena.get("chequeo") else "")
+              + (f"Recurring characters must look and dress exactly like this: {escena['vestuario']} If a character "
+                 "wears other clothes (another jacket, a uniform, a suit, a costume) or another person has that "
+                 "character's face and clothes, ok=false.\n" if escena.get("vestuario") else "")
               + ("If the cast should be only adult men and the image shows a woman, ok=false.\n"
                  if escena.get("solo_hombres") else "")
               + ("All people in this story are adults: if the image shows a child or a teenager, ok=false.\n"

@@ -81,7 +81,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
                 break
         else:
             alt, o = img, origen
-        nota = etapas.ojo(alt, e)
+        nota = etapas.ojo(alt, dict(e, vestuario=etapas.vestuario(e, ep)))
         cara = _control_caras(alt, e, personajes, refs)
         if cara:  # misma persona de principio a fin: si la cara no es la del retrato, se hace otra
             nota = dict(nota, ok=False, problemas=(nota.get("problemas") or []) + [cara])
@@ -101,7 +101,7 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         og = imagenes.conseguir(e, estilo, g, semilla=semilla, sin_red=sin_red, personajes=personajes,
                                 refs=refs, grande=True)
         if og != "reemplazo" and os.path.exists(g):
-            nota_g = etapas.ojo(g, e)
+            nota_g = etapas.ojo(g, dict(e, vestuario=etapas.vestuario(e, ep)))
             pg = nota_g.get("puntaje") or (10 if nota_g.get("ok") else 0)
             print(f"  {e['id']}: chico {puntaje}/10, grande {pg}/10", flush=True)
             if pg >= puntaje + 2:
@@ -204,6 +204,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     personajes = ep.get("personajes") or {}
     refs = {}
     rehacer_imagenes(ep, dir_sal)
+    # reglas fijas de imagen (manos, ropa de los personajes, textos, disfraces): se corrigen solas antes de generar
+    saneados = etapas.sanear_prompts(ep, dir_sal, usar_ia and not sin_red)
+    for c in saneados:
+        print("  prompt corregido:", c, flush=True)
     for pid, datos in personajes.items():
         refs[pid] = imagenes.retrato_personaje(pid, datos, estilo, dir_sal, sin_red)
         print(f"  personaje {pid}: {'listo' if refs[pid] else 'sin retrato'}")
@@ -337,7 +341,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     return {"duracion": dur, "escenas": escenas, "logo": "file://" + LOGO,
             "_audio": {"voces": voces, "ambientes": ambientes, "golpes": golpes, "roces": roces, "tics": tics,
                        "musicas": musicas, "bloques": bloques},
-            "_origenes": origenes, "_frases": frases, "_controles": controles}
+            "_origenes": origenes, "_frases": frases, "_controles": controles, "_saneados": saneados}
 
 
 def _filmar_tramo(args) -> str:
@@ -438,6 +442,35 @@ def muestras_de_voz(ep: dict, dir_sal: str) -> None:
                             "-b:a", "128k", os.path.join(dir_sal, f"voz_{v}.mp3")], check=True)
         except Exception as e:  # noqa: BLE001
             print(f"  muestra {v} falló: {e}")
+
+
+def control_final(tl: dict, wav: str, dir_sal: str) -> None:
+    """Resumen corto y honesto para el aviso de revisión: lo que el sistema controló solo y lo que quedó mal."""
+    import json
+    lineas = ["### Control automático"]
+    try:
+        s = json.load(open(wav + ".control.json"))
+    except (OSError, ValueError):
+        s = None
+    if s:
+        if s["escenas_mudas"]:
+            lineas.append(f"- ❌ Voz: {len(s['escenas_mudas'])} escenas sin narración ({', '.join(s['escenas_mudas'][:6])})")
+        else:
+            lineas.append(f"- ✅ Voz: las {s['escenas_con_voz']} escenas tienen narración")
+        lineas.append(("- ✅ " if s["musica"] else "- ❌ ") + ("Música presente" if s["musica"] else "Sin música"))
+        if s.get("fondo_bajo_voz_db") is not None:
+            ok = 9 <= s["fondo_bajo_voz_db"] <= 22
+            lineas.append(f"- {'✅' if ok else '⚠️'} Fondo {s['fondo_bajo_voz_db']} dB bajo la voz (meta 9 a 22)")
+    malas = {k: v for k, v in (tl.get("_controles") or {}).items() if v.get("ok") is False}
+    total = len(tl.get("_controles") or {})
+    if total:
+        lineas.append(f"- {'✅' if not malas else '⚠️'} Imágenes: {total - len(malas)} de {total} pasaron el control visual")
+        for k, v in list(malas.items())[:8]:
+            lineas.append(f"  - `{k}`: {'; '.join((v.get('problemas') or [])[:2])}")
+    if tl.get("_saneados"):
+        lineas.append(f"- 🔧 Prompts corregidos solos antes de generar: {len(tl['_saneados'])}")
+    with open(os.path.join(dir_sal, "control_final.md"), "w", encoding="utf-8") as f:
+        f.write("\n".join(lineas) + "\n")
 
 
 def main() -> None:
@@ -554,6 +587,7 @@ def main() -> None:
     wav = os.path.join(a.salida, "mezcla.wav")
     audio.mezclar(tl["duracion"], au["voces"], au["ambientes"], au["golpes"], au["roces"], au["tics"], wav,
                   au["musicas"], au.get("bloques"))
+    control_final(tl, wav, a.salida)
     muda = os.path.join(a.salida, "imagen.mp4")
     if a.ia and not a.sin_red:
         mp3 = os.path.join(a.salida, "control_voz.mp3")

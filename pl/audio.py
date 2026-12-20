@@ -1,3 +1,4 @@
+import os
 """Diseño de sonido por capas, generado por código (sin derechos de autor).
 
 Capas, de abajo hacia arriba:
@@ -236,12 +237,36 @@ def _tramos(dest: np.ndarray, lista: list, generador, fundido: float = 1.2, desb
             dest[c, ia:ib] += generador(tipo, largo) * env
 
 
+def _db(x) -> float:
+    return float(20 * np.log10(np.sqrt(np.mean(np.square(x))) + 1e-9)) if len(x) else -120.0
+
+
+def _control_mezcla(salida: str, voz, mus, fondos, habla, tramos_voz) -> None:
+    """Control final del sonido, sin oídos humanos: cada escena se escucha, hay música y el fondo no tapa la voz.
+    Deja <salida>.control.json para el aviso de revisión."""
+    import json
+    mudas = [os.path.basename(w) for w, t, d in tramos_voz
+             if _db(voz[int(t * SR):int((t + d) * SR)]) < -45]
+    fondo = (fondos[0] + fondos[1]) / 2
+    r = {"escenas_con_voz": len(tramos_voz) - len(mudas), "escenas_mudas": mudas,
+         "voz_db": round(_db(voz[habla]), 1) if habla is not None else None,
+         "fondo_bajo_voz_db": round(_db(voz[habla]) - _db(fondo[habla]), 1) if habla is not None else None,
+         "musica": bool(np.abs(mus).max() > 0)}
+    r["ok"] = not mudas and r["musica"] and (r["fondo_bajo_voz_db"] is None or 9 <= r["fondo_bajo_voz_db"] <= 22)
+    with open(salida + ".control.json", "w") as f:
+        json.dump(r, f, ensure_ascii=False)
+    print("  control de sonido:", r, flush=True)
+
+
 def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: list, tics: list, salida: str,
             musicas: list | None = None, bloques: list | None = None) -> None:
     n = int(duracion * SR)
     voz = np.zeros(n)
+    tramos_voz = []
     for wav, t in voces:
-        _sumar(voz, _leer(wav), t, 1.0)
+        x = _leer(wav)
+        _sumar(voz, x, t, 1.0)
+        tramos_voz.append((wav, t, len(x) / SR))
     pico = np.abs(voz).max()
     if pico > 0:
         voz = voz / pico * 0.89
@@ -296,13 +321,18 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
         rms_voz = np.sqrt(np.mean(voz[habla] ** 2))
         rms_fondo = max(np.sqrt(np.mean(f[habla] ** 2)) for f in fondos)
         tope = rms_voz * 10 ** (-13 / 20)
+        piso = rms_voz * 10 ** (-20 / 20)  # y nunca tan bajo que la música desaparezca
         if rms_fondo > tope:
             fondos = [f * (tope / rms_fondo) for f in fondos]
+        elif 0 < rms_fondo < piso:
+            sube = min(4.0, rms_voz * 10 ** (-17 / 20) / rms_fondo)
+            fondos = [f * sube for f in fondos]
     for c in range(2):
         mezcla[c] = voz + (fondos[c] + efectos) * env_total
     # limitador suave: solo toca los picos por encima de 0.8 (antes una tanh distorsionaba toda la voz)
     mag = np.abs(mezcla)
     mezcla = np.where(mag > 0.8, np.sign(mezcla) * (0.8 + 0.2 * np.tanh((mag - 0.8) / 0.2)), mezcla)
+    _control_mezcla(salida, voz, mus[0], fondos, habla if habla.any() else None, tramos_voz)
     datos = (np.clip(mezcla.T, -1, 1) * 32767).astype(np.int16)
     with wave.open(salida, "wb") as w:
         w.setnchannels(2)

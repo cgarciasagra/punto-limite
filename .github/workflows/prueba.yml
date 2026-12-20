@@ -287,6 +287,7 @@ jobs:
           URL_DESCARGA="https://github.com/${{ github.repository }}/releases/download/$TAG"
           VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -r -n1 basename | sed 's/^/- /' || true)
           # GitHub no acepta avisos de más de 65.536 caracteres: los informes largos van como link (están en la Release).
+          CONTROL_MD=$(cat salida/control_final.md 2>/dev/null || true)
           IMAGENES_MD=$(cat salida/imagenes.md 2>/dev/null || true)
           INFORME_MD=$(cat salida/informe_ia.md 2>/dev/null || true)
           if [ ${#IMAGENES_MD} -gt 15000 ]; then
@@ -298,6 +299,8 @@ jobs:
           cat > cuerpo.md <<EOF
           @${{ github.repository_owner }}
           ## 🎬 Video listo para revisar y subir
+
+          $CONTROL_MD
 
           ### Bocetos de portada (modelo económico)
           Respondé \`portada 2\` (o \`portada 1 y 3\`) con los que te gusten y hago la versión final con el mejor
