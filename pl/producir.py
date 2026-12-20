@@ -62,6 +62,24 @@ def _control_caras(img: str, e: dict, personajes: dict, refs: dict) -> str | Non
         return None
 
 
+def _para_ojo(e: dict, ep: dict) -> dict:
+    """La escena con lo que el control tiene que exigir: ropa fija, lo que debe verse y el glosario."""
+    return dict(e, vestuario=etapas.vestuario(e, ep), debe_verse=(e.get("imagen") or {}).get("debe_verse") or [],
+                contexto=etapas.contexto_visual(e.get("voz", ""), ep))
+
+
+def _corregida(e: dict, mejor) -> dict:
+    """Reintento que aprende: el prompt suma los problemas que el control encontró en el intento anterior."""
+    if not mejor or not (mejor[3].get("problemas")):
+        return e
+    probs = "; ".join(str(p) for p in mejor[3]["problemas"][:3])[:400]
+    extra = " Previous attempt was rejected for: " + probs + ". Fix that."
+    if re.search(r"spell|misspel|typo|garbl|text|writing|letter|POLL", probs, re.I):
+        extra += " Show no readable writing at all."
+    im = dict(e["imagen"], prompt=e["imagen"].get("prompt", "") + extra)
+    return dict(e, imagen=im)
+
+
 def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: bool, personajes: dict, refs: dict,
                         semilla: int, controles: dict) -> str:
     """Genera la imagen; con IA, mejora el prompt y la revisa. Si el control la rechaza, prueba otra variante."""
@@ -75,13 +93,13 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     for variante in range(3):  # hasta dos reintentos si el control la rechaza (cantidad, chicos, collage...)
         if variante:
             alt = img.replace(".jpg", f"_v{variante}.jpg")
-            o = imagenes.conseguir(e, estilo, alt, semilla=semilla, sin_red=sin_red, personajes=personajes,
-                                   refs=refs, variante=variante)
+            o = imagenes.conseguir(_corregida(e, mejor), estilo, alt, semilla=semilla, sin_red=sin_red,
+                                   personajes=personajes, refs=refs, variante=variante)
             if o == "reemplazo":
                 break
         else:
             alt, o = img, origen
-        nota = etapas.ojo(alt, dict(e, vestuario=etapas.vestuario(e, ep)))
+        nota = etapas.ojo(alt, _para_ojo(e, ep))
         cara = _control_caras(alt, e, personajes, refs)
         if cara:  # misma persona de principio a fin: si la cara no es la del retrato, se hace otra
             nota = dict(nota, ok=False, problemas=(nota.get("problemas") or []) + [cara])
@@ -96,15 +114,18 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
     puntaje, alt, o, nota = mejor
     # Caras: si el modelo chico salió flojo en una escena con personas, se prueba UNA vez el modelo grande
     # y se queda el grande solo si el control lo puntúa claramente mejor (diferencia de 2 puntos o más).
-    if CON_GRANDE and con_caras(e) and puntaje < UMBRAL_GRANDE and imagenes.GASTO.get("grandes", 0) < MAX_GRANDES:
+    # si después de los reintentos sigue rompiendo una regla, se prueba una vez el modelo grande con las correcciones
+    falla = nota.get("ok") is False
+    if CON_GRANDE and (falla or (con_caras(e) and puntaje < UMBRAL_GRANDE)) \
+            and imagenes.GASTO.get("grandes", 0) < MAX_GRANDES:
         g = img.replace(".jpg", "_g.jpg")
-        og = imagenes.conseguir(e, estilo, g, semilla=semilla, sin_red=sin_red, personajes=personajes,
-                                refs=refs, grande=True)
+        og = imagenes.conseguir(_corregida(e, mejor) if falla else e, estilo, g, semilla=semilla, sin_red=sin_red,
+                                personajes=personajes, refs=refs, grande=True)
         if og != "reemplazo" and os.path.exists(g):
-            nota_g = etapas.ojo(g, dict(e, vestuario=etapas.vestuario(e, ep)))
+            nota_g = etapas.ojo(g, _para_ojo(e, ep))
             pg = nota_g.get("puntaje") or (10 if nota_g.get("ok") else 0)
             print(f"  {e['id']}: chico {puntaje}/10, grande {pg}/10", flush=True)
-            if pg >= puntaje + 2:
+            if pg >= puntaje + 2 or (falla and nota_g.get("ok") is not False):
                 if alt != img:
                     os.remove(alt)
                     if os.path.exists(alt + ".origen"):
@@ -163,7 +184,9 @@ def rehacer_imagenes(ep: dict, dir_sal: str) -> None:
     pedido = ep.get("rehacer") or []
     if not pedido:
         return
-    marca = os.path.join(dir_sal, "rehecho_" + hashlib.md5(repr(sorted(map(str, pedido))).encode()).hexdigest()[:8] + ".png")
+    # `rehacer_vez:` permite repetir la misma lista otra vez (cada número nuevo rehace de nuevo)
+    clave = repr(sorted(map(str, pedido))) + str(ep.get("rehacer_vez") or "")
+    marca = os.path.join(dir_sal, "rehecho_" + hashlib.md5(clave.encode()).hexdigest()[:8] + ".png")
     if os.path.exists(marca):
         return
     ids = {e["id"] for e in ep["escenas"] if e["id"] in pedido or set(e.get("personajes") or []) & set(pedido)}
@@ -205,6 +228,8 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     refs = {}
     rehacer_imagenes(ep, dir_sal)
     # reglas fijas de imagen (manos, ropa de los personajes, textos, disfraces): se corrigen solas antes de generar
+    glos = etapas.glosario_visual(ep, dir_sal, usar_ia and not sin_red)
+    print(f"  glosario visual: {len(glos)} términos ({', '.join(list(glos)[:8])})", flush=True)
     saneados = etapas.sanear_prompts(ep, dir_sal, usar_ia and not sin_red)
     for c in saneados:
         print("  prompt corregido:", c, flush=True)

@@ -12,8 +12,9 @@ personajes:
     descripcion: '38-year-old mechanical technician, wavy brown hair. Always the same outfit: navy blue work overalls with
       engine-oil stains'
   delatorre:
-    descripcion: '54-year-old robust man, round face. Disguise: white doctor''s coat over a light blue shirt, a short, neat,
-      side-parted dark-brown men''s wig of normal volume (looks slightly too perfect), thin-framed glasses'
+    descripcion: '54-year-old robust man, round face. Disguise: a plain white cotton smock (delantal) buttoned over his everyday
+      clothes, bare head with a short, neat, side-parted dark-brown men''s wig of normal volume, thin-framed glasses. No cap,
+      no surgical cap, no mask'
   vitette:
     descripcion: 50-year-old man with combed-back silver hair, neat grey mustache, impeccable grey two-piece suit, white shirt
       and dark tie
@@ -1036,3 +1037,14 @@ escenas:
   personajes: []
 elenco: 'adultos; los cinco ladrones del banco: el de traje gris (Vitette), el del guardapolvo blanco y peluca (De la Torre)
   y otros con buzos con capucha y gorras; nadie más de traje'
+glosario_visual:
+  francotiradores: Argentine police snipers in dark tactical uniforms lying on nearby rooftops behind scoped rifles aimed
+    at the bank windows
+  grupo halcón: 'Grupo Halcón, the Buenos Aires province police special operations unit: black tactical uniforms, black helmets,
+    black balaclavas, bulletproof vests, assault rifles; never white clothing'
+  fuerzas especiales: Grupo Halcón police special operations officers in black tactical uniforms, black helmets and balaclavas
+  guardapolvo: plain white cotton smock (delantal) over everyday clothes, no cap or surgical hat
+  banco río: 'the real Banco Río branch: blue fascia with the white words BANCO RIO, spelled exactly'
+  policía bonaerense: 'Buenos Aires province police in 2006: dark blue uniforms, white and blue patrol cars with the word
+    POLICÍA spelled exactly'
+rehacer_vez: 2

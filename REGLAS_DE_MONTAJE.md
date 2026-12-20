@@ -41,6 +41,9 @@ El mail de cada guion trae la pauta por bloque, y cada fila tiene:
 Cada producción se cuida sola, sin que haga falta corregir a mano:
 
 - **Antes de generar imágenes**, cada prompt se revisa contra reglas fijas y se reescribe si las rompe: nada de manos en primer plano, la ropa de cada protagonista es siempre la de su descripción, todo texto visible en español (POLICÍA, no POLICE) y disfraces sobrios (nada de pelucas exageradas). Si un protagonista no tiene ropa fija, se le asigna una.
+- **Lo que se dice se ve.** Antes de generar, el sistema arma un *glosario visual* del episodio: cada grupo, fuerza, rol, disfraz, vehículo, lugar u objeto que nombra la narración, con cómo se ve de verdad (por ejemplo, Grupo Halcón = uniforme táctico negro, casco y pasamontañas). Cada toma muestra lo que nombra su frase (si dice "francotiradores", se ven francotiradores) y el tipo de plano queda en segundo lugar. Lo que el guion traiga en `glosario_visual:` manda sobre lo automático.
+- **Letras exactas.** Si se lee algo (BANCO RÍO, POLICÍA) tiene que estar bien escrito; el control lee cada palabra y rechaza cualquier error ("POLLICA").
+- **Reintentos que aprenden.** Si el control rechaza una imagen, el siguiente intento lleva escrito qué estuvo mal; si sigue fallando, se prueba una vez el modelo grande. Lo que igual no pase queda marcado ⚠️ en el aviso.
 - **Cada imagen** pasa por el control visual: manos deformes, texto en inglés, ropa distinta a la del personaje o su cara puesta en otra persona → se descarta y se genera otra variante.
 - **La voz** de cada escena se mide después de cortarla: si quedó muda, se vuelve a pedir.
 - **El sonido final** se mide solo: todas las escenas con narración, música presente y fondo entre 9 y 22 dB bajo la voz (si queda más bajo, se sube; si tapa la voz, se baja).

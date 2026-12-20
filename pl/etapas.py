@@ -209,8 +209,53 @@ def adultos(descripcion: str) -> str:
 REGLAS_IMAGEN = ("Never a close-up of hands and no shot built around hands holding something (the image model deforms "
                  "fingers): show faces at a distance, the place, or objects resting on a surface instead. Avoid "
                  "readable writing; if any writing is unavoidable (police cars, uniforms, signs, papers) it is in "
-                 "Spanish, never English (POLICÍA, not POLICE). Disguises and costumes are sober and realistic "
-                 "(a short neat wig of normal volume), never exaggerated or carnival-like.")
+                 "Spanish, never English (POLICÍA, not POLICE), spelled exactly right, large and clean. Disguises "
+                 "and costumes are sober and realistic (a short neat wig of normal volume), never exaggerated or "
+                 "carnival-like. Never add hats, caps, surgical caps or head coverings that are not described.")
+
+
+# ---------- glosario visual: cómo se ve cada cosa que nombra el guion
+def glosario_visual(ep: dict, dir_sal: str, usar_ia: bool) -> dict:
+    """{término en español: cómo se ve (inglés)} para lo que el modelo de imágenes no conoce o confunde: grupos y
+    fuerzas (Grupo Halcón, gendarmería), roles (francotiradores, rehenes), disfraces y ropa reales de las personas,
+    vehículos, lugares y objetos del caso, y la grafía exacta de lo que se lee (BANCO RÍO, POLICÍA).
+    Se arma una vez por episodio con IA; lo que el guion trae en `glosario_visual` manda sobre lo automático."""
+    glos = {}
+    if usar_ia:
+        texto = "\n".join(e.get("voz", "") for e in ep.get("escenas", []))
+        ruta, previo = _cache(dir_sal, "glosario", texto + "v1")
+        if previo:
+            glos = previo.get("glosario") or {}
+        else:
+            try:
+                r = ia.pedir("investigador", "You are the visual researcher of a documentary. Return JSON only.",
+                             f"Documentary: {ep.get('titulo', '')}\nNarration (Spanish):\n{texto[:12000]}\n\n"
+                             "List every concrete thing the narration names that an image would have to show and an "
+                             "image model could get wrong: police or military units and their real uniforms and gear, "
+                             "roles (snipers, hostages, negotiators), the real clothes or disguises of each person, "
+                             "vehicles, places, tools and objects of the case, and any words that would be visible on "
+                             "signs, cars or uniforms. For each, give the exact Spanish term as written in the "
+                             "narration (short, lowercase, as it appears) and a precise, factual visual description "
+                             "in English (colors, uniform, equipment, era, country). Use what is documented about this "
+                             "real case; do not invent. Return {\"glosario\": {\"término\": \"description\"}}.",
+                             como_json=True, tarea="glosario visual")
+                glos = r.get("glosario") or {}
+                _guardar(ruta, r)
+            except (ia.SinServicio, KeyError, AttributeError):
+                glos = {}
+    glos.update(ep.get("glosario_visual") or {})
+    ep["_glosario"] = {k: v for k, v in glos.items() if isinstance(k, str) and isinstance(v, str) and k.strip()}
+    return ep["_glosario"]
+
+
+def contexto_visual(texto: str, ep: dict) -> str:
+    """Las entradas del glosario que nombra este texto: así el prompt sabe cómo se ve cada cosa."""
+    t = _norm(texto)
+    hits = [(k, v) for k, v in (ep.get("_glosario") or {}).items() if _norm(k) and _norm(k) in t]
+    if not hits:
+        return ""
+    return ("The narration names these things; they must look exactly like this: "
+            + "; ".join(f"{k} = {v}" for k, v in hits[:6]) + ". ")
 
 _MANOS = re.compile(r"\b(hands?|fingers?|fists?|palms?|gloved|knuckles?)\b", re.I)
 _ROPA = re.compile(r"\b(jacket|shirt|t-shirt|tee|suit|uniform|coat|hoodie|sweatshirt|sweater|overalls|dungarees|"
@@ -384,7 +429,8 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
     if escena.get("pedida"):  # toma escrita a mano: se respeta tal cual, solo se suman época, cantidad y elenco
         return (base + (f", accurate for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
                 + _cuantos(_personas(escena)) + elenco(ep))
-    ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", "") + vestuario(escena, ep) + "v3")
+    ruta, previo = _cache(dir_sal, "prompt", base + escena["voz"] + ep.get("estilo_imagen", "") + vestuario(escena, ep)
+                          + contexto_visual(escena["voz"], ep) + "v4")
     if previo:
         return previo["prompt"]
     # los agregados viven en el tercio inferior y en la esquina superior derecha: ahí no puede haber caras
@@ -399,7 +445,9 @@ def mejorar_prompt(escena: dict, ep: dict, dir_sal: str) -> str:
               f"Draft prompt: {base}\n\nRewrite it: concrete period-accurate details (clothing, tools, ships, light), "
               f"camera framing and lens, weather. Composition: {espacio}, because text will appear there. "
               "Faces must never be in the lower third. Moody, sober, desaturated color grade. "
-              + vestuario(escena, ep) + REGLAS_IMAGEN + " No logos, no modern objects, no gore, no blood, "
+              + vestuario(escena, ep) + contexto_visual(escena["voz"], ep) + REGLAS_IMAGEN
+              + " The image must show what the narration names (groups, people, objects, actions). "
+              "No logos, no modern objects, no gore, no blood, "
               "no dead bodies, no weapons pointed at people."
               + (f" Everything (clothing, hair, tools, ships, buildings) must be accurate for the year {_epoca(ep)}."
                  if _epoca(ep) else "") + _cuantos(_personas(escena)) + elenco(ep))
@@ -430,25 +478,28 @@ def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_i
     plano = PLANOS[k % len(PLANOS)]
     if not usar_ia:
         return f"{plano} of the same scene: {base}"
-    ruta, previo = _cache(dir_sal, "toma", f"{base}|{frase}|{k}|v3")
+    ruta, previo = _cache(dir_sal, "toma", f"{base}|{frase}|{k}|{contexto_visual(frase, ep)}|v4")
     if previo:
-        return previo["prompt"]
+        return {"prompt": previo["prompt"], "debe_verse": previo.get("debe_verse") or []}
     sistema = ("You write prompts for a photorealistic image model for a historical documentary. English only. "
-               "One paragraph, max 70 words. Return JSON {\"prompt\": \"...\"}.")
+               "One paragraph, max 80 words. Return JSON {\"prompt\": \"...\", \"debe_verse\": [\"...\"]}.")
     pedido = (f"Documentary: {ep.get('titulo', '')}\nMain shot of this scene: {base}\n"
               f"What the narrator says during THIS shot (Spanish): {frase}\n\n"
-              f"Write shot number {k + 1} of the scene: same place, time, weather and people, but a {plano}. It "
-              "shows exactly what the narrator is saying in that sentence. Concrete period-accurate details"
+              f"Write shot number {k + 1} of the scene. FIRST RULE: the image shows what this sentence names "
+              "(if it says snipers, we see snipers; if it names a police unit, we see that unit as described; if "
+              "it names a person, an object or an action, that is the subject). Only if the sentence names nothing "
+              f"concrete, use a {plano} of the same place, time and people. Concrete period-accurate details"
               + (f" for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
               + _cuantos(personas_en(frase) or (_personas(escena) if "wide" in plano else None)) + elenco(ep) + " "
-              + vestuario(escena, ep) + REGLAS_IMAGEN + " "
+              + vestuario(escena, ep) + contexto_visual(frase, ep) + REGLAS_IMAGEN + " "
               "No logos, no modern objects, no gore, no blood, no dead bodies, no weapons pointed at people. "
               "If the sentence is about a death or a crime, show the place, an object, documents or the "
-              "investigation instead of the act.")
+              "investigation instead of the act. In debe_verse list, in English, the 1 to 3 things a viewer must "
+              "clearly see for the image to match the sentence (for example: 'police snipers with scoped rifles').")
     try:
         r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea=f"toma {escena['id']}_{k}")
         _guardar(ruta, r)
-        return r["prompt"]
+        return {"prompt": r["prompt"], "debe_verse": [x for x in (r.get("debe_verse") or []) if isinstance(x, str)]}
     except (ia.SinServicio, KeyError):
         return f"{plano} of the same scene: {base}"
 
@@ -481,6 +532,12 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
               + (f"Count every person carefully: anything other than exactly {n} is ok=false.\n" if n and n <= 8 else "")
               + ("If two or more people have almost the same face (twins or clones), ok=false.\n"
                  if (n or 0) >= 2 or not n else "") +
+              (f"The image MUST clearly show: {'; '.join(escena['debe_verse'])}. If any of these is missing or "
+               "shown wrong (for example civilians instead of a police unit), ok=false.\n"
+               if escena.get("debe_verse") else "")
+              + (escena.get("contexto") or "")
+              + "Read every visible word. If any word is misspelled, garbled, invented or not real Spanish (for "
+              "example POLLICA instead of POLICÍA), ok=false. "
               "If the picture is a collage, a split or stacked frame, or two images joined together, ok=false. " +
               "Hands: if any visible hand has missing, extra or fused fingers or looks deformed, ok=false; a close-up "
               "centered on hands is also ok=false. Writing in English (for example POLICE on a car or uniform) is "
