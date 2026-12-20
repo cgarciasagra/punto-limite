@@ -53,8 +53,17 @@ publicacion:
 notas: Se incorporó la versión testimonial de Vitette Sellanes contrastada explícitamente con los testimonios de
   las víctimas y las sentencias judiciales del TOC 1 y TOC 6 de San Isidro. Se amplió el juicio oral de 2010, la
   reducción de penas por armas de utilería y el destino final de los implicados.
+# Fotos reales de lugares: toda imagen generada de ese lugar toma la foto como referencia (no se inventa otro edificio).
+lugares:
+  sucursal_banco_rio:
+    foto: fotos/lugar_sucursal_banco_rio.jpg
+# Se generan de nuevo con la foto real de la sucursal como referencia.
+rehacer:
+- g_cerco
+- g_asalto
 escenas:
 - id: g_cerco
+  lugares: [sucursal_banco_rio]
   capitulo: El cerco sobre el vacío
   voz: El trece de enero de dos mil seis, más de doscientos efectivos de la policía bonaerense rodearon la sucursal
     del Banco Río en Acassuso. Los accesos estaban sellados y los francotiradores apuntaban a cada ventanal.
@@ -96,6 +105,7 @@ escenas:
   sonido: []
   personajes: []
 - id: g_asalto
+  lugares: [sucursal_banco_rio]
   voz: A las diecinueve horas, las fuerzas especiales del Grupo Halcón detonaron los accesos y coparon el edificio
     con armas largas y visores nocturnos.
   pauta: Grupo táctico policial irrumpiendo a través de las puertas de vidrio en penumbra

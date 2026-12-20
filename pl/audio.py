@@ -110,8 +110,11 @@ def ambiente(tipo: str, n: int) -> np.ndarray:
         chispas = np.convolve(chispas, rng.standard_normal(120) * np.exp(-np.arange(120) / 20), "same")
         return rugido + chispas * 0.35
     if tipo == "interior":
-        afuera = _paso_bajo(ambiente("viento", n), 450) * 0.6
-        return afuera + ambiente("fuego", n) * 0.5 + _ruido_color(n, 2.0, 40, 250) * 0.15
+        # tono de sala: aire de la habitación y la calle apagada detrás de las paredes. Sin chispas de fuego
+        # (antes llevaba el ambiente "fuego" y en un banco o un juzgado sonaba como una descarga eléctrica).
+        afuera = _paso_bajo(ambiente("viento", n), 350) * 0.5
+        sala = _ruido_color(n, 1.0, 80, 2500) * 0.12 * _lfo(n, 0.05, 0.3)
+        return afuera + sala + _ruido_color(n, 2.0, 40, 200) * 0.15
     return np.zeros(n)
 
 
@@ -296,7 +299,9 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
             fondos = [f * (tope / rms_fondo) for f in fondos]
     for c in range(2):
         mezcla[c] = voz + (fondos[c] + efectos) * env_total
-    mezcla = np.tanh(mezcla * 1.1) / np.tanh(1.1)
+    # limitador suave: solo toca los picos por encima de 0.8 (antes una tanh distorsionaba toda la voz)
+    mag = np.abs(mezcla)
+    mezcla = np.where(mag > 0.8, np.sign(mezcla) * (0.8 + 0.2 * np.tanh((mag - 0.8) / 0.2)), mezcla)
     datos = (np.clip(mezcla.T, -1, 1) * 32767).astype(np.int16)
     with wave.open(salida, "wb") as w:
         w.setnchannels(2)

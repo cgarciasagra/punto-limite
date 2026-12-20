@@ -346,6 +346,13 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
         prompt += f", {estilo}"
         referencias = [refs[p] for p in quienes if refs and refs.get(p)
                        and _cabe_grupo((personajes or {}).get(p, {}), escena.get("personas"))]
+        # lugares reales (foto del dueño): el edificio tiene que ser el de la foto, no uno inventado
+        for lugar in escena.get("lugares") or []:
+            ref = (refs or {}).get(f"lugar:{lugar}")
+            if ref and len(referencias) < 4:
+                referencias.append(ref)
+                prompt = (f"The building/place must look exactly like the real one in the reference photo "
+                          f"(same facade, colors, signs and shape): {lugar.replace('_', ' ')}. ") + prompt
         credito = destino + ".credito"
         archivo = escena["imagen"].get("commons")
         if archivo:  # imagen real de archivo pedida a propósito

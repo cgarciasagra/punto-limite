@@ -187,7 +187,17 @@ def _palabras_whisper(wav: str) -> list | None:
 
 
 MAX_SILENCIO = 2.6   # segundos: más que esto dentro de una escena es una frase que falta
-CONTROL_VOZ = 2      # sube cuando cambia el control: lo narrado antes sin control se vuelve a revisar
+CONTROL_VOZ = 3      # sube cuando cambia el control: lo narrado antes sin control se vuelve a revisar
+
+
+def _nivel_db(wav: str) -> float:
+    """Nivel RMS de un .wav en dB (-120 si está mudo)."""
+    import numpy as np
+    with wave.open(wav) as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype=np.int16).astype(np.float32) / 32768
+    if not len(x):
+        return -120.0
+    return float(20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-6))
 
 
 def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
@@ -230,8 +240,12 @@ def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
         t0, t1 = cortes[k], cortes[k + 1]
         wav = base + ".wav"
         largo = max(0.05, t1 - t0)
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_bloque, "-ss", f"{t0:.3f}", "-to", f"{t1:.3f}",
-                        "-af", f"afade=t=in:d=0.015,afade=t=out:st={largo - 0.03:.3f}:d=0.03",
+        # El recorte va DENTRO del filtro (atrim + asetpts) para que los fundidos cuenten desde el inicio de la
+        # escena. Con -ss/-to después de -i, afade veía el reloj del bloque entero y dejaba en silencio total
+        # toda escena que no fuera la primera del bloque.
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", wav_bloque,
+                        "-af", f"atrim=start={t0:.3f}:end={t1:.3f},asetpts=PTS-STARTPTS,"
+                               f"afade=t=in:d=0.015,afade=t=out:st={max(0.0, largo - 0.03):.3f}:d=0.03",
                         "-ac", "1", "-ar", str(SR), wav], check=True)
         # tiempos de las palabras DEL GUION (así "mil ochocientos" se encuentra aunque Whisper oiga "1864"):
         # las que coinciden toman el tiempo de Whisper y las demás se interpolan entre vecinas
@@ -254,7 +268,10 @@ def _cortar_bloque(wav_bloque: str, escenas: list, destinos: list) -> bool:
         cobertura = sum(1 for i in idx if i in mapa) / max(1, len(idx))
         esperado = len(e["voz"].split()) / 2.6
         problema = None
-        if not oidas_k:
+        nivel = _nivel_db(wav)
+        if nivel < -50:  # el archivo cortado tiene que sonar: se revisa lo que de verdad entra al video
+            problema = f"la pista de la escena quedó muda ({nivel:.0f} dB)"
+        elif not oidas_k:
             problema = "no se oye la narración"
         elif max(huecos) > MAX_SILENCIO:
             problema = f"silencio de {max(huecos):.1f} s en medio de la narración"
