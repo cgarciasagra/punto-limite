@@ -352,7 +352,7 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
             if ref and len(referencias) < 4:
                 referencias.append(ref)
                 prompt = (f"The building/place must look exactly like the real one in the reference photo "
-                          f"(same facade, colors, signs and shape): {lugar.replace('_', ' ')}. ") + prompt
+                          f"(same facade, colors and shape; its sign panels blank, without readable letters): {lugar.replace('_', ' ')}. ") + prompt
         credito = destino + ".credito"
         archivo = escena["imagen"].get("commons")
         if archivo:  # imagen real de archivo pedida a propósito

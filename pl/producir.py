@@ -62,6 +62,12 @@ def _control_caras(img: str, e: dict, personajes: dict, refs: dict) -> str | Non
         return None
 
 
+def _id_de(img: str, escena_id: str) -> str:
+    """Id de control de una imagen de toma (…_t3.jpg → escena_t3; la principal → escena)."""
+    m = re.search(r"_(t\d+)\.jpg$", img)
+    return f"{escena_id}_{m.group(1)}" if m else escena_id
+
+
 def _para_ojo(e: dict, ep: dict) -> dict:
     """La escena con lo que el control tiene que exigir: ropa fija, lo que debe verse y el glosario."""
     return dict(e, vestuario=etapas.vestuario(e, ep), debe_verse=(e.get("imagen") or {}).get("debe_verse") or [],
@@ -280,15 +286,22 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
         mov0 = e.get("movimiento", "zoom_in")
         if escenas and escenas[-1]["tomas"] and escenas[-1]["tomas"][-1]["mov"] == mov0:
             mov0 = MOVIMIENTOS[(MOVIMIENTOS.index(mov0) + 2) % len(MOVIMIENTOS)] if mov0 in MOVIMIENTOS else "zoom_in"
-        tomas = [{"ini": ini, "img": img, "prof": prof, "fondo": fondo, "mascara": masc, "mov": mov0}]
+        tomas = [{"ini": ini, "img": img, "prof": prof, "fondo": fondo, "mascara": masc, "mov": mov0,
+                  "frase": e["voz"], "id": e["id"]}]
+        carteles = []
         # "tomas: 1" deja la escena con una sola imagen; las fotos de archivo reales no se subdividen
         if e.get("tomas") != 1 and (not e["imagen"].get("commons") or isinstance(e.get("tomas"), list)):
             segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
             pedidas = e.get("tomas") if isinstance(e.get("tomas"), list) else []
             m0 = MOVIMIENTOS.index(tomas[0]["mov"]) if tomas[0]["mov"] in MOVIMIENTOS else 0
+            plan = etapas.dirigir_escena(e, ep, [f for _, f in segmentos[1:]], dir_sal, usar_ia and not sin_red)
             for k, (t_rel, frase) in enumerate(segmentos[1:], start=1):
-                p_k = pedidas[k - 1] if k - 1 < len(pedidas) else etapas.prompt_toma(e, ep, frase, k, dir_sal,
-                                                                                     usar_ia and not sin_red)
+                if k - 1 < len(pedidas):
+                    p_k = pedidas[k - 1]
+                elif plan:
+                    p_k = dict(plan[k - 1])
+                else:
+                    p_k = etapas.prompt_toma(e, ep, frase, k, dir_sal, usar_ia and not sin_red)
                 if isinstance(p_k, str):
                     p_k = {"prompt": p_k}
                 # la cantidad de gente se exige en los planos generales; en detalles, solo si la frase la nombra
@@ -301,13 +314,30 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                 img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
                 origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
                                                           i * 10 + k, controles)
+                if (controles.get(e_k["id"]) or {}).get("ok") is False:
+                    # no pasó el control ni con los reintentos: en el video va una imagen buena de esta escena
+                    buena = next((t_["img"] for t_ in reversed(tomas)
+                                  if (controles.get(_id_de(t_["img"], e["id"])) or {}).get("ok") is not False), None)
+                    if buena:
+                        import shutil
+                        shutil.copyfile(buena, img_k)
+                        controles[e_k["id"]] = dict(controles[e_k["id"]], reemplazada=True)
+                        print(f"  {e_k['id']}: no pasó el control; se usa otra imagen buena de la escena", flush=True)
+                if p_k.get("texto"):  # el texto lo escribe el sistema, bien escrito, sobre la toma
+                    carteles.append({"tipo": "cartel", "texto": p_k["texto"].upper(), "t": t_voz + t_rel - 0.1,
+                                     "hasta": None, "k": len(tomas)})
                 prof_k = profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png")) if e.get("profundidad", True) else None
                 f_k, m_k = (capas.separar(img_k, origenes[e_k["id"]], sin_red) if e.get("capas", True)
                             else (None, None))
                 tomas.append({"ini": t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k, "fondo": f_k,
-                              "mascara": m_k, "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)]})
+                              "mascara": m_k, "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)],
+                              "frase": frase, "id": e_k["id"], "texto": p_k.get("texto")})
+                if tomas[0]["frase"] == e["voz"]:
+                    tomas[0]["frase"] = segmentos[0][1]
         for a_, b_ in zip(tomas, tomas[1:] + [{"ini": fin}]):
             a_["fin"] = b_["ini"]
+        for c in carteles:  # cada cartel dura lo que su toma
+            c["hasta"] = tomas[c.pop("k")]["fin"] - 0.2
         voces.append((n["wav"], t_voz))
         frases.append({"t": t_voz, "dur": n["duracion"], "texto": e["voz"], "palabras": n["palabras"],
                        "capitulo": e.get("capitulo"), "ini": ini})
@@ -316,7 +346,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             w = voz.cuando_dice(n["palabras"], clave) if clave else None
             return t_voz + (w if w is not None else defecto) - 0.05
 
-        ags = []
+        ags = list(carteles)
         for a in e.get("agregados", []):
             a = dict(a)
             if a.get("al_fin"):
@@ -469,6 +499,49 @@ def muestras_de_voz(ep: dict, dir_sal: str) -> None:
             print(f"  muestra {v} falló: {e}")
 
 
+def guion_grafico(tl: dict, dir_sal: str, por_hoja: int = 24) -> None:
+    """Hojas con cada imagen del video y la frase que se escucha: se revisa todo en dos minutos sin ver el video.
+    Marca en rojo lo que no pasó el control y en naranja lo reemplazado por otra imagen de la escena."""
+    from PIL import Image, ImageDraw, ImageFont
+    fichas = [t for e in tl.get("escenas", []) for t in e.get("tomas", []) if t.get("img") and os.path.exists(t["img"])]
+    if not fichas:
+        return
+    ctl = tl.get("_controles") or {}
+    try:
+        f_txt = ImageFont.truetype("DejaVuSans.ttf", 15)
+        f_id = ImageFont.truetype("DejaVuSans-Bold.ttf", 14)
+    except OSError:
+        f_txt = f_id = ImageFont.load_default()
+    W, H, TX, COL = 400, 225, 84, 4
+    for h in range(0, len(fichas), por_hoja):
+        lote = fichas[h:h + por_hoja]
+        filas = (len(lote) + COL - 1) // COL
+        hoja = Image.new("RGB", (COL * (W + 12) + 12, filas * (H + TX + 12) + 12), (18, 18, 20))
+        d = ImageDraw.Draw(hoja)
+        for j, t in enumerate(lote):
+            x, y = 12 + (j % COL) * (W + 12), 12 + (j // COL) * (H + TX + 12)
+            im = Image.open(t["img"]).convert("RGB")
+            im.thumbnail((W, H))
+            hoja.paste(im, (x, y))
+            c = ctl.get(t.get("id")) or {}
+            color = (230, 160, 40) if c.get("reemplazada") else (220, 60, 50) if c.get("ok") is False else None
+            if color:
+                d.rectangle([x - 3, y - 3, x + W + 2, y + H + 2], outline=color, width=4)
+            d.text((x, y + H + 4), f"{t.get('id', '')}" + (f"  ·  cartel: {t['texto']}" if t.get("texto") else ""),
+                   font=f_id, fill=(235, 225, 205))
+            frase, lineas = (t.get("frase") or "").split(), [""]
+            for w in frase:
+                if d.textlength(lineas[-1] + " " + w, font=f_txt) > W:
+                    if len(lineas) == 3:
+                        lineas[-1] += "…"
+                        break
+                    lineas.append(w)
+                else:
+                    lineas[-1] = (lineas[-1] + " " + w).strip()
+            d.multiline_text((x, y + H + 24), "\n".join(lineas), font=f_txt, fill=(200, 200, 200), spacing=3)
+        hoja.save(os.path.join(dir_sal, f"guion_grafico_{h // por_hoja + 1}.jpg"), quality=82)
+
+
 def control_final(tl: dict, wav: str, dir_sal: str) -> None:
     """Resumen corto y honesto para el aviso de revisión: lo que el sistema controló solo y lo que quedó mal."""
     import json
@@ -613,6 +686,7 @@ def main() -> None:
     audio.mezclar(tl["duracion"], au["voces"], au["ambientes"], au["golpes"], au["roces"], au["tics"], wav,
                   au["musicas"], au.get("bloques"))
     control_final(tl, wav, a.salida)
+    guion_grafico(tl, a.salida)
     muda = os.path.join(a.salida, "imagen.mp4")
     if a.ia and not a.sin_red:
         mp3 = os.path.join(a.salida, "control_voz.mp3")

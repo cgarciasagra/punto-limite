@@ -47,6 +47,8 @@ canvas{position:absolute;left:0;top:0}
 .comparacion .l{font-weight:500;font-size:20px;letter-spacing:.4em;margin-top:10px;opacity:.85}
 .comparacion .vs{font-weight:300;font-size:36px;letter-spacing:.2em;opacity:.6;padding-bottom:46px}
 .sello{right:110px;top:80px;width:auto;height:auto}
+.cartel{left:50%;top:30%;transform:translateX(-50%);background:#ECE6D8;color:#1E1C19;font-weight:800;font-size:64px;
+ letter-spacing:.12em;padding:26px 52px;box-shadow:0 14px 40px rgba(0,0,0,.55);white-space:nowrap;border:1px solid #cfc7b6}
 .sello div{white-space:nowrap;padding:10px 24px;border:2px solid currentColor;font-weight:700;font-size:40px;letter-spacing:.2em;color:var(--hueso);background:var(--panel)}
 .sello.rojo div{color:var(--hueso);border-color:var(--acento)}
 .sello.verde div{color:var(--hueso);border-color:var(--calmo)}
@@ -189,6 +191,7 @@ function crearAg(a){
   if(T==='recuadro')d.innerHTML=`<div class="cab">${a.cab||''}</div>`+a.items.map(i=>`<div class="it">${i.replace(/^(\S+)/,'<em>$1</em>')}</div>`).join('');
   if(T==='comparacion')d.innerHTML=`<div class="lado"><div class="n ${a.izq.color||''}">${a.izq.num}</div><div class="l">${a.izq.lab}</div></div><div class="vs">VS</div><div class="lado"><div class="n ${a.der.color||''}">${a.der.num}</div><div class="l">${a.der.lab}</div></div>`;
   if(T==='sello'){d.className='ag sello '+(a.color||'');d.innerHTML=`<div>${a.texto}</div>`;}
+  if(T==='cartel'){d.textContent=a.texto;d.style.fontSize=Math.min(64,Math.round(1400/Math.max(6,a.texto.length)))+'px';}
   if(T==='linea_tiempo'){d.className='ag tl';d.innerHTML=`<div class="eje"></div>`+a.marcas.map((m,i)=>`<div class="m ${m.color||''}" style="left:${m.x}%"><b>${m.t}</b><i></i><span>${m.txt||''}</span></div>`).join('');}
   if(T==='fecha'){d.classList.add('sombra');d.innerHTML=`${a.texto}<small>${a.sub||''}</small>`;}
   if(T==='cita')d.innerHTML=`<div>${a.texto.replace(/\[(.+?)\]/,'<mark>$1</mark>')}</div><div class="fuente">${a.fuente||''}</div>`;
@@ -218,6 +221,7 @@ function animarAg(a,t,salida){
     else if(T==='recuadro'){o=p1;tr=`translateX(${(1-p1)*50}px)`;el.querySelectorAll('.it').forEach((d,i)=>{const ti=(a.ts||[])[i]??a.t+.4+i*.7;const pi=eo((t-ti)/.45);d.style.opacity=t>=ti?pi:0;d.style.transform=`translateX(${(1-pi)*20}px)`;});}
     else if(T==='comparacion'){o=p1;const ls=el.querySelectorAll('.lado');ls[0].style.transform=`translateX(${(1-p1)*-80}px)`;const t2=(a.ts||[])[1]??a.t+.8;const p2=eo((t-t2)/.6);ls[1].style.opacity=t>=t2?p2:0;ls[1].style.transform=`translateX(${(1-p2)*80}px)`;el.querySelector('.vs').style.opacity=t>=t2?p2*.7:0;}
     else if(T==='sello'){const q=eo((t-a.t)/.5);o=q;tr=`translateY(${(1-q)*-12}px)`;}
+    else if(T==='cartel'){o=p1*(a.hasta?cl((a.hasta-t)/.35):1);tr=`translateX(-50%) rotate(-1.5deg) translateY(${(1-p1)*14}px)`;}
     else if(T==='linea_tiempo'){o=p1;el.querySelector('.eje').style.width=(eio((t-a.t)/1.2)*100)+'%';el.querySelectorAll('.m').forEach((d,i)=>{const ti=(a.ts||[])[i]??a.t+.3+i*.8;const pi=eo((t-ti)/.5);d.style.opacity=t>=ti?pi:0;});}
     else if(T==='fecha'){o=p1;tr=`translateY(${(1-p1)*30}px)`;}
     else if(T==='cita'){o=p1;tr=`translateY(${(1-p1)*40}px) rotate(${-1.2+.6*p1}deg)`;el.style.setProperty('--p',(eio((t-a.t-.8)/1.4)*100)+'%');}
