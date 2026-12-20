@@ -279,6 +279,7 @@ jobs:
             [ -f "salida/$f" ] && ARCHIVOS="$ARCHIVOS salida/$f"
           done
           [ -f salida/informe_ia.md ] && ARCHIVOS="$ARCHIVOS salida/informe_ia.md"
+          for f in salida/guion_grafico_*.jpg; do [ -f "$f" ] && ARCHIVOS="$ARCHIVOS $f"; done
           [ -f salida/imagenes.zip ] && ARCHIVOS="$ARCHIVOS salida/imagenes.zip"
           for f in salida/voz_*.mp3; do [ -f "$f" ] && ARCHIVOS="$ARCHIVOS $f"; done
           gh release create "$TAG" $ARCHIVOS --title "Prueba ${{ github.run_number }} · ${{ inputs.episodio }}" \
@@ -288,6 +289,8 @@ jobs:
           VOCES=$(ls salida/voz_*.mp3 2>/dev/null | xargs -r -n1 basename | sed 's/^/- /' || true)
           # GitHub no acepta avisos de más de 65.536 caracteres: los informes largos van como link (están en la Release).
           CONTROL_MD=$(cat salida/control_final.md 2>/dev/null || true)
+          GG=$(for f in salida/guion_grafico_*.jpg; do [ -f "$f" ] && printf '![%s](%s/%s)\n' "$(basename "$f")" "$URL_DESCARGA" "$(basename "$f")"; done)
+          [ -n "$GG" ] && CONTROL_MD="$CONTROL_MD"$'\n\n'"### Guion gráfico (cada imagen con su frase; rojo = no pasó el control, naranja = reemplazada)"$'\n'"$GG"
           IMAGENES_MD=$(cat salida/imagenes.md 2>/dev/null || true)
           INFORME_MD=$(cat salida/informe_ia.md 2>/dev/null || true)
           if [ ${#IMAGENES_MD} -gt 15000 ]; then

@@ -31,6 +31,8 @@ ROLES = {
     "critico": ["gemini", "groq", "openrouter", "cloudflare"],
     "redactor": ["groq", "gemini", "openrouter", "cloudflare"],
     "ojo": ["gemini", "openrouter", "cloudflare"],
+    # planifica las imágenes de cada escena: necesita el modelo más capaz (comprensión de la frase y continuidad)
+    "director": ["gemini", "openrouter", "groq", "cloudflare"],
 }
 
 MODELOS = {
@@ -188,7 +190,7 @@ def pedir(rol: str, sistema: str, texto: str, imagenes: list[bytes] | None = Non
         modelos = modelos_de(servicio)
         if servicio == "cloudflare" and imagenes:
             modelos = MODELOS["cloudflare_vision"]
-        if servicio == "gemini" and rol in ("investigador", "ojo"):
+        if servicio == "gemini" and rol in ("investigador", "ojo", "director"):
             pro = [m for m in MODELOS["gemini_pro"] if not disponibles("gemini") or m in disponibles("gemini")]
             modelos = pro + modelos
         for modelo in modelos:

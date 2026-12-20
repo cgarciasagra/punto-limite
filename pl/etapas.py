@@ -207,9 +207,9 @@ def adultos(descripcion: str) -> str:
 
 # Reglas fijas de toda imagen (se suman en cada prompt; el control visual las verifica)
 REGLAS_IMAGEN = ("Never a close-up of hands and no shot built around hands holding something (the image model deforms "
-                 "fingers): show faces at a distance, the place, or objects resting on a surface instead. Avoid "
-                 "readable writing; if any writing is unavoidable (police cars, uniforms, signs, papers) it is in "
-                 "Spanish, never English (POLICÍA, not POLICE), spelled exactly right, large and clean. Disguises "
+                 "fingers): show faces at a distance, the place, or objects resting on a surface instead. "
+                 "ABSOLUTELY NO WRITING: no letters, words, numbers, signs with text, logos or lettering on cars, "
+                 "uniforms, walls or papers (signs and papers are blank; the system adds any text later). Disguises "
                  "and costumes are sober and realistic (a short neat wig of normal volume), never exaggerated or "
                  "carnival-like. Never add hats, caps, surgical caps or head coverings that are not described.")
 
@@ -468,6 +468,68 @@ PLANOS = ["wide establishing shot that shows the whole place and situation",
           "underlines the key fact of the sentence"]
 
 
+def dirigir_escena(escena: dict, ep: dict, frases: list[str], dir_sal: str, usar_ia: bool) -> list[dict] | None:
+    """El director planifica TODAS las tomas de una escena de una vez, con el mejor modelo: para cada frase decide
+    qué se ve (lo que la frase nombra, en concreto), quién aparece (de la lista del elenco, o nadie), cuántas
+    personas, qué tiene que verse sí o sí y si hay un texto que el sistema debe escribir encima (carteles, apodos).
+    Planificar la escena entera da continuidad: el mismo lugar, la misma gente, la misma ropa."""
+    if not usar_ia or not frases:
+        return None
+    pers = ep.get("personajes") or {}
+    elenco_txt = "\n".join(f"- {pid}: {d.get('descripcion', '')}" for pid, d in pers.items()) or "(none)"
+    glos = contexto_visual(escena.get("voz", ""), ep)
+    lista = "\n".join(f"{k + 1}. {f}" for k, f in enumerate(frases))
+    ruta, previo = _cache(dir_sal, "director", f"{escena['id']}|{escena.get('voz')}|{lista}|{elenco_txt}|{glos}|v1")
+    if previo:
+        return previo.get("tomas")
+    sistema = ("You are the film director of a photorealistic historical documentary. You decide, sentence by "
+               "sentence, the exact image the viewer sees while hearing it. Return JSON only.")
+    pedido = (
+        f"Documentary: {ep.get('titulo', '')}. Era and place: {_epoca(ep) or ''} {ep.get('lugar', '')}\n"
+        f"Main image of this scene (already made): {escena['imagen'].get('prompt', '')}\n"
+        f"Whole narration of the scene (Spanish): {escena.get('voz', '')}\n"
+        f"Recurring cast (id: how they look, always the same clothes):\n{elenco_txt}\n{glos}\n"
+        f"Sentences, one shot each:\n{lista}\n\n"
+        "For EACH sentence write one shot. Rules:\n"
+        "1. Literal and concrete: the image shows what the sentence names. Abstract ideas become their concrete "
+        "object: money/resources/funding -> stacks of US dollar bills; a plan -> hand-drawn plans and maps on a "
+        "table; time passing -> a calendar or a clock; a trial -> a courtroom; a phone negotiation -> a man on a "
+        "telephone. Never a vague mood shot.\n"
+        "2. Actions have a target and a context in the same frame: snipers are shown aiming their scoped rifles "
+        "at the bank building, which is visible; a police unit storming is shown at the bank entrance.\n"
+        "3. Who appears: list in 'personajes' ONLY the cast ids that are physically in this shot. Police, "
+        "gendarmes, hostages, judges and crowds are NOT cast members: when the sentence is about them, "
+        "'personajes' is [] and no robber appears. A role word that refers to a cast member (the mechanic, the "
+        "technician, the man in the grey suit) means that cast id, with exactly his description.\n"
+        "4. Continuity: same place, light and clothes as the rest of the scene unless the sentence moves.\n"
+        "5. No writing in the image at all. If the sentence names something written (a sign, a note, a "
+        "nickname, a banner, a headline), the object appears blank and 'texto' holds the exact words to "
+        "overlay, in Spanish, spelled exactly as in the narration; otherwise 'texto' is null.\n"
+        "6. Never a close-up of hands. No gore, no weapons pointed at people.\n"
+        "Return {\"tomas\": [{\"prompt\": \"English, max 80 words, photorealistic\", \"personajes\": [ids], "
+        "\"personas\": number of people visible or null, \"debe_verse\": [\"1 to 3 things a viewer must "
+        "clearly see\"], \"texto\": null or \"EXACT TEXT\"}]} with exactly " + str(len(frases)) + " items.")
+    try:
+        r = ia.pedir("director", sistema, pedido, como_json=True, tarea=f"director {escena['id']}")
+        tomas = r.get("tomas") if isinstance(r, dict) else None
+        if not isinstance(tomas, list) or len(tomas) != len(frases):
+            return None
+        limpias = []
+        for t in tomas:
+            if not isinstance(t, dict) or not t.get("prompt"):
+                return None
+            limpias.append({"prompt": str(t["prompt"]),
+                            "personajes": [p for p in (t.get("personajes") or []) if p in pers],
+                            "personas": t.get("personas") if isinstance(t.get("personas"), int) else None,
+                            "debe_verse": [x for x in (t.get("debe_verse") or []) if isinstance(x, str)][:3],
+                            "texto": t["texto"].strip() if isinstance(t.get("texto"), str) and t["texto"].strip()
+                            else None})
+        _guardar(ruta, {"tomas": limpias})
+        return limpias
+    except (ia.SinServicio, KeyError, AttributeError, TypeError):
+        return None
+
+
 def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_ia: bool) -> str:
     """Prompt de imagen para la toma k de una escena: lo que se ve mientras la voz dice `frase`.
 
@@ -536,8 +598,8 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
                "shown wrong (for example civilians instead of a police unit), ok=false.\n"
                if escena.get("debe_verse") else "")
               + (escena.get("contexto") or "")
-              + "Read every visible word. If any word is misspelled, garbled, invented or not real Spanish (for "
-              "example POLLICA instead of POLICÍA), ok=false. "
+              + "Read the image: ANY readable letters or words (signs, cars, uniforms, walls, papers, logos) are "
+              "ok=false, because the image model misspells them (the system writes text itself). "
               "If the picture is a collage, a split or stacked frame, or two images joined together, ok=false. " +
               "Hands: if any visible hand has missing, extra or fused fingers or looks deformed, ok=false; a close-up "
               "centered on hands is also ok=false. Writing in English (for example POLICE on a car or uniform) is "
