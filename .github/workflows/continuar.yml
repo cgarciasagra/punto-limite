@@ -23,9 +23,14 @@ jobs:
           EN_CURSO=$(gh api "repos/$GH_REPO/actions/workflows/prueba.yml/runs?status=in_progress" --jq .total_count)
           if [ "$EN_CURSO" != "0" ]; then echo "Hay una producción en curso; sigue mañana."; exit 0; fi
           n=$(gh api "repos/$GH_REPO/issues?labels=esperando-cupo&state=open&sort=created&direction=asc&per_page=1" --jq '.[0].number // empty')
+          if [ -z "$n" ]; then
+            # Sin pausas por cupo: se reintenta una producción que se cortó por un error (quizá ya arreglado).
+            # Cada aviso de fallo se reintenta una sola vez; si vuelve a fallar, se abre un aviso nuevo.
+            n=$(gh api "repos/$GH_REPO/issues?labels=produccion-fallida&state=open&sort=created&direction=asc&per_page=1" --jq '.[0].number // empty')
+          fi
           [ -z "$n" ] && { echo "No hay producciones en espera."; exit 0; }
           EP=$(gh api "repos/$GH_REPO/issues/$n" --jq '.body' | sed -n 's/.*<!--EPISODIO:\(.*\)-->.*/\1/p' | head -1)
           [ -z "$EP" ] && { gh issue close $n; exit 0; }
           gh workflow run prueba.yml -f episodio="$EP" -f ia=true
-          gh issue comment $n --body "Se renovó la cuota: sigo con \`$EP\` desde donde quedó."
+          gh issue comment $n --body "Sigo con \`$EP\` desde donde quedó (las imágenes hechas se reutilizan)."
           gh issue close $n

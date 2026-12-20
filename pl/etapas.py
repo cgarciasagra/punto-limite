@@ -397,9 +397,15 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
               "Return {\"ok\": true/false, \"puntaje\": 1-10, \"problemas\": [\"...\"]}. "
               "ok=false for problems a viewer would notice or when the image does not match the narration.")
     try:
-        return ia.pedir("ojo", sistema, pedido, imagenes=[datos], como_json=True, tarea=f"control {escena['id']}")
+        nota = ia.pedir("ojo", sistema, pedido, imagenes=[datos], como_json=True, tarea=f"control {escena['id']}")
     except ia.SinServicio:
         return {"ok": True, "puntaje": None, "problemas": ["sin control (no hay servicio de visión)"]}
+    # A veces el modelo devuelve una lista ([{...}]) o algo que no es un dict: se normaliza para no cortar la producción.
+    if isinstance(nota, list):
+        nota = next((x for x in nota if isinstance(x, dict)), None)
+    if not isinstance(nota, dict):
+        return {"ok": True, "puntaje": None, "problemas": ["control ilegible (respuesta sin formato)"]}
+    return nota
 
 
 # ---------- 5. control de pronunciación
