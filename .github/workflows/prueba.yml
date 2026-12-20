@@ -125,8 +125,10 @@ jobs:
           # con bash -e, un $( [ ... ] && echo ) que da falso corta el paso: por eso el "|| true"
           IA=$([ "${{ inputs.ia }}" = "true" ] && echo "--ia" || true)
           EXIGIR=$([ "${{ inputs.permitir_reemplazo }}" = "true" ] || echo "--exigir-ia")
+          set -o pipefail  # que un error de Python siga cortando el paso aunque la salida pase por tee
+          mkdir -p salida
           python -m pl.producir "${{ inputs.episodio }}" --salida salida --voz "${{ inputs.voz }}" \
-            --fps $FPS --fase preparar $EXIGIR $IA
+            --fps $FPS --fase preparar $EXIGIR $IA 2>&1 | tee salida/preparar.log
 
       - name: Avisar si quedó en pausa por cupo
         if: failure()
@@ -138,6 +140,33 @@ jobs:
           gh label create esperando-cupo --force --color d29922
           printf '%s\n' "@${{ github.repository_owner }} ⏸️ Se agotó la cuota gratis de imágenes del día con **$HECHAS imágenes listas** de \`${{ inputs.episodio }}\`." "" "Están guardadas. La producción **sigue sola hoy a las 21:25** (hora argentina), cuando se renueva la cuota, y te aviso por mail cuando el video esté." "" "<!--EPISODIO:${{ inputs.episodio }}-->" > pausa.md
           gh issue create --title "⏸️ En pausa hasta mañana: ${{ inputs.episodio }}" --label esperando-cupo --body-file pausa.md
+
+      - name: Avisar si falló por un error (no por cupo)
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f salida/ESPERANDO_CUPO ] && exit 0
+          HECHAS=$(ls salida/*.jpg 2>/dev/null | wc -l)
+          ULTIMA=$(grep -oE '^\[[0-9]+/[0-9]+\] [^ ]+' salida/preparar.log 2>/dev/null | tail -1)
+          gh label create produccion-fallida --force --color b60205
+          {
+            echo "@${{ github.repository_owner }} ❌ La producción de \`${{ inputs.episodio }}\` se cortó por un error (no por cupo)."
+            echo ""
+            echo "- Llegó hasta: **${ULTIMA:-antes de las imágenes}** · imágenes guardadas: **$HECHAS** (no se pierden)."
+            echo "- Corrida: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+            echo ""
+            echo "Últimas líneas:"
+            echo '```'
+            tail -25 salida/preparar.log 2>/dev/null || echo "(sin registro)"
+            echo '```'
+            echo ""
+            echo "Cuando esté arreglado, la producción **se reintenta sola a las 21:25** desde donde quedó (una vez por día)."
+            echo "Si no querés que se reintente, cerrá este aviso."
+            echo ""
+            echo "<!--EPISODIO:${{ inputs.episodio }}-->"
+          } > fallo.md
+          gh issue create --title "❌ Falló la producción: ${{ inputs.episodio }}" --label produccion-fallida --body-file fallo.md
 
       - name: Guardar imágenes generadas (aunque la corrida falle por cupo)
         if: always()
@@ -309,3 +338,18 @@ jobs:
           sed -i 's/^          //' cuerpo.md
           gh label create video --force --color 2ea043
           gh issue create --title "🎬 Revisar video: ${{ inputs.episodio }}" --label video --body-file cuerpo.md
+
+  avisar_fallo:
+    # Si falla la filmación o la unión (la preparación ya avisa sola), llega un aviso por mail.
+    needs: [preparar, filmar, unir]
+    if: failure() && needs.preparar.result == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Avisar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh label create produccion-fallida --force --color b60205
+          printf '%s\n' "@${{ github.repository_owner }} ❌ La producción de \`${{ inputs.episodio }}\` se cortó al filmar o unir el video (filmar: ${{ needs.filmar.result }}, unir: ${{ needs.unir.result }})." "" "Las imágenes y la voz están guardadas. Corrida: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "" "<!--EPISODIO:${{ inputs.episodio }}-->" > fallo.md
+          gh issue create --title "❌ Falló la producción: ${{ inputs.episodio }}" --label produccion-fallida --body-file fallo.md
