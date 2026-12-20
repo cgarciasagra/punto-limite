@@ -205,6 +205,17 @@ def adultos(descripcion: str) -> str:
     return d + ("" if "adult" in d.lower() else ", adults")
 
 
+def vestuario(escena: dict, ep: dict) -> str:
+    """Los personajes de la escena con su aspecto y su ropa fija: la toma no les cambia la vestimenta."""
+    pers = ep.get("personajes") or {}
+    quienes = [p for p in (escena.get("personajes") or []) if p in pers]
+    if not quienes:
+        return ""
+    return ("People in this shot, exactly as described, wearing exactly these clothes (never change their outfit, "
+            "no uniforms or costumes unless written here): "
+            + "; ".join(pers[p].get("descripcion", "") for p in quienes) + ". ")
+
+
 def elenco(ep: dict) -> str:
     """Quiénes pueden aparecer en las imágenes. Si la historia es solo de hombres, lo exige en cada imagen."""
     if ep.get("elenco"):
@@ -343,7 +354,7 @@ def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_i
     plano = PLANOS[k % len(PLANOS)]
     if not usar_ia:
         return f"{plano} of the same scene: {base}"
-    ruta, previo = _cache(dir_sal, "toma", f"{base}|{frase}|{k}|v2")
+    ruta, previo = _cache(dir_sal, "toma", f"{base}|{frase}|{k}|v3")
     if previo:
         return previo["prompt"]
     sistema = ("You write prompts for a photorealistic image model for a historical documentary. English only. "
@@ -354,7 +365,12 @@ def prompt_toma(escena: dict, ep: dict, frase: str, k: int, dir_sal: str, usar_i
               "shows exactly what the narrator is saying in that sentence. Concrete period-accurate details"
               + (f" for the year {_epoca(ep)}" if _epoca(ep) else "") + "."
               + _cuantos(personas_en(frase) or (_personas(escena) if "wide" in plano else None)) + elenco(ep) + " "
-              "No text, no logos, no modern objects, no gore, no blood, no dead bodies, no weapons pointed at people. "
+              + vestuario(escena, ep) +
+              "Never a close-up of hands and no shot built around hands holding something (the image model deforms "
+              "fingers): show faces at a distance, the place, or objects resting on a surface instead. "
+              "Avoid readable writing; if any writing is unavoidable (police cars, uniforms, signs, papers) it is in "
+              "Spanish, never English (POLICÍA, not POLICE). "
+              "No logos, no modern objects, no gore, no blood, no dead bodies, no weapons pointed at people. "
               "If the sentence is about a death or a crime, show the place, an object, documents or the "
               "investigation instead of the act.")
     try:
@@ -391,6 +407,9 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
               + ("If two or more people have almost the same face (twins or clones), ok=false.\n"
                  if (n or 0) >= 2 or not n else "") +
               "If the picture is a collage, a split or stacked frame, or two images joined together, ok=false. " +
+              "Hands: if any visible hand has missing, extra or fused fingers or looks deformed, ok=false; a close-up "
+              "centered on hands is also ok=false. Writing in English (for example POLICE on a car or uniform) is "
+              "ok=false: this story happens in a Spanish-speaking country. "
               "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, modern objects "
               "or clothing, wrong era, gore, blood, wounds, dead bodies, weapons pointed at people, and above all whether it shows what the narrator is saying (for example, "
               "if he talks about exhausted starving castaways, clean well-dressed men are wrong). "

@@ -1,30 +1,29 @@
-# Generado por Punto Límite (Etapas 2-4). Se puede editar a mano antes de aprobar.
 titulo: El robo perfecto que destruyó una traición
 titulo_b: 'Banco Río 2006: el robo del siglo'
 miniatura: Bóveda abierta con nota en rima y traje gris doblado sobre las cajas
-estilo_imagen: cinematic still from a historical documentary film, Buenos Aires 2006, muted desaturated colors,
-  35mm film grain, dramatic natural light, photorealistic, no text, no watermark, no gore
+estilo_imagen: cinematic still from a historical documentary film, Buenos Aires province Argentina 2006, muted desaturated
+  colors, 35mm film grain, dramatic natural light, photorealistic, no watermark, no gore, any visible writing in Spanish (POLICÍA,
+  BANCO RÍO), never English
 personajes:
   araujo:
-    descripcion: Athletic 36-year-old man, short brown hair, slight stubble, dark casual jacket, discreet baseball
-      cap
+    descripcion: 'Athletic 36-year-old Argentine man, short brown hair, light stubble. Always the same outfit: plain dark
+      navy zip-up jacket over a grey crew-neck t-shirt, dark blue jeans, black baseball cap'
   bolster:
-    descripcion: 38-year-old mechanical technician, wavy brown hair, work clothes stained with engine oil, sharp
-      focused eyes
+    descripcion: '38-year-old mechanical technician, wavy brown hair. Always the same outfit: navy blue work overalls with
+      engine-oil stains'
   delatorre:
-    descripcion: 54-year-old robust man, receding dark hair, wearing a white medical lab coat over civilian clothes
+    descripcion: '54-year-old robust man, round face. Disguise: white doctor''s coat over a light blue shirt, a short, neat,
+      side-parted dark-brown men''s wig of normal volume (looks slightly too perfect), thin-framed glasses'
   vitette:
-    descripcion: 50-year-old man with combed-back silver hair, neat grey mustache, wearing an impeccable formal
-      grey two-piece suit and dark tie
+    descripcion: 50-year-old man with combed-back silver hair, neat grey mustache, impeccable grey two-piece suit, white shirt
+      and dark tie
   zallo:
-    descripcion: 51-year-old man, rugged appearance, dark casual worker clothing, driving cap
+    descripcion: 51-year-old man, rugged face, dark grey hooded sweatshirt, black driving cap
 fuentes:
-- Sentencia de la causa N.° 1759/2006 del Tribunal Oral en lo Criminal N.° 1 de San Isidro (jueces Márquez, Aquino
-  y Ortolani)
+- Sentencia de la causa N.° 1759/2006 del Tribunal Oral en lo Criminal N.° 1 de San Isidro (jueces Márquez, Aquino y Ortolani)
 - 'Investigación periodística de Gustavo Carabajal para La Nación: ''El cerebro en las sombras'' y ''ADN del crimen'''
 - Archivo judicial y policial sobre allanamientos, cruces de llamadas y peritajes balísticos (2006-2014)
-- Entrevista televisiva a Luis Mario Vitette Sellanes en la Unidad 30 de General Alvear por Samuel Chiche Gelblum
-  (C5N, 2013)
+- Entrevista televisiva a Luis Mario Vitette Sellanes en la Unidad 30 de General Alvear por Samuel Chiche Gelblum (C5N, 2013)
 - Declaraciones de Fernando Araujo, Alberto de la Torre y Alicia Di Tullio ante el Ministerio Público Fiscal
 fuentes_url:
 - https://es.wikipedia.org/wiki/Robo_al_Banco_R%C3%ADo_de_Acassuso
@@ -33,8 +32,8 @@ fuentes_url:
 - https://www.lanacion.com.ar/seguridad/adn-del-crimen-el-robo-del-siglo-solo-dejo-un-camino-de-victimas-inocentes-nid09072022
 - https://www.lanacion.com.ar/seguridad/a-14-anos-del-robo-del-siglo-nid2323410
 publicacion:
-  gancho: Doscientos policías rodearon el banco. Los asaltantes pidieron pizzas, vaciaron ciento cuarenta y cinco
-    cajas de caudales y huyeron bajo tierra con diecinueve millones de dólares.
+  gancho: Doscientos policías rodearon el banco. Los asaltantes pidieron pizzas, vaciaron ciento cuarenta y cinco cajas de
+    caudales y huyeron bajo tierra con diecinueve millones de dólares.
   hashtags:
   - '#RoboDelSiglo'
   - '#BancoRio'
@@ -50,30 +49,64 @@ publicacion:
   - El robo del siglo
   - Policiales Argentina
   - Documentales de crimen real
-notas: Se incorporó la versión testimonial de Vitette Sellanes contrastada explícitamente con los testimonios de
-  las víctimas y las sentencias judiciales del TOC 1 y TOC 6 de San Isidro. Se amplió el juicio oral de 2010, la
-  reducción de penas por armas de utilería y el destino final de los implicados.
-# Fotos reales de lugares: toda imagen generada de ese lugar toma la foto como referencia (no se inventa otro edificio).
+notas: Se incorporó la versión testimonial de Vitette Sellanes contrastada explícitamente con los testimonios de las víctimas
+  y las sentencias judiciales del TOC 1 y TOC 6 de San Isidro. Se amplió el juicio oral de 2010, la reducción de penas por
+  armas de utilería y el destino final de los implicados.
 lugares:
   sucursal_banco_rio:
     foto: fotos/lugar_sucursal_banco_rio.jpg
-# Se generan de nuevo con la foto real de la sucursal como referencia.
 rehacer:
 - g_cerco
+- g_rehenes
 - g_asalto
+- g_escape_pregunta
+- c_araujo_idea
+- c_araujo_bolster
+- c_cerebro_sombras
+- c_suman_ladrones
+- c_version_siete
+- c_canon_power
+- c_armas_juguete
+- c_pregunta_tension
+- g_teatro_banco
+- g_vitette_sileo
+- g_version_monedas
+- g_araujo_radio
+- g_rehenes_contraste
+- g_pedido_pizzas
+- g_escape_pluvial
+- g_reparto_garaje
+- g_error_ditullio
+- g_medalla_traicion
+- g_denuncia_fiscalia
+- g_captura_delatorre
+- g_detencion_bolster
+- g_captura_araujo
+- g_araujo_entrega
+- g_vitette_uruguay
+- g_enano_abogado
+- g_juicio_inicio
+- g_peritaje_armas
+- g_condenas_mayo
+- g_reduccion_casacion
+- g_vitette_extranamiento
+- g_vitette_uruguay_joyeria
+- g_victimas_impacto
+- g_cierre_cifras
 escenas:
 - id: g_cerco
-  lugares: [sucursal_banco_rio]
+  lugares:
+  - sucursal_banco_rio
   capitulo: El cerco sobre el vacío
-  voz: El trece de enero de dos mil seis, más de doscientos efectivos de la policía bonaerense rodearon la sucursal
-    del Banco Río en Acassuso. Los accesos estaban sellados y los francotiradores apuntaban a cada ventanal.
+  voz: El trece de enero de dos mil seis, más de doscientos efectivos de la policía bonaerense rodearon la sucursal del Banco
+    Río en Acassuso. Los accesos estaban sellados y los francotiradores apuntaban a cada ventanal.
   pauta: Plano general documental de la sucursal bancaria rodeada de patrulleros y cordón perimetral policial
   imagen:
     commons: Banco Rio Acassuso 2006 operativo policial
-    prompt: Cinematic wide angle documentary shot of modern bank branch surrounded by dozens of Argentine patrol
-      cars with flashing blue lights, perimeter tape, suburban San Isidro street, overcast daytime, 35mm grain
-  chequeo: Múltiples patrulleros bonaerenses de 2006, cinta perimetral, sucursal bancaria suburbana, sin elementos
-    anacrónicos.
+    prompt: Cinematic wide documentary shot of the real Banco Río branch on a corner of Avenida del Libertador, surrounded
+      by Argentine Buenos Aires province patrol cars with flashing blue lights and 'POLICÍA' lettering, police tape, overcast
+      daytime, 35mm grain
+  chequeo: Múltiples patrulleros bonaerenses de 2006, cinta perimetral, sucursal bancaria suburbana, sin elementos anacrónicos.
   movimiento: pan_derecha
   atmosfera: ninguna
   ambiente: ninguna
@@ -90,9 +123,8 @@ escenas:
     entablaron una negociación serena y pidieron pizzas calientes para alimentar a los cautivos.
   pauta: Rehenes sentados en el suelo del banco bajo custodia de una figura con traje
   imagen:
-    prompt: Cinematic wide interior of an Argentine suburban bank lobby in 2006, exactly twenty-three hostages sitting
-      on the floor against wooden desks, dim fluorescent lighting, silhouetted robber in a tailored grey suit standing
-      calmly nearby
+    prompt: Cinematic wide interior of an Argentine suburban bank lobby in 2006, hostages sitting on the floor against wooden
+      desks, dim fluorescent lighting, a calm man in a grey suit standing at a distance, seen from behind
   personas: 24
   chequeo: Exactamente 23 rehenes sentados en el piso y 1 asaltante de traje gris de pie (24 personas en total).
   movimiento: zoom_in
@@ -105,14 +137,15 @@ escenas:
   sonido: []
   personajes: []
 - id: g_asalto
-  lugares: [sucursal_banco_rio]
-  voz: A las diecinueve horas, las fuerzas especiales del Grupo Halcón detonaron los accesos y coparon el edificio
-    con armas largas y visores nocturnos.
+  lugares:
+  - sucursal_banco_rio
+  voz: A las diecinueve horas, las fuerzas especiales del Grupo Halcón detonaron los accesos y coparon el edificio con armas
+    largas y visores nocturnos.
   pauta: Grupo táctico policial irrumpiendo a través de las puertas de vidrio en penumbra
   imagen:
     commons: Grupo Halcon policia bonaerense operativo banco rio
-    prompt: Tactical police assault unit wearing black helmets, protective vests and assault rifles breaching commercial
-      bank glass door, lingering smoke, intense low key lighting, archival documentary realism
+    prompt: Argentine special police unit in black helmets and vests with 'POLICÍA' printed on the back, waiting in formation
+      outside the glass entrance of the real Banco Río branch, lingering smoke, low key light, archival documentary realism
   personas: 4
   chequeo: 4 efectivos del Grupo Halcón con equipo táctico negro y armas largas irrumpiendo por puerta de vidrio.
   movimiento: zoom_in
@@ -123,14 +156,13 @@ escenas:
   agregados: []
   personajes: []
 - id: g_boveda
-  voz: Pero adentro no quedaba nadie. Los ladrones se habían esfumado junto a diecinueve millones de dólares en
-    efectivo y alhajas, dejando atrás ciento cuarenta y cinco cajas de seguridad reventadas y una nota burlona en
-    verso.
+  voz: Pero adentro no quedaba nadie. Los ladrones se habían esfumado junto a diecinueve millones de dólares en efectivo y
+    alhajas, dejando atrás ciento cuarenta y cinco cajas de seguridad reventadas y una nota burlona en verso.
   pauta: Bóveda subterránea abierta con cajas forzadas y una nota manuscrita sobre un mueble
   imagen:
     commons: Cajas de seguridad saqueadas Banco Rio Acassuso 2006
-    prompt: Subterranean bank vault room, rows of forced open metallic safe deposit locker doors hanging loose,
-      floor strewn with folders, white cardboard sign resting on a metal cart, eerie silence, documentary frame
+    prompt: Subterranean bank vault room, rows of forced open metallic safe deposit locker doors hanging loose, floor strewn
+      with folders, white cardboard sign resting on a metal cart, eerie silence, documentary frame
   chequeo: Recinto de cajas de seguridad forzadas, cartel blanco sobre carrito metálico, sin personas.
   movimiento: pan_izquierda
   atmosfera: interior
@@ -142,15 +174,13 @@ escenas:
   sonido: []
   personajes: []
 - id: g_escape_pregunta
-  voz: Doscientos agentes cercando la manzana y cero capturas en el lugar. ¿Cómo logró evaporarse una banda cargando
-    cientos de kilos de botín por debajo de un cerco policial impenetrable?
+  voz: Doscientos agentes cercando la manzana y cero capturas en el lugar. ¿Cómo logró evaporarse una banda cargando cientos
+    de kilos de botín por debajo de un cerco policial impenetrable?
   pauta: 'Pantalla dividida: a la izquierda el cerco policial en la calle, a la derecha el túnel pluvial oscuro'
   imagen:
-    prompt: 'Split screen documentary shot. Left: Argentine police patrol cars and tactical perimeter in a suburban
-      street under daylight. Right: Dark curved concrete underground sewer tunnel with murky water reflections and
-      halogen beam.'
-  chequeo: 'Pantalla dividida: superficie con cerco policial a la izquierda y túnel pluvial subterráneo vacío a
-    la derecha.'
+    prompt: 'Split screen documentary shot. Left: Argentine police patrol cars and tactical perimeter in a suburban street
+      under daylight. Right: Dark curved concrete underground sewer tunnel with murky water reflections and halogen beam.'
+  chequeo: 'Pantalla dividida: superficie con cerco policial a la izquierda y túnel pluvial subterráneo vacío a la derecha.'
   movimiento: grua
   atmosfera: interior
   ambiente: interior
@@ -171,12 +201,12 @@ escenas:
   personajes: []
 - id: c_araujo_idea
   capitulo: La ingeniería del subsuelo
-  voz: En septiembre de dos mil cuatro, dieciséis meses antes del atraco, Fernando Araujo comenzó a diagramar el
-    plan. Tenía treinta y seis años, era artista plástico y profesor de artes marciales en la zona norte bonaerense.
+  voz: En septiembre de dos mil cuatro, dieciséis meses antes del atraco, Fernando Araujo comenzó a diagramar el plan. Tenía
+    treinta y seis años, era artista plástico y profesor de artes marciales en la zona norte bonaerense.
   pauta: Araujo en su taller de pintura observando mapas urbanos en la pared
   imagen:
-    prompt: Cinematic shot of a 36-year-old athletic man in casual clothes standing in an art studio loft, looking
-      thoughtfully at a municipal street map of San Isidro pinned to a brick wall, natural daylight from large window
+    prompt: Cinematic shot of a 36-year-old athletic man in casual clothes standing in an art studio loft, looking thoughtfully
+      at a municipal street map of San Isidro pinned to a brick wall, natural daylight from large window
   personajes:
   - araujo
   personas: 1
@@ -192,12 +222,12 @@ escenas:
     al_decir: septiembre
   sonido: []
 - id: c_araujo_calle
-  voz: Araujo eligió la sucursal del Banco Río en la intersección de Perú y Avenida del Libertador. Su foco no apuntaba
-    a los blindajes de las puertas principales, sino a los desagües pluviales que pasaban bajo el asfalto.
+  voz: Araujo eligió la sucursal del Banco Río en la intersección de Perú y Avenida del Libertador. Su foco no apuntaba a
+    los blindajes de las puertas principales, sino a los desagües pluviales que pasaban bajo el asfalto.
   pauta: Araujo de espaldas observando la esquina del banco y las rejillas de alcantarilla
   imagen:
-    prompt: Atmospheric 35mm photograph from behind of a man in casual clothes and baseball cap standing on an asphalt
-      pavement corner, observing a modern bank building exterior and street sewer grates, daylight 2004
+    prompt: Atmospheric 35mm photograph from behind of a man in casual clothes and baseball cap standing on an asphalt pavement
+      corner, observing a modern bank building exterior and street sewer grates, daylight 2004
   personajes:
   - araujo
   personas: 1
@@ -211,13 +241,12 @@ escenas:
     al_decir: Libertador
   sonido: []
 - id: c_araujo_bolster
-  voz: Para perforar la tierra y calcular las pendientes convocó a Sebastián García Bolster, un técnico mecánico
-    y especialista en náutica con quien había compartido aulas en la escuela técnica de San Isidro.
+  voz: Para perforar la tierra y calcular las pendientes convocó a Sebastián García Bolster, un técnico mecánico y especialista
+    en náutica con quien había compartido aulas en la escuela técnica de San Isidro.
   pauta: Araujo y García Bolster en un taller mecánico examinando bocetos técnicos sobre una mesa de trabajo
   imagen:
-    prompt: 'Two men inside a mechanical workshop in 2004: one athletic 36-year-old with dark hair and a 38-year-old
-      mechanic with wavy hair in oil-stained dungarees, leaning over engineering sketches and sewer blueprints on
-      a wooden workbench'
+    prompt: 'Two men inside a mechanical workshop in 2004: one athletic 36-year-old with dark hair and a 38-year-old mechanic
+      with wavy hair in oil-stained dungarees, leaning over engineering sketches and sewer blueprints on a wooden workbench'
   personajes:
   - araujo
   - bolster
@@ -233,13 +262,12 @@ escenas:
     al_decir: Bolster
   sonido: []
 - id: c_medicion_desague
-  voz: Durante meses descendieron de noche al fango del aliviador pluvial que desembocaba en el Río de la Plata.
-    Con cintas métricas y plomadas midieron las distancias entre alcantarillas hasta fijar el punto exacto bajo
-    el tesoro.
+  voz: Durante meses descendieron de noche al fango del aliviador pluvial que desembocaba en el Río de la Plata. Con cintas
+    métricas y plomadas midieron las distancias entre alcantarillas hasta fijar el punto exacto bajo el tesoro.
   pauta: Dos figuras con botas y linternas midiendo distancias en el interior de un túnel pluvial de ladrillo
   imagen:
-    prompt: Two men waist-deep in a dark underground storm drain tunnel, holding long yellow measuring tape and
-      industrial halogen torches, arched brick sewer ceiling dripping moisture, realistic archival documentary style
+    prompt: Two men waist-deep in a dark underground storm drain tunnel, holding long yellow measuring tape and industrial
+      halogen torches, arched brick sewer ceiling dripping moisture, realistic archival documentary style
   personajes:
   - araujo
   - bolster
@@ -261,12 +289,12 @@ escenas:
     - aliviador
     - tesoro
 - id: c_cerebro_sombras
-  voz: La logística exigía capital, vehículos y experiencia carcelaria. La investigación judicial detectó entonces
-    el rol de un delincuente apodado El Enano, un veterano ladrón recibido de abogado en la cárcel de Villa Devoto.
+  voz: La logística exigía capital, vehículos y experiencia carcelaria. La investigación judicial detectó entonces el rol
+    de un delincuente apodado El Enano, un veterano ladrón recibido de abogado en la cárcel de Villa Devoto.
   pauta: Detalle de expediente judicial con cruce de llamadas telefónicas y diagrama de investigación
   imagen:
-    prompt: Close-up of judicial investigation files on a wooden desk, typed sheets with telephone call intersection
-      diagrams, red ink circles around an unlisted mobile number, magnifying glass, desk lamp, 35mm grain
+    prompt: Close-up of judicial investigation files on a wooden desk, typed sheets with telephone call intersection diagrams,
+      red ink circles around an unlisted mobile number, magnifying glass, desk lamp, 35mm grain
   chequeo: Primer plano de expedientes judiciales y diagramas de llamadas telefónicas, sin personas.
   movimiento: zoom_in
   atmosfera: interior
@@ -279,14 +307,12 @@ escenas:
   sonido: []
   personajes: []
 - id: c_suman_ladrones
-  voz: A través de esos contactos ingresaron Alberto Beto de la Torre, un asaltante fogueado, y el uruguayo Luis
-    Mario Vitette Sellanes, experto en robos de departamentos y conocido en el hampa como un operador de sangre
-    fría.
+  voz: A través de esos contactos ingresaron Alberto Beto de la Torre, un asaltante fogueado, y el uruguayo Luis Mario Vitette
+    Sellanes, experto en robos de departamentos y conocido en el hampa como un operador de sangre fría.
   pauta: Reunión clandestina en un galpón con tres hombres conversando alrededor de una mesa rústica
   imagen:
-    prompt: 'Clandestine night meeting in a dim suburban warehouse: an athletic 36-year-old, a robust 54-year-old
-      man in casual clothes, and a distinguished 50-year-old man with silver hair and mustache in a dark suit, serious
-      expressions'
+    prompt: Clandestine night meeting in a dim suburban warehouse in 2005, three men around a table with sketches, medium
+      wide shot, faces in half shadow
   personajes:
   - araujo
   - delatorre
@@ -303,16 +329,15 @@ escenas:
     al_decir: Vitette
   sonido: []
 - id: c_version_siete
-  voz: Según relató Vitette años después en prisión, el grupo operativo real estuvo compuesto por siete hombres.
-    Cinco entraron a la sucursal y quedaron registrados por las cámaras, pero dos miembros de la banda jamás pudieron
-    ser identificados por la justicia.
+  voz: Según relató Vitette años después en prisión, el grupo operativo real estuvo compuesto por siete hombres. Cinco entraron
+    a la sucursal y quedaron registrados por las cámaras, pero dos miembros de la banda jamás pudieron ser identificados por
+    la justicia.
   pauta: Fotogramas de baja resolución de cámaras de seguridad de 2006 mostrando el ingreso bancario
   imagen:
-    prompt: Grainy low-resolution monochrome security camera monitor displaying exactly five men entering a bank
-      branch door in 2006, technical timecode overlay on top, dark surveillance control room setting, photorealistic
-      35mm grain
-  chequeo: Exactamente 5 figuras masculinas visibles en la pantalla del monitor de seguridad, estética analógica
-    de 2006.
+    prompt: 'Grainy monochrome security camera monitor in a dark control room, showing five men walking into a bank branch:
+      one in a grey suit, one in a white doctor''s coat, three in hooded sweatshirts and caps, timecode digits only, 35mm
+      grain'
+  chequeo: Exactamente 5 figuras masculinas visibles en la pantalla del monitor de seguridad, estética analógica de 2006.
   movimiento: zoom_out
   atmosfera: interior
   ambiente: interior
@@ -325,13 +350,13 @@ escenas:
   personajes: []
   personas: 7
 - id: c_canon_power
-  voz: En el taller montaron una herramienta hidráulica casera bautizada Cañón Power. Según Vitette, se trataba
-    de un pistón neumático telescópico de doble percusión capaz de descalzar la traba de una caja en escasos segundos
-    sin provocar detonaciones sísmicas.
+  voz: En el taller montaron una herramienta hidráulica casera bautizada Cañón Power. Según Vitette, se trataba de un pistón
+    neumático telescópico de doble percusión capaz de descalzar la traba de una caja en escasos segundos sin provocar detonaciones
+    sísmicas.
   pauta: Plano detalle de las manos de García Bolster ensamblando un pistón metálico sobre una morsa de taller
   imagen:
-    prompt: Close-up shot of a mechanic's grease-stained hands fitting high-pressure hydraulic hoses into a custom-built
-      steel piston cylinder inside a workshop, tungsten work light, metal filings on bench
+    prompt: Custom-built steel hydraulic piston cylinder with high-pressure hoses resting on a cluttered workshop bench, a
+      mechanic in navy overalls seen from the waist up in the background, tungsten work light, metal filings on the bench
   personajes:
   - bolster
   personas: 1
@@ -347,15 +372,14 @@ escenas:
     sub: PISTÓN NEUMÁTICO TELESCÓPICO
     al_decir: Power
 - id: c_kombi_escape
-  voz: Adquirieron botes de goma y una furgoneta Volkswagen Kombi conducida por Julián Zalloecheverría, El Paisa.
-    Al vehículo le cortaron un orificio en el suelo de chapa para estacionar exactamente sobre una boca de tormenta
-    y subir las bolsas desde el drenaje.
+  voz: Adquirieron botes de goma y una furgoneta Volkswagen Kombi conducida por Julián Zalloecheverría, El Paisa. Al vehículo
+    le cortaron un orificio en el suelo de chapa para estacionar exactamente sobre una boca de tormenta y subir las bolsas
+    desde el drenaje.
   pauta: Furgoneta Volkswagen Kombi blanca en un galpón con el piso perforado sobre una tapa de hierro
   imagen:
-    prompt: Side view of an old white Volkswagen Kombi van in an auto shop with sliding door open, a clean circular
-      circular hole cut into the corrugated metal floor right over an open manhole cover, dim moody lighting
-  chequeo: Furgoneta VW Kombi blanca en taller con compuerta abierta y agujero circular cortado en el piso sobre
-    boca de tormenta.
+    prompt: Side view of an old white Volkswagen Kombi van in an auto shop with sliding door open, a clean circular circular
+      hole cut into the corrugated metal floor right over an open manhole cover, dim moody lighting
+  chequeo: Furgoneta VW Kombi blanca en taller con compuerta abierta y agujero circular cortado en el piso sobre boca de tormenta.
   movimiento: pan_derecha
   atmosfera: interior
   ambiente: interior
@@ -372,15 +396,15 @@ escenas:
   sonido: []
   personajes: []
 - id: c_armas_juguete
-  voz: 'Araujo impuso una condición rectora: no portar armas de fuego operativas. Sustituyeron proyectiles y calibres
-    por réplicas de plástico para evitar homicidios accidentales y neutralizar la figura judicial de robo agravado
-    por uso de armas.'
+  voz: 'Araujo impuso una condición rectora: no portar armas de fuego operativas. Sustituyeron proyectiles y calibres por
+    réplicas de plástico para evitar homicidios accidentales y neutralizar la figura judicial de robo agravado por uso de
+    armas.'
   pauta: Mesa de madera con réplicas de armas cortas plásticas desarmadas y manuales penales
   imagen:
-    prompt: Top-down view of a rustic workbench with several realistic toy plastic replica pistols, plastic seam
-      lines visible under sharp desk lamp, open penal code law books nearby, cold muted colors
-  chequeo: Réplicas plásticas de pistolas sobre banco de carpintero con costuras de molde visibles y códigos penales
-    abiertos, sin personas.
+    prompt: Top-down view of a rustic workbench with several realistic toy plastic replica pistols, plastic seam lines visible
+      under sharp desk lamp, open penal code law books nearby, cold muted colors
+  chequeo: Réplicas plásticas de pistolas sobre banco de carpintero con costuras de molde visibles y códigos penales abiertos,
+    sin personas.
   movimiento: zoom_out
   atmosfera: interior
   ambiente: interior
@@ -400,12 +424,12 @@ escenas:
   sonido: []
   personajes: []
 - id: c_pregunta_tension
-  voz: 'El túnel estaba cavado y la maquinaria lista. Pero faltaba resolver el desafío más riesgoso: ¿cómo retener
-    a decenas de rehenes y burlar a doscientos policías durante horas sin efectuar un solo disparo?'
+  voz: 'El túnel estaba cavado y la maquinaria lista. Pero faltaba resolver el desafío más riesgoso: ¿cómo retener a decenas
+    de rehenes y burlar a doscientos policías durante horas sin efectuar un solo disparo?'
   pauta: Boca de alcantarilla vista desde abajo con la luz de la calle filtrándose por la reja
   imagen:
-    prompt: Low angle POV shot from deep inside an underground concrete stormwater pipe looking straight up at iron
-      storm drain grates, pale daylight and blurred street silhouettes filtering through
+    prompt: Low angle POV shot from deep inside an underground concrete stormwater pipe looking straight up at iron storm
+      drain grates, pale daylight and blurred street silhouettes filtering through
   chequeo: Plano contrapicado desde el interior del desagüe mirando hacia las rejas de la alcantarilla en la calle.
   movimiento: zoom_in
   atmosfera: bruma
@@ -419,14 +443,14 @@ escenas:
   personajes: []
 - id: g_teatro_banco
   capitulo: La farsa del traje gris
-  voz: A las doce y veinte del viernes trece de enero de dos mil seis, la banda ingresó al Banco Río. Alberto de
-    la Torre vestía un guardapolvo médico blanco y peluca, mientras Vitette Sellanes avanzaba con un traje gris
-    formal y corbata oscura.
+  voz: A las doce y veinte del viernes trece de enero de dos mil seis, la banda ingresó al Banco Río. Alberto de la Torre
+    vestía un guardapolvo médico blanco y peluca, mientras Vitette Sellanes avanzaba con un traje gris formal y corbata oscura.
   pauta: De la Torre con delantal médico y Vitette con traje gris tomando control del vestíbulo
   imagen:
     commons: Luis Mario Vitette Sellanes archivo policial
-    prompt: Cinematic 2006 documentary reconstruction inside bank lobby, a 54-year-old man in white medical coat
-      and wig beside an elegant 50-year-old man in grey suit ordering guards down, tense natural light
+    prompt: 'Wide shot inside a suburban bank lobby in 2006: a robust man in a white doctor''s coat with a short neat dark-brown
+      wig and glasses, next to a calm silver-haired man in a grey suit, and two accomplices in dark hooded sweatshirts with
+      hoods up and caps, employees lying on the floor, tense natural light'
   personajes:
   - delatorre
   - vitette
@@ -444,13 +468,12 @@ escenas:
     sub: ACASSUSO · BUENOS AIRES
     al_decir: veinte
 - id: g_vitette_sileo
-  voz: Vitette tomó el teléfono y asumió la negociación directa con el oficial Miguel Sileo, del Grupo Halcón. Se
-    identificó como Walter y moduló el ritmo del diálogo para que las fuerzas de seguridad creyeran que controlaban
-    la crisis.
+  voz: Vitette tomó el teléfono y asumió la negociación directa con el oficial Miguel Sileo, del Grupo Halcón. Se identificó
+    como Walter y moduló el ritmo del diálogo para que las fuerzas de seguridad creyeran que controlaban la crisis.
   pauta: Vitette en primer plano sosteniendo un teléfono fijo dentro de la garita del banco
   imagen:
-    prompt: Close-up cinematic shot of a distinguished 50-year-old man with silver hair and mustache in a grey suit,
-      speaking calmly into a beige office landline telephone receiver in a bank office, dramatic lighting
+    prompt: Close-up cinematic shot of a distinguished 50-year-old man with silver hair and mustache in a grey suit, speaking
+      calmly into a beige office landline telephone receiver in a bank office, dramatic lighting
   personajes:
   - vitette
   personas: 1
@@ -465,13 +488,13 @@ escenas:
     al_decir: Walter
   sonido: []
 - id: g_version_monedas
-  voz: Según Vitette, se colocaba monedas en la boca para deformar su timbre vocal y había estudiado manuales de
-    toma de rehenes para fingir desgaste psicológico. Aseguró además que atendió llamados de familiares en los teléfonos
-    secuestrados para calmar la situación exterior.
+  voz: Según Vitette, se colocaba monedas en la boca para deformar su timbre vocal y había estudiado manuales de toma de rehenes
+    para fingir desgaste psicológico. Aseguró además que atendió llamados de familiares en los teléfonos secuestrados para
+    calmar la situación exterior.
   pauta: Detalle de monedas metálicas sobre un escritorio bancario junto a un handy de comunicaciones
   imagen:
-    prompt: Detail still of Argentine peso coins scattered beside an old cellular flip phone and a police walkie-talkie
-      on a bank desk, dim moody documentary illumination, 35mm grain
+    prompt: Detail still of Argentine peso coins scattered beside an old cellular flip phone and a police walkie-talkie on
+      a bank desk, dim moody documentary illumination, 35mm grain
   chequeo: Monedas de pesos argentinos junto a teléfono celular con tapa de 2006 y handy policial sobre escritorio.
   movimiento: zoom_out
   atmosfera: interior
@@ -484,13 +507,13 @@ escenas:
   sonido: []
   personajes: []
 - id: g_araujo_radio
-  voz: En la planta alta, Araujo monitoreaba la frecuencia radial de la policía con un escáner portátil. Sabía con
-    precisión los movimientos tácticos de los francotiradores y ordenó liberar a un vigilador y a una rehén embarazada
-    para aparentar debilidad en el mando.
+  voz: En la planta alta, Araujo monitoreaba la frecuencia radial de la policía con un escáner portátil. Sabía con precisión
+    los movimientos tácticos de los francotiradores y ordenó liberar a un vigilador y a una rehén embarazada para aparentar
+    debilidad en el mando.
   pauta: Araujo de espaldas junto a las persianas del banco escuchando una radio portátil
   imagen:
-    prompt: Man in dark casual jacket and baseball cap holding a radio scanner to his ear while peering through
-      closed aluminum bank window blinds into the bright suburban street, moody documentary film still
+    prompt: Man in dark casual jacket and baseball cap holding a radio scanner to his ear while peering through closed aluminum
+      bank window blinds into the bright suburban street, moody documentary film still
   personajes:
   - araujo
   personas: 1
@@ -505,12 +528,12 @@ escenas:
   sonido: []
 - id: g_rehenes_contraste
   voz: En sus apariciones públicas, Vitette afirmó que los rehenes estuvieron tranquilos e incluso cantaron un cumpleaños.
-    Sin embargo, en el juicio oral las víctimas declararon el terror que padecieron, los culatazos recibidos y las
-    secuelas psicológicas que perduraron durante años.
+    Sin embargo, en el juicio oral las víctimas declararon el terror que padecieron, los culatazos recibidos y las secuelas
+    psicológicas que perduraron durante años.
   pauta: Documentos del expediente judicial con testimonios mecanografiados de los rehenes
   imagen:
-    prompt: Official Argentine courtroom testimony transcripts typed on aged paper, rubber stamps, reading witness
-      statements under dramatic judicial desk lamp lighting, cinematic still
+    prompt: Official Argentine courtroom testimony transcripts typed on aged paper, rubber stamps, reading witness statements
+      under dramatic judicial desk lamp lighting, cinematic still
   chequeo: Hojas judiciales mecanografiadas con declaraciones testimoniales y sellos oficiales bajo lámpara de escritorio.
   movimiento: pan_derecha
   atmosfera: interior
@@ -523,13 +546,13 @@ escenas:
   sonido: []
   personajes: []
 - id: g_boveda_saqueo
-  voz: En el subsuelo, García Bolster accionaba el pistón hidráulico contra los paneles metálicos. Según Vitette,
-    el equipo abrió las cajas en fila hasta romperse en la número ciento cuarenta, obligándolos a detener el saqueo
-    y cargar el botín en bolsas de consorcio.
+  voz: En el subsuelo, García Bolster accionaba el pistón hidráulico contra los paneles metálicos. Según Vitette, el equipo
+    abrió las cajas en fila hasta romperse en la número ciento cuarenta, obligándolos a detener el saqueo y cargar el botín
+    en bolsas de consorcio.
   pauta: Bolster accionando la prensa hidráulica contra las cajas de caudales abiertas
   imagen:
-    prompt: Underground safe deposit vault, a 38-year-old mechanic in grease-stained work clothes leveraging a heavy
-      hydraulic steel piston into metal safety deposit locker hinges, open cash drawers hanging
+    prompt: Underground safe deposit vault, a 38-year-old mechanic in grease-stained work clothes leveraging a heavy hydraulic
+      steel piston into metal safety deposit locker hinges, open cash drawers hanging
   personajes:
   - bolster
   personas: 1
@@ -554,12 +577,10 @@ escenas:
     formal de entregarse al terminar de comer. Los negociadores accedieron para dilatar el desenlace.'
   pauta: Mostrador bancario en penumbras con el auricular del teléfono descolgado y cajas vacías de pizza
   imagen:
-    prompt: Cinematic documentary shot of an empty suburban bank counter desk in 2006, disconnected landline phone
-      receiver resting on desktop beside unopened cardboard pizza delivery boxes, flashing blue and red emergency
-      light reflections on glass entrance doors, completely empty room with no people visible, photorealistic 35mm
-      grain
-  chequeo: Mostrador bancario con cajas de pizza y tubo de teléfono descolgado, luces de patrullero de fondo, cero
-    personas.
+    prompt: Cinematic documentary shot of an empty suburban bank counter desk in 2006, disconnected landline phone receiver
+      resting on desktop beside unopened cardboard pizza delivery boxes, flashing blue and red emergency light reflections
+      on glass entrance doors, completely empty room with no people visible, photorealistic 35mm grain
+  chequeo: Mostrador bancario con cajas de pizza y tubo de teléfono descolgado, luces de patrullero de fondo, cero personas.
   movimiento: zoom_out
   atmosfera: interior
   ambiente: interior
@@ -583,15 +604,14 @@ escenas:
   personajes: []
   personas: 16
 - id: g_escape_pluvial
-  voz: Pero a las diecisiete horas el banco ya estaba desierto. Los ladrones bajaron al boquete subterráneo, abordaron
-    dos gomones inflables y navegaron catorce cuadras por el aliviador pluvial impulsados por un motor eléctrico.
+  voz: Pero a las diecisiete horas el banco ya estaba desierto. Los ladrones bajaron al boquete subterráneo, abordaron dos
+    gomones inflables y navegaron catorce cuadras por el aliviador pluvial impulsados por un motor eléctrico.
   pauta: Gomones navegando por el conducto pluvial subterráneo cargados con bolsas pesadas
   imagen:
     prompt: Cinematic subterranean shot of dark brick arched stormwater canal with waist-deep water, two black inflatable
-      rubber zodiac boats carrying exactly five men in dark clothing with duffel bags navigating along the tunnel
-      under dim yellow lanterns, realistic 2006 documentary film still, 35mm grain
-  chequeo: Exactamente 5 hombres distribuidos en dos botes inflables dentro del túnel pluvial oscuro, con bolsos
-    y linternas.
+      rubber zodiac boats carrying exactly five men in dark clothing with duffel bags navigating along the tunnel under dim
+      yellow lanterns, realistic 2006 documentary film still, 35mm grain
+  chequeo: Exactamente 5 hombres distribuidos en dos botes inflables dentro del túnel pluvial oscuro, con bolsos y linternas.
   movimiento: pan_derecha
   atmosfera: niebla
   ambiente: interior
@@ -603,13 +623,13 @@ escenas:
   personajes: []
   personas: 17
 - id: g_trampa_cazabobos
-  voz: En la intersección de Tres Sargentos y Libertad traspasaron el botín a la furgoneta Kombi a través de la
-    alcantarilla. En el túnel del banco dejaron una trampa cazabobos con cables simulados que paralizó a la brigada
-    de explosivos durante dos valiosas horas.
+  voz: En la intersección de Tres Sargentos y Libertad traspasaron el botín a la furgoneta Kombi a través de la alcantarilla.
+    En el túnel del banco dejaron una trampa cazabobos con cables simulados que paralizó a la brigada de explosivos durante
+    dos valiosas horas.
   pauta: El boquete de hormigón en la pared del banco con un artefacto falso y cables expuestos
   imagen:
-    prompt: Rough jagged breach hole in concrete bank basement wall, a crude fake decoy explosive device with visible
-      electronic timer and colored wires fixed to the concrete rim, illuminated by flashlight beam
+    prompt: Rough jagged breach hole in concrete bank basement wall, a crude fake decoy explosive device with visible electronic
+      timer and colored wires fixed to the concrete rim, illuminated by flashlight beam
   chequeo: Boquete en pared de hormigón con artefacto simulado con cables y temporizador visible iluminado por linterna.
   movimiento: zoom_in
   atmosfera: interior
@@ -624,13 +644,13 @@ escenas:
   personajes: []
 - id: g_reparto_garaje
   capitulo: La delación y la caída
-  voz: En un garaje del conurbano los asaltantes descargaron las bolsas y dividieron las divisas. Vitette sostuvo
-    en entrevistas que llevaron una máquina de contar billetes pero que se mojó en el túnel, obligándolos a contar
-    fajos a mano antes de separarse definitivamente.
+  voz: En un garaje del conurbano los asaltantes descargaron las bolsas y dividieron las divisas. Vitette sostuvo en entrevistas
+    que llevaron una máquina de contar billetes pero que se mojó en el túnel, obligándolos a contar fajos a mano antes de
+    separarse definitivamente.
   pauta: Garaje en penumbra con bolsos abiertos repletos de fajos de billetes sobre el piso
   imagen:
-    prompt: Dim Buenos Aires suburban garage in 2006, rustic brick walls, open canvas duffel bags on concrete floor
-      revealing banded stacks of hundred-dollar bills, solitary overhead bulb, dust in air, 35mm photograph
+    prompt: Dim Buenos Aires suburban garage in 2006, brick walls, open canvas duffel bags on the concrete floor showing banded
+      stacks of hundred-dollar bills, a single bulb overhead, dust in the air, no people
   chequeo: Garaje suburbano tenue con bolsos abiertos en el suelo de cemento mostrando fajos de dólares, sin personas.
   movimiento: pan_derecha
   atmosfera: interior
@@ -653,13 +673,12 @@ escenas:
     - separarse
   personajes: []
 - id: g_error_ditullio
-  voz: El pacto de silencio parecía inquebrantable, pero Alberto de la Torre cometió un error doméstico letal. Llevó
-    su parte del botín a la vivienda que compartía con su esposa, Alicia Di Tullio, y comenzó a planear su partida
-    con otra mujer.
+  voz: El pacto de silencio parecía inquebrantable, pero Alberto de la Torre cometió un error doméstico letal. Llevó su parte
+    del botín a la vivienda que compartía con su esposa, Alicia Di Tullio, y comenzó a planear su partida con otra mujer.
   pauta: Habitación modesta con un bolso escondido dentro de un placard entreabierto
   imagen:
-    prompt: Suburban modest bedroom interior in 2006, wooden wardrobe door ajar revealing a hidden black duffel
-      bag resting on shelves behind coats, pale window light, dramatic domestic tension
+    prompt: Suburban modest bedroom interior in 2006, wooden wardrobe door ajar revealing a hidden black duffel bag resting
+      on shelves behind coats, pale window light, dramatic domestic tension
   chequeo: Dormitorio de 2006 con ropero entreabierto que deja ver bolso negro oculto entre abrigos, sin personas.
   movimiento: zoom_in
   atmosfera: interior
@@ -672,13 +691,13 @@ escenas:
   sonido: []
   personajes: []
 - id: g_medalla_traicion
-  voz: Según relató Vitette, el cómplice le regaló además a su mujer una medalla de oro sustraída de una caja que
-    llevaba grabada la leyenda para la abuela y los nombres de los nietos. La joya terminó incorporada como prueba
-    irrefutable en el expediente penal.
+  voz: Según relató Vitette, el cómplice le regaló además a su mujer una medalla de oro sustraída de una caja que llevaba
+    grabada la leyenda para la abuela y los nombres de los nietos. La joya terminó incorporada como prueba irrefutable en
+    el expediente penal.
   pauta: Plano detalle de una medalla de oro grabada apoyada sobre una hoja de expediente judicial
   imagen:
-    prompt: Macro shot of a vintage inscribed gold medallion pendant resting on top of a typed court document folio,
-      forensic ruler placed next to the jewelry, bright halogen evidence light
+    prompt: Macro shot of a vintage inscribed gold medallion resting on a typed Spanish court document, forensic ruler beside
+      it, bright evidence light, no hands
   chequeo: Plano macro de medalla dorada grabada sobre foja judicial con regla milimetrada forense.
   movimiento: zoom_out
   atmosfera: interior
@@ -691,13 +710,12 @@ escenas:
   sonido: []
   personajes: []
 - id: g_denuncia_fiscalia
-  voz: Al descubrir la fuga proyectada y la relación paralela de su esposo, Di Tullio exigió trescientos mil dólares
-    para callar. Al no obtener el dinero, se presentó ante los fiscales de San Isidro y desgranó cada apodo y domicilio
-    de la banda.
+  voz: Al descubrir la fuga proyectada y la relación paralela de su esposo, Di Tullio exigió trescientos mil dólares para
+    callar. Al no obtener el dinero, se presentó ante los fiscales de San Isidro y desgranó cada apodo y domicilio de la banda.
   pauta: Silueta de mujer de espaldas sentada frente a un fiscal en despacho judicial
   imagen:
-    prompt: Silhouette of a woman seen from behind sitting across a wooden desk from a serious Argentine prosecutor
-      in a suit, desk stacked with legal case files, somber institutional office, 35mm grain
+    prompt: Silhouette of a woman seen from behind sitting across a wooden desk from a serious Argentine prosecutor in a suit,
+      desk stacked with legal case files, somber institutional office, 35mm grain
   personas: 2
   chequeo: '2 personas: silueta de mujer de espaldas frente a fiscal de traje en despacho judicial con expedientes.'
   movimiento: zoom_in
@@ -711,9 +729,8 @@ escenas:
   - papel@fiscales
   personajes: []
 - id: g_captura_delatorre
-  voz: En febrero de dos mil seis, la policía allanó la vivienda de De la Torre. Secuestraron setecientos mil dólares
-    en efectivo dentro de un bolso de viaje, cincuenta y cuatro monedas antiguas y treinta y tres relojes de alta
-    gama.
+  voz: En febrero de dos mil seis, la policía allanó la vivienda de De la Torre. Secuestraron setecientos mil dólares en efectivo
+    dentro de un bolso de viaje, cincuenta y cuatro monedas antiguas y treinta y tres relojes de alta gama.
   pauta: Fajos de billetes de dólares y relojes sobre una mesa pericial con precintos policiales
   imagen:
     commons: Banco Rio de Acassuso allanamiento dinero 2006
@@ -735,18 +752,16 @@ escenas:
     al_decir: setecientos
   personajes: []
 - id: g_detencion_bolster
-  voz: Días después, los efectivos arrestaron a Sebastián García Bolster en su taller mecánico del balneario bonaerense
-    de Villa Gesell. Aunque no hallaron fondos en su poder, el técnico admitió de inmediato su labor de excavación
-    y ensamble.
+  voz: Días después, los efectivos arrestaron a Sebastián García Bolster en su taller mecánico del balneario bonaerense de
+    Villa Gesell. Aunque no hallaron fondos en su poder, el técnico admitió de inmediato su labor de excavación y ensamble.
   pauta: Móviles policiales frente a un taller mecánico costero en Villa Gesell
   imagen:
-    prompt: Suburban mechanical workshop in coastal Villa Gesell in 2006, two Argentine police cars parked outside
-      on sandy asphalt, two detectives in plain clothes escorting a mechanic in work clothes
+    prompt: Suburban mechanical workshop in coastal Villa Gesell in 2006, two Argentine police cars parked outside on sandy
+      asphalt, two detectives in plain clothes escorting a mechanic in work clothes
   personajes:
   - bolster
   personas: 3
-  chequeo: '3 hombres: 2 policías de civil escoltando a 1 mecánico frente a taller en Villa Gesell con patrulleros
-    de 2006.'
+  chequeo: '3 hombres: 2 policías de civil escoltando a 1 mecánico frente a taller en Villa Gesell con patrulleros de 2006.'
   movimiento: pan_izquierda
   atmosfera: bruma
   ambiente: viento
@@ -756,16 +771,14 @@ escenas:
     al_decir: Gesell
   sonido: []
 - id: g_captura_araujo
-  voz: En las alturas de la cordillera de San Juan, la Gendarmería cercó una carpa solitaria. Allí dormía Fernando
-    Araujo, fingiendo un retiro espiritual mientras leía los cuerpos de su propio expediente penal.
+  voz: En las alturas de la cordillera de San Juan, la Gendarmería cercó una carpa solitaria. Allí dormía Fernando Araujo,
+    fingiendo un retiro espiritual mientras leía los cuerpos de su propio expediente penal.
   pauta: Paisaje árido cordillerano en San Juan con una carpa de campaña y dos gendarmes
   imagen:
-    prompt: Arid barren mountainous landscape of San Juan Argentina, harsh sun, small green dome camping tent pitched
-      among rocks, exactly two Argentine National Gendarmerie officers in green olive uniforms standing guard outside,
-      documentary film still, 35mm grain
-  personajes:
-  - araujo
-  personas: 3
+    prompt: Arid mountainous landscape of San Juan Argentina, harsh sun, small green dome tent among rocks, two Argentine
+      National Gendarmerie officers in olive green uniforms approaching it, wide shot, 35mm grain
+  personajes: []
+  personas: 2
   chequeo: Exactamente 2 gendarmes en uniforme verde oliva parados fuera de la carpa domo en paisaje montañoso árido.
   movimiento: grua
   atmosfera: ninguna
@@ -780,8 +793,8 @@ escenas:
     a los efectivos diciendo con calma: no pierdan tiempo, yo soy Fernando Araujo.'
   pauta: Araujo de pie con campera oscura mirando con tranquilidad a los oficiales de seguridad
   imagen:
-    prompt: Close-up cinematic shot of an athletic 36-year-old man in casual outdoor clothes standing calmly with
-      hands visible, looking directly at an Argentine gendarme against a desert mountain backdrop
+    prompt: Medium shot of an athletic man in a navy zip-up jacket, grey t-shirt and black cap standing calmly in front of
+      an Argentine gendarme in olive green uniform, desert mountains of San Juan behind them
   personajes:
   - araujo
   personas: 2
@@ -796,14 +809,14 @@ escenas:
     al_decir: Fernando
   sonido: []
 - id: g_vitette_uruguay
-  voz: Por su parte, Vitette Sellanes se refugió en Uruguay. Cinco días después del golpe patentó en San José de
-    Mayo una cupé deportiva adquirida al contado en Montevideo. Poco después, cercado por las órdenes de captura
-    internacional, cayó detenido al regresar a Buenos Aires.
+  voz: Por su parte, Vitette Sellanes se refugió en Uruguay. Cinco días después del golpe patentó en San José de Mayo una
+    cupé deportiva adquirida al contado en Montevideo. Poco después, cercado por las órdenes de captura internacional, cayó
+    detenido al regresar a Buenos Aires.
   pauta: Vehículo deportivo negro en una calle de San José de Mayo frente a una oficina municipal
   imagen:
     commons: Luis Mario Vitette Sellanes archivo policial
-    prompt: Black sports coupe parked along a quiet municipal street in San José de Mayo Uruguay in 2006, overcast
-      daylight, cinematic documentary realism
+    prompt: Black sports coupe parked along a quiet municipal street in San José de Mayo Uruguay in 2006, overcast daylight,
+      cinematic documentary realism
   chequeo: Coupé deportiva negra estacionada en calle tranquila de San José de Mayo en 2006, sin personas.
   movimiento: pan_derecha
   atmosfera: ninguna
@@ -815,15 +828,15 @@ escenas:
   sonido: []
   personajes: []
 - id: g_enano_abogado
-  voz: Pese a las detenciones en cadena, el hombre de chomba rosa grabado por las cámaras bancarias jamás pisó un
-    calabozo por esta causa. La justicia rechazó reiteradas veces los pedidos de detención de los fiscales y su
-    identidad continuó bajo reserva oficial.
+  voz: Pese a las detenciones en cadena, el hombre de chomba rosa grabado por las cámaras bancarias jamás pisó un calabozo
+    por esta causa. La justicia rechazó reiteradas veces los pedidos de detención de los fiscales y su identidad continuó
+    bajo reserva oficial.
   pauta: Pizarra de investigación policial con hilos conectando fotos y un casillero con signo de interrogación
   imagen:
-    prompt: Police detective corkboard with mugshots linked by red string, at the center a blurred security camera
-      still of a stout man in a pink polo shirt with a large black question mark over his face
-  chequeo: Pizarra de corcho policial con fotos conectadas por hilos rojos y captura borrosa central de hombre con
-    chomba rosa con signo de interrogación.
+    prompt: Police detective corkboard with mugshots linked by red string, at the center a blurred security camera still of
+      a stout man in a pink polo shirt with a large black question mark over his face
+  chequeo: Pizarra de corcho policial con fotos conectadas por hilos rojos y captura borrosa central de hombre con chomba
+    rosa con signo de interrogación.
   movimiento: zoom_out
   atmosfera: interior
   ambiente: interior
@@ -835,18 +848,17 @@ escenas:
   personajes: []
 - id: g_juicio_inicio
   capitulo: Las cuentas finales
-  voz: 'El quince de febrero de dos mil diez comenzó el juicio oral en los tribunales de San Isidro. Cuatro acusados
-    se sentaron en el banquillo: Alberto de la Torre, Fernando Araujo, Julián Zalloecheverría y Sebastián García
-    Bolster.'
+  voz: 'El quince de febrero de dos mil diez comenzó el juicio oral en los tribunales de San Isidro. Cuatro acusados se sentaron
+    en el banquillo: Alberto de la Torre, Fernando Araujo, Julián Zalloecheverría y Sebastián García Bolster.'
   pauta: Sala de audiencias de los tribunales de San Isidro con los cuatro imputados y sus abogados
   imagen:
     commons: Tribunales de San Isidro juicio robo banco rio 2010
-    prompt: Argentine judicial courtroom in 2010, medium shot focused strictly on the wooden defense bench where
-      exactly four male defendants sit side by side in civilian clothing, solemn atmosphere, neutral daylight from
-      court windows, no other people visible in frame, 35mm documentary realism
+    prompt: Argentine judicial courtroom in 2010, medium shot focused strictly on the wooden defense bench where exactly four
+      male defendants sit side by side in civilian clothing, solemn atmosphere, neutral daylight from court windows, no other
+      people visible in frame, 35mm documentary realism
   personas: 4
-  chequeo: Exactamente 4 hombres imputados sentados uno al lado del otro en el banquillo, sin abogados ni jueces
-    visibles en cuadro.
+  chequeo: Exactamente 4 hombres imputados sentados uno al lado del otro en el banquillo, sin abogados ni jueces visibles
+    en cuadro.
   movimiento: zoom_in
   atmosfera: interior
   ambiente: interior
@@ -860,13 +872,12 @@ escenas:
     al_decir: quince
   personajes: []
 - id: g_peritaje_armas
-  voz: 'Los peritajes balísticos fueron categóricos: ninguna de las armas halladas en el banco era apta para el
-    disparo. Se trataba de réplicas plásticas, un factor técnico clave que impidió aplicar las penas máximas por
-    robo con arma de fuego.'
+  voz: 'Los peritajes balísticos fueron categóricos: ninguna de las armas halladas en el banco era apta para el disparo. Se
+    trataba de réplicas plásticas, un factor técnico clave que impidió aplicar las penas máximas por robo con arma de fuego.'
   pauta: Mesa pericial con réplicas de plástico rotuladas con etiquetas de evidencia judicial
   imagen:
-    prompt: Courtroom evidence exhibition table, plastic replica revolvers and toy shotgun parts bearing official
-      judicial tags, typed ballistic expertise reports beside them, stark neutral lighting
+    prompt: Evidence table in an Argentine court, plastic replica revolvers with judicial tags written in Spanish, typed ballistic
+      reports beside them, stark neutral light, no people
   chequeo: Mesa de peritaje con réplicas de plástico rotuladas y carpetas de informes balísticos mecanografiados.
   movimiento: pan_derecha
   atmosfera: interior
@@ -878,13 +889,12 @@ escenas:
   sonido: []
   personajes: []
 - id: g_condenas_mayo
-  voz: 'En mayo de dos mil diez, el Tribunal Oral Número Uno dictó el fallo: quince años de prisión para De la Torre,
-    catorce para Araujo, diez para Zalloecheverría y nueve para García Bolster por robo agravado en poblado y en
-    banda.'
+  voz: 'En mayo de dos mil diez, el Tribunal Oral Número Uno dictó el fallo: quince años de prisión para De la Torre, catorce
+    para Araujo, diez para Zalloecheverría y nueve para García Bolster por robo agravado en poblado y en banda.'
   pauta: Los tres jueces del tribunal leyendo la sentencia desde el estrado
   imagen:
-    prompt: Three Argentine judges (two men, one woman) seated at a high mahogany judicial bench, reading aloud
-      from thick bound sentence folios in a solemn courtroom, soft overhead lighting
+    prompt: Three Argentine judges (two men, one woman) seated at a high mahogany judicial bench, reading aloud from thick
+      bound sentence folios in a solemn courtroom, soft overhead lighting
   personas: 3
   chequeo: 3 jueces (dos hombres y una mujer) con togas/trajes leyendo sentencia en estrado judicial de caoba.
   movimiento: zoom_in
@@ -904,15 +914,14 @@ escenas:
   sonido: []
   personajes: []
 - id: g_reduccion_casacion
-  voz: Sin embargo, las defensas apelaron y la Cámara de Casación redujo los montos penales al ratificar la inaptitud
-    de las armas de plástico. Hacia mediados de dos mil catorce, todos los integrantes juzgados en el proceso oral
-    habían recuperado formalmente la libertad.
+  voz: Sin embargo, las defensas apelaron y la Cámara de Casación redujo los montos penales al ratificar la inaptitud de las
+    armas de plástico. Hacia mediados de dos mil catorce, todos los integrantes juzgados en el proceso oral habían recuperado
+    formalmente la libertad.
   pauta: Portón metálico pesado de penal bonaerense abriéndose hacia la luz del asfalto
   imagen:
-    prompt: Heavy metal grey sliding gate of an Argentine provincial penitentiary opening outward, daylight flooding
-      concrete yard, no people visible, cinematic documentary still
-  chequeo: Portón corredizo metálico de penal bonaerense abriéndose hacia patio de cemento iluminado por luz diurna,
-    sin personas.
+    prompt: Heavy metal grey sliding gate of an Argentine provincial penitentiary opening outward, daylight flooding concrete
+      yard, no people visible, cinematic documentary still
+  chequeo: Portón corredizo metálico de penal bonaerense abriéndose hacia patio de cemento iluminado por luz diurna, sin personas.
   movimiento: pan_izquierda
   atmosfera: ninguna
   ambiente: ninguna
@@ -936,19 +945,18 @@ escenas:
   - golpe@libertad
   personajes: []
 - id: g_vitette_extranamiento
-  voz: Vitette Sellanes evitó el debate público acordando un juicio abreviado. Recibió una pena unificada de veintiún
-    años y medio que incluía condenas anteriores por asaltos bajo la modalidad de hombre araña. En agosto de dos
-    mil trece obtuvo la expulsión a Uruguay mediante la ley de extrañamiento.
+  voz: Vitette Sellanes evitó el debate público acordando un juicio abreviado. Recibió una pena unificada de veintiún años
+    y medio que incluía condenas anteriores por asaltos bajo la modalidad de hombre araña. En agosto de dos mil trece obtuvo
+    la expulsión a Uruguay mediante la ley de extrañamiento.
   pauta: Hombre de traje gris de espaldas caminando hacia un avión en pista aérea
   imagen:
     commons: Luis Mario Vitette Sellanes expulsion 2013
-    prompt: Older man with grey hair in a sharp grey formal suit walking away on an airport tarmac with a leather
-      bag, seen from behind, overcast morning daylight, no face visible, 35mm grain
+    prompt: Older man with grey hair in a sharp grey formal suit walking away on an airport tarmac with a leather bag, seen
+      from behind, overcast morning daylight, no face visible, 35mm grain
   personajes:
   - vitette
   personas: 1
-  chequeo: 1 hombre mayor de espaldas con pelo canoso y traje gris caminando por pista de aeropuerto con bolso de
-    cuero.
+  chequeo: 1 hombre mayor de espaldas con pelo canoso y traje gris caminando por pista de aeropuerto con bolso de cuero.
   movimiento: zoom_out
   atmosfera: niebla
   ambiente: viento
@@ -959,13 +967,12 @@ escenas:
     al_decir: extrañamiento
   sonido: []
 - id: g_vitette_uruguay_joyeria
-  voz: Instalado en San José de Mayo, Vitette abrió una joyería, formó una nueva familia y desafió públicamente
-    a la justicia en redes sociales, asegurando en medios de prensa haberse gastado cinco veces el botín que le
-    correspondió.
+  voz: Instalado en San José de Mayo, Vitette abrió una joyería, formó una nueva familia y desafió públicamente a la justicia
+    en redes sociales, asegurando en medios de prensa haberse gastado cinco veces el botín que le correspondió.
   pauta: Vitette de espaldas mirando el mostrador de una joyería luminosa
   imagen:
-    prompt: An older man seen from behind in casual elegant shirt standing inside a small jewelry shop looking at
-      lighted glass display cases of rings and gold chains, daylight from storefront window
+    prompt: An older man seen from behind in casual elegant shirt standing inside a small jewelry shop looking at lighted
+      glass display cases of rings and gold chains, daylight from storefront window
   personas: 1
   chequeo: 1 hombre mayor de espaldas mirando vitrinas iluminadas con joyas dentro de un local comercial.
   movimiento: pan_derecha
@@ -979,36 +986,33 @@ escenas:
   sonido: []
   personajes: []
 - id: g_victimas_impacto
-  voz: Lejos de la mística construida por los delincuentes, el juez Alberto Ortolani remarcó en los fundamentos
-    del fallo la desolación de los clientes que perdieron joyas de cuatro generaciones, ahorros destinados a tratamientos
-    oncológicos e incluso el fallecimiento de un jubilado tras el shock.
+  voz: Lejos de la mística construida por los delincuentes, el juez Alberto Ortolani remarcó en los fundamentos del fallo
+    la desolación de los clientes que perdieron joyas de cuatro generaciones, ahorros destinados a tratamientos oncológicos
+    e incluso el fallecimiento de un jubilado tras el shock.
   pauta: Primer plano de los fundamentos impresos de la sentencia judicial firmada por el juez Ortolani
   imagen:
-    prompt: Close-up of printed official court ruling document highlighting paragraph on irreparable damage to victims,
-      typed in Spanish with official court seal visible, warm judicial desk illumination
-  chequeo: Primer plano de foja judicial con texto mecanografiado en castellano sobre el daño a las víctimas y sello
-    judicial.
+    prompt: Close-up of printed official court ruling document highlighting paragraph on irreparable damage to victims, typed
+      in Spanish with official court seal visible, warm judicial desk illumination
+  chequeo: Primer plano de foja judicial con texto mecanografiado en castellano sobre el daño a las víctimas y sello judicial.
   movimiento: zoom_in
   atmosfera: interior
   ambiente: interior
   agregados:
   - tipo: cita
-    texto: 'Nos hicieron partícipes de sus pérdidas: en algunos casos [sueños rotos], en otros esperanzas de un
-      retiro decoroso.'
+    texto: 'Nos hicieron partícipes de sus pérdidas: en algunos casos [sueños rotos], en otros esperanzas de un retiro decoroso.'
     fuente: JUEZ ALBERTO ORTOLANI · SENTENCIA JUDICIAL
     al_decir: fundamentos
   sonido: []
   personajes: []
 - id: g_cierre_cifras
-  voz: Del botín total estimado en diecinueve millones de dólares entre moneda extranjera y alhajas, los tribunales
-    lograron recuperar únicamente un millón ciento setenta y dos mil dólares y algunos vehículos. Diecisiete millones
-    ochocientos mil dólares continúan en paradero desconocido. Ningún autor está preso.
+  voz: Del botín total estimado en diecinueve millones de dólares entre moneda extranjera y alhajas, los tribunales lograron
+    recuperar únicamente un millón ciento setenta y dos mil dólares y algunos vehículos. Diecisiete millones ochocientos mil
+    dólares continúan en paradero desconocido. Ningún autor está preso.
   pauta: Plano cenital de la bóveda subterránea completamente vacía en penumbras
   imagen:
-    prompt: Overhead cinematic documentary shot looking down into an empty subterranean bank vault, open empty steel
-      lockers along walls, cold stark lighting, concrete floor with dust, photorealistic 35mm grain
-  chequeo: Plano cenital de bóveda bancaria subterránea vacía con casilleros metálicos abiertos y suelo polvoriento,
-    sin personas.
+    prompt: Overhead cinematic documentary shot looking down into an empty subterranean bank vault, open empty steel lockers
+      along walls, cold stark lighting, concrete floor with dust, photorealistic 35mm grain
+  chequeo: Plano cenital de bóveda bancaria subterránea vacía con casilleros metálicos abiertos y suelo polvoriento, sin personas.
   movimiento: grua
   atmosfera: interior
   ambiente: interior
@@ -1030,3 +1034,5 @@ escenas:
     al_decir: null
   sonido: []
   personajes: []
+elenco: 'adultos; los cinco ladrones del banco: el de traje gris (Vitette), el del guardapolvo blanco y peluca (De la Torre)
+  y otros con buzos con capucha y gorras; nadie más de traje'

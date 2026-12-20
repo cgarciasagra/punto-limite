@@ -63,7 +63,7 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   delito (se muestra el costo y la caída), nada de cómo cometer delitos, nada de política actual.
 - PERSONAS REALES DEL SIGLO XX EN ADELANTE (capos, narcos, estafadores, policías): nunca una cara inventada que
   pase por la persona real. Usá foto de archivo con "imagen": {"commons": "nombre y contexto"} o escenas de IA
-  sin rostros reconocibles (de espaldas, silueta, manos, objetos, lugares). En crímenes, nunca imágenes de
+  sin rostros reconocibles (de espaldas, silueta, objetos, lugares; nunca primeros planos de manos). En crímenes, nunca imágenes de
   escenas del crimen, cuerpos, sangre o armas apuntando a alguien: se muestran lugares, documentos, objetos,
   mapas, la investigación (archivos, pizarras, recortes de diario) y la atmósfera.
 - CASOS REALES Y CRÍMENES: primero las IMÁGENES REALES del caso y recién después las generadas. Para cada escena
@@ -84,13 +84,17 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   pelo y UNA vestimenta fija que se repite en todo el video (ejemplo: "50-year-old man, combed-back silver hair,
   neat grey mustache, grey two-piece suit and dark tie"). Toda escena en la que se lo ve lleva su id en
   "personajes", aunque se lo vea de lejos o de espaldas. Si cambia la ropa en la historia (preso, disfrazado),
-  describilo en el prompt de esa escena, pero la cara sigue siendo la del personaje.
+  describilo en el prompt de esa escena, pero la cara sigue siendo la del personaje. En los prompts no describas
+  otra ropa para un personaje que ya tiene la suya (nada de "casual clothes" o "leather jacket" sueltos).
+- TEXTO EN LAS IMÁGENES: la historia pasa donde pasa: si se ve algo escrito (patrulleros, uniformes, carteles,
+  papeles) está en el idioma del lugar (POLICÍA, no POLICE). Disfraces reales del caso descriptos con precisión
+  y sobriedad ("short neat dark-brown men's wig"), nunca algo exagerado o de cotillón.
 - ELENCO Y CONTRASTES: poné en el episodio "elenco" (por ejemplo "solo hombres adultos, marineros del siglo
   diecinueve"); si la historia no tiene mujeres ni chicos, no aparecen en ninguna imagen. Cada persona con cara,
   edad, barba y ropa distintas (nada de caras repetidas). Cuando la voz compara dos grupos ("19 contra 5"), usá
   "imagen" e "imagen2" (pantalla partida), cada una con su grupo y su cantidad exacta.
 - RITMO Y VARIEDAD DE PLANOS: nada de planos largos iguales ni cortes secos sin sentido. Dentro de cada bloque
-  alterná plano general o histórico → detalle (manos, objetos, documentos) o mapa/cronología → contraste o dato
+  alterná plano general o histórico → detalle (objetos, documentos; nunca manos en primer plano: la IA las deforma) o mapa/cronología → contraste o dato
   clave en pantalla. Nunca más de unos 45 segundos (unas 110 palabras) sin un agregado (cifra, fecha, mapa,
   línea de tiempo, contraste). Cada bloque tiene al menos un mapa, una fecha, una línea de tiempo o un contraste.
 - DISEÑO SONORO POR CAPAS: un ambiente sutil coherente con el lugar en cada escena (mar, viento, lluvia, fuego para
@@ -117,7 +121,7 @@ FORMATO = """FORMATO DE SALIDA (JSON):
 {
  "titulo": "...", "titulo_b": "título alternativo para prueba A/B",
  "miniatura": "concepto: qué se ve, máx. 3 palabras de texto, colores",
- "estilo_imagen": "cinematic still from a historical documentary film, <época y lugar>, muted desaturated colors, 35mm film grain, dramatic natural light, photorealistic, no text, no watermark, no gore",
+ "estilo_imagen": "cinematic still from a historical documentary film, <época y lugar>, muted desaturated colors, 35mm film grain, dramatic natural light, photorealistic, no watermark, no gore, any visible writing in Spanish",
  "personajes": {"id_corto": {"descripcion": "aspecto físico fijo en inglés: edad, cara, pelo, barba y UNA ropa fija",
                              "nombres": "cómo se lo nombra en la narración, separado por comas (Vitette, el uruguayo)"}},
  "fuentes": ["fuente legible 1", "..."], "fuentes_url": ["https://..."],

@@ -139,13 +139,15 @@ function camara(e,p,t){
   const k=eio(p);let esc=1.06,off=[0,0],par=[0,0],dolly=0;
   const A=e.intensidad||1;
   switch(e.mov){
-    case 'zoom_in':esc=1.04+.07*k*A;dolly=.05*k*A;break;
-    case 'zoom_out':esc=1.11-.07*k*A;dolly=.05*(1-k)*A;break;
-    case 'pan_derecha':esc=1.09;off=[(.025-.05*k)*A,0];par=[(.026-.052*k)*A,0];break;
-    case 'pan_izquierda':esc=1.09;off=[(-.025+.05*k)*A,0];par=[(-.026+.052*k)*A,0];break;
-    case 'grua':esc=1.08;off=[0,(.02-.04*k)*A];par=[0,(.014-.028*k)*A];break;
-    case 'orbita':esc=1.08;par=[.022*Math.sin(k*2.2-1.1)*A,.006*Math.cos(k*2.2)*A];dolly=.02*k*A;break;
-    default:esc=1.05+.03*k;
+    // recorridos visibles: el zoom va de 1.05 a 1.19 y los paneos recorren ~10% del cuadro en cada toma
+    // (el margen de 1/esc cubre el desplazamiento: nunca se ve el borde de la imagen)
+    case 'zoom_in':esc=1.05+.14*k*A;dolly=.07*k*A;break;
+    case 'zoom_out':esc=1.19-.14*k*A;dolly=.07*(1-k)*A;break;
+    case 'pan_derecha':esc=1.17;off=[(.05-.10*k)*A,0];par=[(.024-.048*k)*A,0];break;
+    case 'pan_izquierda':esc=1.17;off=[(-.05+.10*k)*A,0];par=[(-.024+.048*k)*A,0];break;
+    case 'grua':esc=1.16;off=[0,(.045-.09*k)*A];par=[0,(.018-.036*k)*A];break;
+    case 'orbita':esc=1.14;par=[.035*Math.sin(k*2.2-1.1)*A,.01*Math.cos(k*2.2)*A];dolly=.05*k*A;break;
+    default:esc=1.06+.08*k;
   }
   // respiración de cámara en mano, muy leve
   par[0]+=.0025*Math.sin(t*.43+e.ini);par[1]+=.0018*Math.sin(t*.31+e.ini*2);
