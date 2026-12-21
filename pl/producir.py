@@ -503,7 +503,9 @@ def guion_grafico(tl: dict, dir_sal: str, por_hoja: int = 24) -> None:
     """Hojas con cada imagen del video y la frase que se escucha: se revisa todo en dos minutos sin ver el video.
     Marca en rojo lo que no pasó el control y en naranja lo reemplazado por otra imagen de la escena."""
     from PIL import Image, ImageDraw, ImageFont
-    fichas = [t for e in tl.get("escenas", []) for t in e.get("tomas", []) if t.get("img") and os.path.exists(t["img"])]
+    ruta = lambda r: (r or "").replace("file://", "", 1)  # en la línea de tiempo las imágenes van como file://
+    fichas = [dict(t, img=ruta(t.get("img"))) for e in tl.get("escenas", []) for t in e.get("tomas", [])
+              if t.get("img") and os.path.exists(ruta(t.get("img")))]
     if not fichas:
         return
     ctl = tl.get("_controles") or {}
