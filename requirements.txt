@@ -8,3 +8,4 @@ opencv-python-headless>=4.9
 rembg>=2.0.56
 onnxruntime>=1.17
 num2words>=0.5
+pytesseract>=0.3.10

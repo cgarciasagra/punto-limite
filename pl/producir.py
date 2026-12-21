@@ -15,7 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import yaml
 
-from . import audio, capas, etapas, ia, imagenes, profundidad, publicacion, voz
+from . import audio, capas, etapas, ia, imagenes, lectura, profundidad, publicacion, voz
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESCENA_HTML = os.path.join(RAIZ, "pl", "render", "escena.html")
@@ -106,6 +106,11 @@ def _imagen_con_control(e: dict, ep: dict, img: str, sin_red: bool, usar_ia: boo
         else:
             alt, o = img, origen
         nota = etapas.ojo(alt, _para_ojo(e, ep))
+        if origen not in ("foto del dueño", "commons"):
+            leidas = lectura.palabras_visibles(alt)
+            if leidas:
+                nota = dict(nota, ok=False, problemas=[f"letras visibles (OCR): {' '.join(leidas[:4])}"]
+                            + list(nota.get("problemas") or []))
         cara = _control_caras(alt, e, personajes, refs)
         if cara:  # misma persona de principio a fin: si la cara no es la del retrato, se hace otra
             nota = dict(nota, ok=False, problemas=(nota.get("problemas") or []) + [cara])
