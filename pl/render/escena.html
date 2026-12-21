@@ -230,7 +230,7 @@ function animarAg(a,t,salida){
     else if(T==='marca'){o=p1;tr=`translateY(${(1-p1)*14}px)`;}
     else if(T==='mapa'){o=p1;const r=el.querySelector('.ruta');r.style.strokeDashoffset=a.L*(1-eio((t-a.t-.5)/1.6));el.querySelector('.km').setAttribute('opacity',eo((t-a.t-1.9)/.4));tr=`translateX(${(1-p1)*50}px)`;}
   }
-  el.style.opacity=o*(a.tipo==='marca'||a.tipo==='titulo'?cl((TL.duracion-t)/0.6):salida);
+  el.style.opacity=o*(a.tipo==='marca'||a.tipo==='titulo'?cl((TL.duracion-t)/0.6):salida)*(a.hasta&&a.tipo!=='cartel'?cl((a.hasta-t)/.35):1);
   el.style.transform=tr;
 }
 

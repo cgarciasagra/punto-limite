@@ -8,7 +8,7 @@ Producir videos largos (8 a 12+ min) de historias reales (robos, naufragios, des
 ---
 
 ## 1. Orden obligatorio del pipeline (sin parches)
-1. **Guion + Clasificación visual (`etapa_guion`):** cada frase o bloque se etiqueta con `tipo_toma`: `ARCHIVO`, `MAPA_DATO`, `OBJETO_ENTORNO` o `SILUETA`.
+1. **Guion + Clasificación visual (`etapa_guion`):** cada frase o bloque se etiqueta con `tipo_toma`: `ARCHIVO`, `ESCENA`, `OBJETO_ENTORNO` o `MAPA_DATO`.
 2. **Validación previa (`coherencia_pauta`):** revisa época, lugar, vestimenta, cantidades y anacronismos **antes** de generar una sola imagen.
 3. **Resolución de fuente:** busca primero archivo real libre; solo genera imagen donde no exista material real.
 4. **Generación + Sanitización de prompt:** elimina texto, comillas y pedidos de anatomía difícil antes de llamar al modelo de imagen.
@@ -20,14 +20,14 @@ Producir videos largos (8 a 12+ min) de historias reales (robos, naufragios, des
 
 ## 2. Reglas de retención y proporción visual (anti-estática)
 Cada video debe respetar esta distribución aproximada para mantener al espectador enganchado sin depender de rostros:
-- **60–70% `ARCHIVO` y `MAPA_DATO`:** fotos históricas, diarios, croquis, mapas con ruta/flechas, líneas de tiempo, comparativas y cifras.
-- **20–25% `OBJETO_ENTORNO`:** clima, mar, pasillos, bóvedas, herramientas quietas sobre una mesa, barcos a la distancia, luz y sombra.
-- **5–15% `SILUETA` o encuadre parcial:** personas de espaldas, en contraluz, a distancia o recortadas, **solo cuando la frase justifica presencia humana**.
+- **La imagen cuenta la historia (≥ 85 %):** cada frase se MUESTRA. `ESCENA` (la mayoría): reconstrucción cinematográfica de la acción que narra la frase, con personas en plano medio o general, de espaldas, de perfil en sombra o a contraluz; nunca un retrato ni manos en primer plano. `ARCHIVO`: las fotos reales del caso. `OBJETO_ENTORNO`: el lugar o el objeto decisivo (el túnel, la bóveda, los dólares).
+- **Datos en pantalla, poco (≤ 15 %, máx. 1 por escena):** `MAPA_DATO` solo cuando la frase entera es una ruta en un mapa o una lista de cifras. Fechas, lugares, nombres y montos van como **rótulo corto sobre la imagen** (máx. 6 palabras, copiado de la narración), no como pantalla de texto.
+- **Coherencia:** la misma gente, ropa y lugar a lo largo de la escena; la estética no cambia en el episodio. *(Cambio pedido por el dueño: las pantallas de datos no retienen; el video tiene que contar una historia.)*
 
 ### Ritmo de corte
-- **Gancho (0–45 s):** abrir con el conflicto o dato más fuerte acompañado de `MAPA_DATO` o `ARCHIVO` de impacto + corte rápido cada 3–5 s.
+- **Gancho (0–45 s):** abrir con la imagen más fuerte del conflicto (`ESCENA` o `ARCHIVO` de impacto) + corte rápido cada 3–5 s.
 - **Desarrollo:** cambiar de plano cada **~5–8 s**, o antes si cambia la idea/dato. No cortar un mapa o línea de tiempo a la mitad si el espectador todavía lo está leyendo.
-- **Regla de apoyo visual:** nunca más de **45 segundos (~110 palabras)** sin un agregado en pantalla (`MAPA_DATO`, fecha, cifra, flecha o etiqueta de lugar).
+- **Regla de apoyo visual:** la primera mención de una fecha, un lugar, una persona o una cifra clave lleva su rótulo sobre la imagen.
 - **Transiciones:** fundidos suaves entre tomas; nunca repetir el mismo movimiento de cámara (zoom in / zoom out / paneo) en dos planos contiguos.
 
 ---
@@ -50,7 +50,7 @@ Cada video debe respetar esta distribución aproximada para mantener al espectad
 
 ### 3.3 Cantidades y coherencia con la voz
 - **Nunca contradecir una cifra del guion.**
-- Si la voz dice un número exacto (`<= 6` personas): intentar composición abierta acotada; si el QA detecta una cantidad distinta después de 2 intentos, **no insistir**: cambiar la toma a `MAPA_DATO` o `OBJETO_ENTORNO` de esa misma escena.
+- Si la voz dice un número exacto (`<= 6` personas): intentar composición abierta acotada; si el QA detecta una cantidad distinta después de 2 intentos, **no insistir**: cambiar la toma a `OBJETO_ENTORNO` (el lugar o el objeto, sin personas) de esa misma escena.
 - Si la voz menciona multitudes o grupos grandes: usar planos generales lejanos o siluetas parciales.
 
 ### 3.4 Estética única por video
@@ -85,7 +85,7 @@ Cada video debe respetar esta distribución aproximada para mantener al espectad
 ## 7. Presupuesto de reintentos y fallback (nunca bloquear el render)
 1. **Intento 1:** prompt sanitizado con `tipo_toma` asignado.
 2. **Intento 2 (si falla QA):** agregar el motivo exacto del fallo (ej. "texto detectado", "cantidad incorrecta", "mano deforme").
-3. **Fallback obligatorio:** si falla 2 veces, **no usar la imagen rota**. Sustituir por una toma segura de la misma escena (`ARCHIVO`, `MAPA_DATO` o `OBJETO_ENTORNO`) y marcar `⚠️` en el reporte.
+3. **Fallback obligatorio:** si falla 2 veces, **no usar la imagen rota**. Sustituir por la toma segura de esa frase: el lugar o el objeto, sin personas (tercer intento). Solo si también falla, un cuadro. Marcar `⚠️` en el reporte.
 
 ---
 
@@ -96,7 +96,7 @@ Al inicio de cada entrega de guion/video, incluir un resumen de **Control autom�
 - `❌` Escenas que requieren revisión manual (indicando ID y motivo)
 
 Cada fila de la pauta por bloque debe incluir:
-`[Narración] · [tipo_toma: ARCHIVO | MAPA_DATO | OBJETO_ENTORNO | SILUETA] · [Prompt limpio / Fuente] · [Overlay de texto en edición] · [Ambiente sonoro] · [Nota de coherencia]`
+`[Narración] · [tipo_toma: ARCHIVO | ESCENA | OBJETO_ENTORNO | MAPA_DATO] · [Prompt limpio / Fuente] · [Overlay de texto en edición] · [Ambiente sonoro] · [Nota de coherencia]`
 
 ---
 
