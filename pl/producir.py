@@ -62,6 +62,17 @@ def _control_caras(img: str, e: dict, personajes: dict, refs: dict) -> str | Non
         return None
 
 
+def _solo_si_mismo_pedido(ruta: str, prompt: str) -> None:
+    """Las imágenes guardadas de corridas anteriores se reusan solo si salieron del mismo pedido: un archivo con el
+    mismo nombre puede ser un cuadro o la imagen de otro plan, y el control la rechazaría por eso."""
+    marca = ruta + ".pedido"
+    previo = open(marca, encoding="utf-8").read() if os.path.exists(marca) else None
+    if os.path.exists(ruta) and previo != prompt:
+        for f in (ruta, ruta + ".origen", marca, ruta + ".cuadro"):
+            if os.path.exists(f):
+                os.remove(f)
+
+
 def _imagen_documental(toma: dict, ep: dict, destino: str, id_k: str, semilla: int, sin_red: bool,
                        usar_ia: bool, controles: dict) -> bool:
     """Toma generada (OBJETO_ENTORNO o SILUETA): un pedido corto y positivo, control visual + lector de letras,
@@ -78,10 +89,13 @@ def _imagen_documental(toma: dict, ep: dict, destino: str, id_k: str, semilla: i
                "chequeo": montaje.chequeo(toma, seguro),
                "debe_verse": [] if seguro else (toma.get("debe_verse") or [])}
         alt = destino if intento == 0 else destino.replace(".jpg", f"_v{intento}.jpg")
+        _solo_si_mismo_pedido(alt, prompt)
         origen = imagenes.conseguir(esc, "", alt, semilla=semilla + intento * 1000, sin_red=sin_red)
-        if origen in ("reemplazo", "pexels", "commons"):
+        if origen in ("reemplazo", "pexels", "commons", "cuadro"):
             nota = {"ok": False, "problemas": ["el generador no devolvió imagen"]}
             continue
+        with open(alt + ".pedido", "w", encoding="utf-8") as f_:
+            f_.write(prompt)
         if not usar_ia or sin_red:
             nota = {"ok": True}
         else:
@@ -317,6 +331,8 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             plano = toma["tipo"]
             if plano == "ARCHIVO":
                 imagenes.ajustar_foto(propia, img_k)
+                with open(img_k + ".origen", "w") as f_:
+                    f_.write("propia")
                 origenes[id_k] = "propia"
             elif plano in montaje.GENERADAS and _imagen_documental(toma, ep, img_k, id_k, i * 10 + k,
                                                                              sin_red, usar_ia, controles):
@@ -324,7 +340,9 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             else:
                 if plano != "MAPA_DATO":  # la imagen no pasó el control: va su cuadro de respaldo
                     controles[id_k] = dict(controles.get(id_k) or {}, reemplazada=True)
-                    print(f"  {id_k}: no pasó el control ni con el pedido seguro; va un cuadro", flush=True)
+                    motivo = "; ".join(str(x) for x in ((controles.get(id_k) or {}).get("problemas") or [])[:2])
+                    print(f"  {id_k}: no pasó el control ni con el pedido seguro; va un cuadro ({motivo[:160]})",
+                          flush=True)
                     plano = "MAPA_DATO"
                 cuadros.dibujar(toma["cuadro"], img_k,
                                 dir_sal, sin_red)
