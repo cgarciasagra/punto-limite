@@ -1035,8 +1035,7 @@ escenas:
     al_decir: null
   sonido: []
   personajes: []
-elenco: 'adultos; los cinco ladrones del banco: el de traje gris (Vitette), el del guardapolvo blanco y peluca (De la Torre)
-  y otros con buzos con capucha y gorras; nadie más de traje'
+elenco: adultos
 glosario_visual:
   francotiradores: Argentine police snipers in dark tactical uniforms lying on nearby rooftops behind scoped rifles aimed
     at the bank windows
@@ -1044,7 +1043,7 @@ glosario_visual:
     black balaclavas, bulletproof vests, assault rifles; never white clothing'
   fuerzas especiales: Grupo Halcón police special operations officers in black tactical uniforms, black helmets and balaclavas
   guardapolvo: plain white cotton smock (delantal) over everyday clothes, no cap or surgical hat
-  banco río: 'the real Banco Río branch: blue fascia, sign panels without readable letters'
+  banco río: 'the real Banco Río branch: modern corner building with a blue fascia; no readable signs'
   policía bonaerense: 'Buenos Aires province police in 2006: dark blue uniforms, white and blue patrol cars without readable
     lettering'
-rehacer_vez: 3
+rehacer_vez: 4
