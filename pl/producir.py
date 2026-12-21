@@ -295,6 +295,9 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             pedidas = e.get("tomas") if isinstance(e.get("tomas"), list) else []
             m0 = MOVIMIENTOS.index(tomas[0]["mov"]) if tomas[0]["mov"] in MOVIMIENTOS else 0
             plan = etapas.dirigir_escena(e, ep, [f for _, f in segmentos[1:]], dir_sal, usar_ia and not sin_red)
+            if len(segmentos) > 1:
+                print(f"  director {e['id']}: " + (f"plan de {len(plan)} tomas" if plan else
+                      "SIN PLAN (se usa el redactor de respaldo)"), flush=True)
             for k, (t_rel, frase) in enumerate(segmentos[1:], start=1):
                 if k - 1 < len(pedidas):
                     p_k = pedidas[k - 1]
@@ -334,6 +337,15 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                               "frase": frase, "id": e_k["id"], "texto": p_k.get("texto")})
                 if tomas[0]["frase"] == e["voz"]:
                     tomas[0]["frase"] = segmentos[0][1]
+        if (controles.get(e["id"]) or {}).get("ok") is False and len(tomas) > 1:
+            buena = next((t_ for t_ in tomas[1:] if (controles.get(t_["id"]) or {}).get("ok") is not False
+                          and not (controles.get(t_["id"]) or {}).get("reemplazada")), None)
+            if buena:
+                for c_ in ("img", "prof", "fondo", "mascara"):
+                    tomas[0][c_] = buena[c_]
+                img, prof, fondo, masc = buena["img"], buena["prof"], buena["fondo"], buena["mascara"]
+                controles[e["id"]] = dict(controles[e["id"]], reemplazada=True)
+                print(f"  {e['id']}: la principal no pasó el control; abre con {buena['id']}", flush=True)
         for a_, b_ in zip(tomas, tomas[1:] + [{"ini": fin}]):
             a_["fin"] = b_["ini"]
         for c in carteles:  # cada cartel dura lo que su toma

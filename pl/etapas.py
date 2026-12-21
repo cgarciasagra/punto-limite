@@ -338,11 +338,13 @@ def vestuario(escena: dict, ep: dict) -> str:
 
 def elenco(ep: dict) -> str:
     """Quiénes pueden aparecer en las imágenes. Si la historia es solo de hombres, lo exige en cada imagen."""
+    # Solo reglas demográficas. Nunca se copia el texto de `elenco`: si describe personas (los ladrones, sus
+    # disfraces), el modelo las mete en TODAS las imágenes (pasó: la banda posando en juzgados y joyerías).
     if ep.get("elenco"):
         e = str(ep["elenco"])
         if re.search(r"solo hombres|sólo hombres|only (adult )?men", e, re.I):
-            return f" Cast: only adult men; no women and no children anywhere in the image ({e})."
-        return " Cast: " + e + (" All people are adults; no children or teenagers." if not hay_chicos(ep) else "") + "."
+            return " Cast: only adult men; no women and no children anywhere in the image."
+        return " All people are adults; no children or teenagers." if not hay_chicos(ep) else ""
     texto = " ".join(e.get("voz", "") for e in ep.get("escenas", []))
     if not _FEMENINO.search(texto):
         return " Cast: only adult men; no women and no children anywhere in the image."
