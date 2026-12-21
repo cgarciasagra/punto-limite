@@ -69,10 +69,15 @@ def _imagen_documental(toma: dict, ep: dict, destino: str, id_k: str, semilla: i
     import shutil
     prompt = montaje.prompt_final(toma, ep)
     nota = {}
-    for intento in range(2):
+    intentos = 3 if toma.get("seguro") and toma["seguro"] != toma["prompt"] else 2
+    for intento in range(intentos):
+        seguro = intento == 2  # el tercero: el lugar o el objeto, sin personas
+        if seguro:
+            prompt = montaje.prompt_final(toma, ep, seguro=True)
         esc = {"id": id_k, "voz": toma["frase"], "personajes": [], "imagen": {"prompt": prompt},
-               "chequeo": montaje.chequeo(toma), "debe_verse": toma.get("debe_verse") or []}
-        alt = destino if intento == 0 else destino.replace(".jpg", "_v1.jpg")
+               "chequeo": montaje.chequeo(toma, seguro),
+               "debe_verse": [] if seguro else (toma.get("debe_verse") or [])}
+        alt = destino if intento == 0 else destino.replace(".jpg", f"_v{intento}.jpg")
         origen = imagenes.conseguir(esc, "", alt, semilla=semilla + intento * 1000, sin_red=sin_red)
         if origen in ("reemplazo", "pexels", "commons"):
             nota = {"ok": False, "problemas": ["el generador no devolvió imagen"]}
@@ -313,15 +318,15 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             if plano == "ARCHIVO":
                 imagenes.ajustar_foto(propia, img_k)
                 origenes[id_k] = "propia"
-            elif plano in ("OBJETO_ENTORNO", "SILUETA") and _imagen_documental(toma, ep, img_k, id_k, i * 10 + k,
+            elif plano in montaje.GENERADAS and _imagen_documental(toma, ep, img_k, id_k, i * 10 + k,
                                                                              sin_red, usar_ia, controles):
                 origenes[id_k] = open(img_k + ".origen").read().strip() if os.path.exists(img_k + ".origen") else "ia"
             else:
                 if plano != "MAPA_DATO":  # la imagen no pasó el control: va su cuadro de respaldo
                     controles[id_k] = dict(controles.get(id_k) or {}, reemplazada=True)
-                    print(f"  {id_k}: no pasó el control; va su cuadro de datos", flush=True)
+                    print(f"  {id_k}: no pasó el control ni con el pedido seguro; va un cuadro", flush=True)
                     plano = "MAPA_DATO"
-                cuadros.dibujar(toma["cuadro"] if toma["tipo"] == "MAPA_DATO" else toma["seguro"], img_k,
+                cuadros.dibujar(toma["cuadro"], img_k,
                                 dir_sal, sin_red)
                 origenes[id_k] = "cuadro"
             prof_k = (profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png"))
@@ -335,6 +340,9 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                           "texto": toma.get("texto"), "tipo": plano})
             if toma.get("texto"):  # apodos o nombres de carteles: los escribe el sistema, bien escritos
                 carteles.append({"tipo": "cartel", "texto": toma["texto"].upper(), "t": t_voz + t_rel - 0.1,
+                                 "hasta": None, "k": len(tomas) - 1})
+            if toma.get("rotulo") and plano != "MAPA_DATO":  # fecha, lugar, nombre o cifra sobre la imagen
+                carteles.append({"tipo": "rotulo", "texto": toma["rotulo"].upper(), "t": t_voz + t_rel + 0.3,
                                  "hasta": None, "k": len(tomas) - 1})
         img, prof = tomas[0]["img"], tomas[0]["prof"]
         origenes[e["id"]] = origenes.get(e["id"], "cuadro")
@@ -577,9 +585,11 @@ def control_final(tl: dict, wav: str, dir_sal: str) -> None:
             lineas.append(f"  - `{k}`: {'; '.join((v.get('problemas') or [])[:2])}")
     tipos = [tm.get("tipo") for e in tl.get("escenas", []) for tm in e.get("tomas", []) if tm.get("tipo")]
     if tipos:
-        datos = sum(x in ("MAPA_DATO", "ARCHIVO") for x in tipos) / len(tipos)
-        lineas.append(f"- {'✅' if datos >= .6 else '⚠️'} Montaje: {round(datos * 100)}% archivo y datos (meta 60-70 %), "
-                      f"{sum(x == 'OBJETO_ENTORNO' for x in tipos)} entornos, {sum(x == 'SILUETA' for x in tipos)} siluetas")
+        datos = sum(x == "MAPA_DATO" for x in tipos) / len(tipos)
+        lineas.append(f"- {'✅' if datos <= .15 else '⚠️'} Montaje: {round((1 - datos) * 100)}% imágenes que cuentan "
+                      f"la historia, {round(datos * 100)}% pantallas de datos (meta ≤ 15 %); "
+                      f"{sum(x == 'ESCENA' for x in tipos)} escenas, {sum(x == 'OBJETO_ENTORNO' for x in tipos)} "
+                      f"lugares u objetos, {sum(x == 'ARCHIVO' for x in tipos)} fotos reales")
     if tl.get("_saneados"):
         lineas.append(f"- 🔧 Prompts corregidos solos antes de generar: {len(tl['_saneados'])}")
     with open(os.path.join(dir_sal, "control_final.md"), "w", encoding="utf-8") as f:
