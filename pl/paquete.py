@@ -267,7 +267,7 @@ def main() -> None:
 
     # las mejores imágenes del video según el control visual, para las portadas 2 y 3
     candidatas = sorted(glob.glob(os.path.join(a.salida, "[0-9][0-9]_*.jpg")))
-    candidatas = [c for c in candidatas if "_prof" not in c and "_fondo" not in c and open(c + ".origen").read().strip() != "reemplazo"] \
+    candidatas = [c for c in candidatas if "_prof" not in c and "_fondo" not in c and (open(c + ".origen").read().strip() if os.path.exists(c + ".origen") else "propia") not in ("reemplazo", "cuadro")] \
         if candidatas else []
     mejores = elegir_fondos(candidatas)
     ideas = ideas_portada(ep)
