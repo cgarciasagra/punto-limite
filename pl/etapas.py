@@ -525,7 +525,9 @@ def dirigir_escena(escena: dict, ep: dict, frases: list[str], dir_sal: str, usar
                             "personas": t.get("personas") if isinstance(t.get("personas"), int) else None,
                             "debe_verse": [x for x in (t.get("debe_verse") or []) if isinstance(x, str)][:3],
                             "texto": t["texto"].strip() if isinstance(t.get("texto"), str) and t["texto"].strip()
-                            else None})
+                            and len(t["texto"].split()) <= 4 and len(t["texto"]) <= 28
+                            and re.search(r"cartel|letrero|apod|nota|grafiti|pintad|inscrip|bautiz|conocid|leyenda",
+                                          frases[len(limpias)], re.I) else None})
         _guardar(ruta, {"tomas": limpias})
         return limpias
     except (ia.SinServicio, KeyError, AttributeError, TypeError):

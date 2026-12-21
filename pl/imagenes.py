@@ -327,6 +327,31 @@ def reemplazo(texto: str, semilla: int) -> Image.Image:
     return img.filter(ImageFilter.GaussianBlur(2))
 
 
+_INSTITUCIONES = [
+    (r"\bBanco\s+R[ií]o\b", "the bank"), (r"\bPolic[ií]a\s+(Federal|Bonaerense)(\s+Argentina)?\b", "the police"),
+    (r"\bGendarmer[ií]a(\s+Nacional)?\b", "gendarmerie"), (r"\bGrupo\s+Halc[oó]n\b", "police special forces"),
+    (r"\bPolic[ií]a\b", "police"), (r"\bJoyer[ií]a\b", "jewelry store"),
+]
+
+
+def sin_rotulos(prompt: str) -> str:
+    """Saca del prompt todo lo que el modelo convertiría en un cartel escrito: nombres de instituciones, textos
+    entre comillas, palabras en MAYÚSCULAS y pedidos de letreros. Es el último paso antes del modelo: vale para
+    toda imagen, venga de donde venga el prompt."""
+    p = re.sub(r"[\"“”«»][^\"“”«»]{1,60}[\"“”«»]", "", prompt)
+    p = re.sub(r"(?<=\s)'[^']{1,40}'", "", p)
+    p = re.sub(r"(?i)\b(signs?|banners?|plaques?|posters?|placards?)\s+(reading|that reads?|saying|says)\s+[^,.;]*",
+               r"\1", p)
+    p = re.sub(r"(?i)\b(with|showing|bearing|reading|that reads|labeled|labelled|marked)\s+(the\s+)?"
+               r"(words?|text|letters|lettering|sign|logo)\b[^,.;]*", "", p)
+    p = re.sub(r"(?i)\b(lettering|inscription|signage)\b", "plain surfaces", p)
+    for a, b in _INSTITUCIONES:
+        p = re.sub(a, b, p, flags=re.I)
+    p = re.sub(r"\b[A-ZÁÉÍÓÚÑ]{3,}\b", "", p)  # palabras en mayúsculas: el modelo las escribe tal cual
+    p = re.sub(r"\s{2,}", " ", p).strip(" ,.")
+    return p + ". Every sign, wall, paper and vehicle is blank, with no letters or numbers."
+
+
 def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bool = False,
               personajes: dict | None = None, refs: dict | None = None, variante: int = 0,
               grande: bool = False) -> str:
@@ -353,6 +378,7 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
                 referencias.append(ref)
                 prompt = (f"The building/place must look exactly like the real one in the reference photo "
                           f"(same facade, colors and shape; its sign panels blank, without readable letters): {lugar.replace('_', ' ')}. ") + prompt
+        prompt = sin_rotulos(prompt)
         credito = destino + ".credito"
         archivo = escena["imagen"].get("commons")
         if archivo:  # imagen real de archivo pedida a propósito
