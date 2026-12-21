@@ -581,7 +581,8 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
     with open(imagen_jpg, "rb") as f:
         datos = f.read()
     epoca = escena.get("epoca")
-    sistema = ("You are a strict photo editor for a historical documentary"
+    tipo_imagen = "illustration (painted on purpose)" if escena.get("ilustracion") else "photo"
+    sistema = (f"You are a strict {tipo_imagen} editor for a historical documentary"
                + (f" set in {epoca}: clothing, hats, hair, tools, ships and buildings must fit that year (no costumes "
                   f"from other centuries, nothing modern)" if epoca else "") + ". Return JSON only.")
     n = _personas(escena)
@@ -613,8 +614,8 @@ def ojo(imagen_jpg: str, escena: dict) -> dict:
               "Hands: if any visible hand has missing, extra or fused fingers or looks deformed, ok=false; a close-up "
               "centered on hands is also ok=false. Writing in English (for example POLICE on a car or uniform) is "
               "ok=false: this story happens in a Spanish-speaking country. "
-              "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, modern objects "
-              "or clothing, wrong era, gore, blood, wounds, dead bodies, weapons pointed at people, and above all whether it shows what the narrator is saying (for example, "
+              "Check this image for: deformed hands or faces, extra limbs, visible text or watermarks, "
+              + ("" if escena.get("ilustracion") else "modern objects or clothing, wrong era, ") + "gore, blood, wounds, dead bodies, weapons pointed at people, and above all whether it shows what the narrator is saying (for example, "
               "if he talks about exhausted starving castaways, clean well-dressed men are wrong). "
               "Return {\"ok\": true/false, \"puntaje\": 1-10, \"problemas\": [\"...\"]}. "
               "ok=false for problems a viewer would notice or when the image does not match the narration.")
