@@ -328,7 +328,8 @@ def reemplazo(texto: str, semilla: int) -> Image.Image:
 
 
 _INSTITUCIONES = [
-    (r"\bBanco\s+R[ií]o\b", "the bank"), (r"\bPolic[ií]a\s+(Federal|Bonaerense)(\s+Argentina)?\b", "the police"),
+    (r"\b(the\s+)?(real\s+)?Banco\s+R[ií]o(\s+branch)?\b", "a modern corner office building"),
+    (r"\bPolic[ií]a\s+(Federal|Bonaerense)(\s+Argentina)?\b", "the police"),
     (r"\bGendarmer[ií]a(\s+Nacional)?\b", "gendarmerie"), (r"\bGrupo\s+Halc[oó]n\b", "police special forces"),
     (r"\bPolic[ií]a\b", "police"), (r"\bJoyer[ií]a\b", "jewelry store"),
 ]

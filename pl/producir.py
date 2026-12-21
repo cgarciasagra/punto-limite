@@ -331,6 +331,8 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
                         shutil.copyfile(buena, img_k)
                         controles[e_k["id"]] = dict(controles[e_k["id"]], reemplazada=True)
                         print(f"  {e_k['id']}: no pasó el control; se usa otra imagen buena de la escena", flush=True)
+                if p_k.get("texto") and not etapas.cartel_valido(p_k["texto"], frase):
+                    p_k = dict(p_k, texto=None)
                 if p_k.get("texto"):  # el texto lo escribe el sistema, bien escrito, sobre la toma
                     carteles.append({"tipo": "cartel", "texto": p_k["texto"].upper(), "t": t_voz + t_rel - 0.1,
                                      "hasta": None, "k": len(tomas)})
