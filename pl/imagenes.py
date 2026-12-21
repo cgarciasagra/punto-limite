@@ -355,7 +355,7 @@ def sin_rotulos(prompt: str) -> str:
                r"weapons? pointed at people|wounds?|injur(y|ies))\b[^,.;]*[,;]?", "", p)
     p = re.sub(r"(?i)\b(gore|blood|corpses?|dead bodies)\b", "", p)
     p = re.sub(r"\s{2,}", " ", p).strip(" ,.")
-    return p + ". Every sign, wall, paper and vehicle is blank, with no letters or numbers."
+    return p + ". Plain unmarked surfaces."
 
 
 def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bool = False,

@@ -15,7 +15,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import yaml
 
-from . import audio, capas, etapas, ia, imagenes, lectura, profundidad, publicacion, voz
+from . import audio, capas, cuadros, etapas, ia, imagenes, lectura, montaje, profundidad, publicacion, voz
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ESCENA_HTML = os.path.join(RAIZ, "pl", "render", "escena.html")
@@ -60,6 +60,41 @@ def _control_caras(img: str, e: dict, personajes: dict, refs: dict) -> str | Non
     except Exception as ex:  # noqa: BLE001
         print(f"  caras: no pude revisar {os.path.basename(img)} ({ex})")
         return None
+
+
+def _imagen_documental(toma: dict, ep: dict, destino: str, id_k: str, semilla: int, sin_red: bool,
+                       usar_ia: bool, controles: dict) -> bool:
+    """Toma generada (OBJETO_ENTORNO o SILUETA): un pedido corto y positivo, control visual + lector de letras,
+    un segundo intento con el motivo del rechazo. Devuelve False si no pasó: el que llama pone el cuadro."""
+    import shutil
+    prompt = montaje.prompt_final(toma, ep)
+    nota = {}
+    for intento in range(2):
+        esc = {"id": id_k, "voz": toma["frase"], "personajes": [], "imagen": {"prompt": prompt},
+               "chequeo": montaje.chequeo(toma), "debe_verse": toma.get("debe_verse") or []}
+        alt = destino if intento == 0 else destino.replace(".jpg", "_v1.jpg")
+        origen = imagenes.conseguir(esc, "", alt, semilla=semilla + intento * 1000, sin_red=sin_red)
+        if origen in ("reemplazo", "pexels", "commons"):
+            nota = {"ok": False, "problemas": ["el generador no devolvió imagen"]}
+            continue
+        if not usar_ia or sin_red:
+            nota = {"ok": True}
+        else:
+            nota = etapas.ojo(alt, dict(esc, contexto=etapas.contexto_visual(toma["frase"], ep)))
+            leidas = lectura.palabras_visibles(alt)
+            if leidas:
+                nota = dict(nota, ok=False, problemas=[f"letras visibles (OCR): {' '.join(leidas[:4])}"]
+                            + list(nota.get("problemas") or []))
+        if nota.get("ok") is not False:
+            if alt != destino:
+                shutil.copyfile(alt, destino)
+                shutil.copyfile(alt + ".origen", destino + ".origen") if os.path.exists(alt + ".origen") else None
+            controles[id_k] = nota
+            return True
+        prompt = (montaje.prompt_final(toma, ep) + " Correction for this attempt: "
+                  + "; ".join(str(p) for p in (nota.get("problemas") or [])[:2])[:300])
+    controles[id_k] = dict(nota, ok=False)
+    return False
 
 
 def _id_de(img: str, escena_id: str) -> str:
@@ -244,9 +279,7 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     saneados = etapas.sanear_prompts(ep, dir_sal, usar_ia and not sin_red)
     for c in saneados:
         print("  prompt corregido:", c, flush=True)
-    for pid, datos in personajes.items():
-        refs[pid] = imagenes.retrato_personaje(pid, datos, estilo, dir_sal, sin_red)
-        print(f"  personaje {pid}: {'listo' if refs[pid] else 'sin retrato'}")
+    # montaje documental: no se generan caras de personas reales (sin retratos de referencia)
     for lugar, datos in (ep.get("lugares") or {}).items():  # fotos reales de lugares: referencia fija
         f = os.path.join(ep.get("_carpeta", ""), (datos or {}).get("foto", ""))
         refs[f"lugar:{lugar}"] = f if (datos or {}).get("foto") and os.path.exists(f) else None
@@ -258,101 +291,53 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
     t = 0.6
     for i, e in enumerate(ep["escenas"]):
         print(f"[{i + 1}/{len(ep['escenas'])}] {e['id']}")
-        img = os.path.join(dir_sal, f"{i:02d}_{e['id']}.jpg")
+        # ---- montaje documental (REGLAS_DE_MONTAJE.md): una toma por frase, tipo decidido antes de generar
         propia = foto_propia(ep, e["id"])
-        if propia:  # foto que mandó el dueño para esta escena: manda sobre todo lo demás
-            imagenes.ajustar_foto(propia, img)
-            open(img + ".origen", "w").write("propia")
-            origenes[e["id"]] = "propia"
-            e = dict(e, tomas=1, capas=False)  # la foto real queda sola en la escena, sin recortes
-        else:
-            origenes[e["id"]] = _imagen_con_control(e, ep, img, sin_red, usar_ia, personajes, refs, i, controles)
-        print("  imagen:", origenes[e["id"]])
-        prof = img2 = prof2 = None
-        if e.get("profundidad", True):
-            prof = profundidad.mapa(img, img.replace(".jpg", "_prof.png"))
-        if e.get("imagen2"):
-            e2 = dict(e, id=e["id"] + "_b", imagen=e["imagen2"], personajes=e.get("personajes2", e.get("personajes")))
-            img2 = os.path.join(dir_sal, f"{i:02d}_{e['id']}_b.jpg")
-            origenes[e2["id"]] = _imagen_con_control(e2, ep, img2, sin_red, usar_ia, personajes, refs, i + 500,
-                                                     controles)
-            if e.get("profundidad", True):
-                prof2 = profundidad.mapa(img2, img2.replace(".jpg", "_prof.png"))
         n = voz.narrar(e["voz"], os.path.join(dir_sal, f"{i:02d}_{e['id']}_voz"), voz=voz_nombre, sin_red=sin_red)
         ini = t
         t_voz = ini + 0.25
         fin = t_voz + n["duracion"] + 0.55
         if i == len(ep["escenas"]) - 1:
             fin += 2.2
-        # ---- tomas: una imagen cada ~5 segundos, cada una para la frase que se escucha
-        fondo = masc = None
-        if not e.get("imagen2") and e.get("capas", True):
-            fondo, masc = capas.separar(img, origenes[e["id"]], sin_red)
-        mov0 = e.get("movimiento", "zoom_in")
-        if escenas and escenas[-1]["tomas"] and escenas[-1]["tomas"][-1]["mov"] == mov0:
-            mov0 = MOVIMIENTOS[(MOVIMIENTOS.index(mov0) + 2) % len(MOVIMIENTOS)] if mov0 in MOVIMIENTOS else "zoom_in"
-        tomas = [{"ini": ini, "img": img, "prof": prof, "fondo": fondo, "mascara": masc, "mov": mov0,
-                  "frase": e["voz"], "id": e["id"]}]
-        carteles = []
-        # "tomas: 1" deja la escena con una sola imagen; las fotos de archivo reales no se subdividen
-        if e.get("tomas") != 1 and (not e["imagen"].get("commons") or isinstance(e.get("tomas"), list)):
-            segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"])
-            pedidas = e.get("tomas") if isinstance(e.get("tomas"), list) else []
-            m0 = MOVIMIENTOS.index(tomas[0]["mov"]) if tomas[0]["mov"] in MOVIMIENTOS else 0
-            plan = etapas.dirigir_escena(e, ep, [f for _, f in segmentos[1:]], dir_sal, usar_ia and not sin_red)
-            if len(segmentos) > 1:
-                print(f"  director {e['id']}: " + (f"plan de {len(plan)} tomas" if plan else
-                      "SIN PLAN (se usa el redactor de respaldo)"), flush=True)
-            for k, (t_rel, frase) in enumerate(segmentos[1:], start=1):
-                if k - 1 < len(pedidas):
-                    p_k = pedidas[k - 1]
-                elif plan:
-                    p_k = dict(plan[k - 1])
-                else:
-                    p_k = etapas.prompt_toma(e, ep, frase, k, dir_sal, usar_ia and not sin_red)
-                if isinstance(p_k, str):
-                    p_k = {"prompt": p_k}
-                # la cantidad de gente se exige en los planos generales; en detalles, solo si la frase la nombra
-                n_k = etapas.personas_en(frase) or (e.get("personas") if k % len(etapas.PLANOS) == 0 else None)
-                if "personas" in p_k:  # la toma pedida manda (0 o None: sin gente contada)
-                    n_k = p_k.get("personas")
-                pj = p_k["personajes"] if p_k.get("personajes") is not None else e.get("personajes")
-                e_k = dict(e, id=f"{e['id']}_t{k}", imagen=p_k, voz=frase, personas=n_k, personajes=pj,
-                           chequeo=e.get("chequeo") if n_k else None, pedida=k - 1 < len(pedidas))
-                img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_t{k}.jpg")
-                origenes[e_k["id"]] = _imagen_con_control(e_k, ep, img_k, sin_red, usar_ia, personajes, refs,
-                                                          i * 10 + k, controles)
-                if (controles.get(e_k["id"]) or {}).get("ok") is False:
-                    # no pasó el control ni con los reintentos: en el video va una imagen buena de esta escena
-                    buena = next((t_["img"] for t_ in reversed(tomas)
-                                  if (controles.get(_id_de(t_["img"], e["id"])) or {}).get("ok") is not False), None)
-                    if buena:
-                        import shutil
-                        shutil.copyfile(buena, img_k)
-                        controles[e_k["id"]] = dict(controles[e_k["id"]], reemplazada=True)
-                        print(f"  {e_k['id']}: no pasó el control; se usa otra imagen buena de la escena", flush=True)
-                if p_k.get("texto") and not etapas.cartel_valido(p_k["texto"], frase):
-                    p_k = dict(p_k, texto=None)
-                if p_k.get("texto"):  # el texto lo escribe el sistema, bien escrito, sobre la toma
-                    carteles.append({"tipo": "cartel", "texto": p_k["texto"].upper(), "t": t_voz + t_rel - 0.1,
-                                     "hasta": None, "k": len(tomas)})
-                prof_k = profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png")) if e.get("profundidad", True) else None
-                f_k, m_k = (capas.separar(img_k, origenes[e_k["id"]], sin_red) if e.get("capas", True)
-                            else (None, None))
-                tomas.append({"ini": t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k, "fondo": f_k,
-                              "mascara": m_k, "mov": MOVIMIENTOS[(m0 + k) % len(MOVIMIENTOS)],
-                              "frase": frase, "id": e_k["id"], "texto": p_k.get("texto")})
-                if tomas[0]["frase"] == e["voz"]:
-                    tomas[0]["frase"] = segmentos[0][1]
-        if (controles.get(e["id"]) or {}).get("ok") is False and len(tomas) > 1:
-            buena = next((t_ for t_ in tomas[1:] if (controles.get(t_["id"]) or {}).get("ok") is not False
-                          and not (controles.get(t_["id"]) or {}).get("reemplazada")), None)
-            if buena:
-                for c_ in ("img", "prof", "fondo", "mascara"):
-                    tomas[0][c_] = buena[c_]
-                img, prof, fondo, masc = buena["img"], buena["prof"], buena["fondo"], buena["mascara"]
-                controles[e["id"]] = dict(controles[e["id"]], reemplazada=True)
-                print(f"  {e['id']}: la principal no pasó el control; abre con {buena['id']}", flush=True)
+        objetivo = 4.0 if ini < 45 else 6.0  # gancho con cortes rápidos; después, ~6 s por toma
+        segmentos = cortes_de_tomas(e["voz"], n["palabras"], n["duracion"], objetivo)
+        plan = montaje.planificar_escena(e, ep, [f for _, f in segmentos], dir_sal, usar_ia and not sin_red,
+                                         bool(propia))
+        print("  montaje: " + " · ".join(p_["tipo"] for p_ in plan), flush=True)
+        tomas, carteles = [], []
+        img2 = prof2 = fondo = masc = None
+        for k, ((t_rel, frase), toma) in enumerate(zip(segmentos, plan)):
+            id_k = e["id"] if k == 0 else f"{e['id']}_t{k}"
+            img_k = os.path.join(dir_sal, f"{i:02d}_{e['id']}_s{k}.jpg")
+            plano = toma["tipo"]
+            if plano == "ARCHIVO":
+                imagenes.ajustar_foto(propia, img_k)
+                origenes[id_k] = "propia"
+            elif plano in ("OBJETO_ENTORNO", "SILUETA") and _imagen_documental(toma, ep, img_k, id_k, i * 10 + k,
+                                                                             sin_red, usar_ia, controles):
+                origenes[id_k] = open(img_k + ".origen").read().strip() if os.path.exists(img_k + ".origen") else "ia"
+            else:
+                if plano != "MAPA_DATO":  # la imagen no pasó el control: va su cuadro de respaldo
+                    controles[id_k] = dict(controles.get(id_k) or {}, reemplazada=True)
+                    print(f"  {id_k}: no pasó el control; va su cuadro de datos", flush=True)
+                    plano = "MAPA_DATO"
+                cuadros.dibujar(toma["cuadro"] if toma["tipo"] == "MAPA_DATO" else toma["seguro"], img_k,
+                                dir_sal, sin_red)
+                origenes[id_k] = "cuadro"
+            prof_k = (profundidad.mapa(img_k, img_k.replace(".jpg", "_prof.png"))
+                      if plano != "MAPA_DATO" and e.get("profundidad", True) else None)
+            previo = tomas[-1]["mov"] if tomas else (escenas[-1]["tomas"][-1]["mov"] if escenas else None)
+            mov = MOVIMIENTOS[(i + k) % len(MOVIMIENTOS)]
+            if mov == previo:
+                mov = MOVIMIENTOS[(MOVIMIENTOS.index(mov) + 1) % len(MOVIMIENTOS)]
+            tomas.append({"ini": ini if k == 0 else t_voz + t_rel - 0.25, "img": img_k, "prof": prof_k,
+                          "fondo": None, "mascara": None, "mov": mov, "frase": frase, "id": id_k,
+                          "texto": toma.get("texto"), "tipo": plano})
+            if toma.get("texto"):  # apodos o nombres de carteles: los escribe el sistema, bien escritos
+                carteles.append({"tipo": "cartel", "texto": toma["texto"].upper(), "t": t_voz + t_rel - 0.1,
+                                 "hasta": None, "k": len(tomas) - 1})
+        img, prof = tomas[0]["img"], tomas[0]["prof"]
+        origenes[e["id"]] = origenes.get(e["id"], "cuadro")
         for a_, b_ in zip(tomas, tomas[1:] + [{"ini": fin}]):
             a_["fin"] = b_["ini"]
         for c in carteles:  # cada cartel dura lo que su toma
@@ -378,6 +363,10 @@ def armar_linea_de_tiempo(ep: dict, dir_sal: str, sin_red: bool, voz_nombre: str
             if a["tipo"] == "contador" and a["de"] != a["a"]:
                 pasos = abs(a["de"] - a["a"])
                 tics += [a["t"] + 0.35 + 1.3 * k / pasos for k in range(1, pasos + 1)]
+            # sobre un cuadro de datos no va otro texto encima (el cuadro ya lo dice)
+            en = next((tm for tm in tomas if tm["ini"] <= a.get("t", 0) < tm.get("fin", 1e9)), None)
+            if en and en.get("tipo") == "MAPA_DATO" and a["tipo"] not in ("marca", "titulo"):
+                continue
             ags.append(a)
 
         # la escena no se corta hasta que termine de animarse su último agregado
@@ -548,7 +537,7 @@ def guion_grafico(tl: dict, dir_sal: str, por_hoja: int = 24) -> None:
             color = (230, 160, 40) if c.get("reemplazada") else (220, 60, 50) if c.get("ok") is False else None
             if color:
                 d.rectangle([x - 3, y - 3, x + W + 2, y + H + 2], outline=color, width=4)
-            d.text((x, y + H + 4), f"{t.get('id', '')}" + (f"  ·  cartel: {t['texto']}" if t.get("texto") else ""),
+            d.text((x, y + H + 4), f"{t.get('id', '')}  ·  {t.get('tipo', '')}" + (f"  ·  cartel: {t['texto']}" if t.get("texto") else ""),
                    font=f_id, fill=(235, 225, 205))
             frase, lineas = (t.get("frase") or "").split(), [""]
             for w in frase:
@@ -578,14 +567,19 @@ def control_final(tl: dict, wav: str, dir_sal: str) -> None:
             lineas.append(f"- ✅ Voz: las {s['escenas_con_voz']} escenas tienen narración")
         lineas.append(("- ✅ " if s["musica"] else "- ❌ ") + ("Música presente" if s["musica"] else "Sin música"))
         if s.get("fondo_bajo_voz_db") is not None:
-            ok = 9 <= s["fondo_bajo_voz_db"] <= 22
-            lineas.append(f"- {'✅' if ok else '⚠️'} Fondo {s['fondo_bajo_voz_db']} dB bajo la voz (meta 9 a 22)")
+            ok = 14 <= s["fondo_bajo_voz_db"] <= 20
+            lineas.append(f"- {'✅' if ok else '⚠️'} Fondo {s['fondo_bajo_voz_db']} dB bajo la voz (meta 14 a 20)")
     malas = {k: v for k, v in (tl.get("_controles") or {}).items() if v.get("ok") is False}
     total = len(tl.get("_controles") or {})
     if total:
         lineas.append(f"- {'✅' if not malas else '⚠️'} Imágenes: {total - len(malas)} de {total} pasaron el control visual")
         for k, v in list(malas.items())[:8]:
             lineas.append(f"  - `{k}`: {'; '.join((v.get('problemas') or [])[:2])}")
+    tipos = [tm.get("tipo") for e in tl.get("escenas", []) for tm in e.get("tomas", []) if tm.get("tipo")]
+    if tipos:
+        datos = sum(x in ("MAPA_DATO", "ARCHIVO") for x in tipos) / len(tipos)
+        lineas.append(f"- {'✅' if datos >= .6 else '⚠️'} Montaje: {round(datos * 100)}% archivo y datos (meta 60-70 %), "
+                      f"{sum(x == 'OBJETO_ENTORNO' for x in tipos)} entornos, {sum(x == 'SILUETA' for x in tipos)} siluetas")
     if tl.get("_saneados"):
         lineas.append(f"- 🔧 Prompts corregidos solos antes de generar: {len(tl['_saneados'])}")
     with open(os.path.join(dir_sal, "control_final.md"), "w", encoding="utf-8") as f:
