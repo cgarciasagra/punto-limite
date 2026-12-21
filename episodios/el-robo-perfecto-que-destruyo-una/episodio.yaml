@@ -56,11 +56,6 @@ notas: Se incorporó la versión testimonial de Vitette Sellanes contrastada exp
 lugares:
   sucursal_banco_rio:
     foto: fotos/lugar_sucursal_banco_rio.jpg
-rehacer:
-- g_asalto
-- g_araujo_radio
-- g_captura_araujo
-- g_araujo_entrega
 escenas:
 - id: g_cerco
   lugares:
@@ -1018,4 +1013,4 @@ glosario_visual:
   cordillera de san juan: 'arid Andes mountains of San Juan province, dry rocks and dust, far inland: no sea, lake or water
     anywhere'
   san juan: arid inland Andes mountains, no sea or water anywhere
-rehacer_vez: 6
+lugar: Acassuso, San Isidro, provincia de Buenos Aires, Argentina

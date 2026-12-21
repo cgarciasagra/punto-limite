@@ -252,7 +252,7 @@ def _control_mezcla(salida: str, voz, mus, fondos, habla, tramos_voz) -> None:
          "voz_db": round(_db(voz[habla]), 1) if habla is not None else None,
          "fondo_bajo_voz_db": round(_db(voz[habla]) - _db(fondo[habla]), 1) if habla is not None else None,
          "musica": bool(np.abs(mus).max() > 0)}
-    r["ok"] = not mudas and r["musica"] and (r["fondo_bajo_voz_db"] is None or 9 <= r["fondo_bajo_voz_db"] <= 22)
+    r["ok"] = not mudas and r["musica"] and (r["fondo_bajo_voz_db"] is None or 14 <= r["fondo_bajo_voz_db"] <= 20)
     with open(salida + ".control.json", "w") as f:
         json.dump(r, f, ensure_ascii=False)
     print("  control de sonido:", r, flush=True)
@@ -320,7 +320,7 @@ def mezclar(duracion: float, voces: list, ambientes: list, golpes: list, roces: 
     if habla.any():
         rms_voz = np.sqrt(np.mean(voz[habla] ** 2))
         rms_fondo = max(np.sqrt(np.mean(f[habla] ** 2)) for f in fondos)
-        tope = rms_voz * 10 ** (-13 / 20)
+        tope = rms_voz * 10 ** (-14 / 20)
         piso = rms_voz * 10 ** (-20 / 20)  # y nunca tan bajo que la música desaparezca
         if rms_fondo > tope:
             fondos = [f * (tope / rms_fondo) for f in fondos]

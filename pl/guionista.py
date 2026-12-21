@@ -121,7 +121,7 @@ FORMATO = """FORMATO DE SALIDA (JSON):
 {
  "titulo": "...", "titulo_b": "título alternativo para prueba A/B",
  "miniatura": "concepto: qué se ve, máx. 3 palabras de texto, colores",
- "estilo_imagen": "cinematic still from a historical documentary film, <época y lugar>, muted desaturated colors, 35mm film grain, dramatic natural light, photorealistic, no watermark, no gore, any visible writing in Spanish",
+ "estilo_imagen": "cinematic still from a historical documentary film, <época y lugar>, muted desaturated colors, 35mm film grain, soft dramatic light, dark editorial oil painting, muted desaturated palette, plain unmarked surfaces",
  "personajes": {"id_corto": {"descripcion": "aspecto físico fijo en inglés: edad, cara, pelo, barba y UNA ropa fija",
                              "nombres": "cómo se lo nombra en la narración, separado por comas (Vitette, el uruguayo)"}},
  "fuentes": ["fuente legible 1", "..."], "fuentes_url": ["https://..."],
