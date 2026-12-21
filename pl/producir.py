@@ -86,7 +86,7 @@ def _imagen_documental(toma: dict, ep: dict, destino: str, id_k: str, semilla: i
         if seguro:
             prompt = montaje.prompt_final(toma, ep, seguro=True)
         esc = {"id": id_k, "voz": toma["frase"], "personajes": [], "imagen": {"prompt": prompt},
-               "chequeo": montaje.chequeo(toma, seguro),
+               "chequeo": montaje.chequeo(toma, seguro, ep), "ilustracion": True,
                "debe_verse": [] if seguro else (toma.get("debe_verse") or [])}
         alt = destino if intento == 0 else destino.replace(".jpg", f"_v{intento}.jpg")
         _solo_si_mismo_pedido(alt, prompt)

@@ -161,9 +161,26 @@ def _validar(plan, frases, escena, foto_propia) -> list[dict]:
     return out
 
 
+# el modelo de imágenes escribe garabatos en todo papel o pantalla: esos objetos van en blanco o cerrados
+_PAPELES = [
+    (r"\bnewspaper clippings?\b|\bnewspapers?\b", "folded blank newsprint"),
+    (r"\bmug ?shots?\b", "face-down photo prints"),
+    (r"\b(?:documents?|papers|files|reports?|dossiers?|letters?|notes?)\b", "blank sheets"),
+    (r"\blicen[cs]e plates?\b", "bumper"),
+    (r"\b(?:screens?|monitors?)\b", "dark screen"),
+    (r"\bevidence markers?\b", "plain evidence cones"),
+]
+
+
+def _sin_papeles(texto: str) -> str:
+    for patron, cambio in _PAPELES:
+        texto = re.sub(patron, cambio, texto, flags=re.I)
+    return texto
+
+
 def prompt_final(toma: dict, ep: dict, seguro: bool = False) -> str:
     """Un solo pedido corto y en positivo: qué se ve + estética del episodio."""
-    base = (toma["seguro"] if seguro else toma["prompt"]).rstrip(". ")
+    base = _sin_papeles((toma["seguro"] if seguro else toma["prompt"]).rstrip(". "))
     if seguro:
         base += ", no people"
     elif toma["tipo"] == "ESCENA":
@@ -171,9 +188,16 @@ def prompt_final(toma: dict, ep: dict, seguro: bool = False) -> str:
     return f"{base}. {estilo(ep)}"
 
 
-def chequeo(toma: dict, seguro: bool = False) -> str:
-    """Lo que el control visual exige según el tipo de toma."""
+def chequeo(toma: dict, seguro: bool = False, ep: dict | None = None) -> str:
+    """Lo que el control visual exige según el tipo de toma. El estilo pintado es a propósito y la época es la de la
+    historia: el control no rechaza por eso (en la corrida del 21/12 rechazó 10 imágenes por "es un óleo")."""
+    anio = etapas._epoca(ep or {})
+    base = ("The painted illustration style is INTENTIONAL: never reject an image for being a painting, for its "
+            "texture or palette, or for not being a photograph. Judge only content. "
+            + (f"The story happens around {anio}: cars, clothes and phones of that time are correct. " if anio else
+               "Cars, clothes and phones of recent decades are correct, not anachronisms. ")
+            + "Unreadable marks or blurry blank paper are fine; only real readable letters or words are a problem. ")
     if seguro or toma["tipo"] == "OBJETO_ENTORNO":
-        return "No person in the foreground; a close portrait of a person means ok=false."
-    return ("People may appear in medium or wide shots, from behind, in profile or in shadow. A close frontal "
-            "portrait with a detailed face, or hands in the foreground, means ok=false.")
+        return base + "No person in the foreground; a close portrait of a person means ok=false."
+    return base + ("People may appear in medium or wide shots, from behind, in profile or in shadow. A close frontal "
+                   "portrait with a detailed face, or hands in the foreground, means ok=false.")
