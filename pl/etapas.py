@@ -470,6 +470,13 @@ PLANOS = ["wide establishing shot that shows the whole place and situation",
           "underlines the key fact of the sentence"]
 
 
+def cartel_valido(texto: str, frase: str) -> bool:
+    """Un cartel sobreimpreso solo si es corto (un nombre, un apodo, un letrero) y la frase nombra algo escrito."""
+    t = (texto or "").strip()
+    return bool(t) and len(t.split()) <= 3 and len(t) <= 24 and bool(re.search(
+        r"cartel|letrero|apod|grafiti|pintad|inscrip|bautiz|conocid[oa] como|llamad[oa]", frase or "", re.I))
+
+
 def dirigir_escena(escena: dict, ep: dict, frases: list[str], dir_sal: str, usar_ia: bool) -> list[dict] | None:
     """El director planifica TODAS las tomas de una escena de una vez, con el mejor modelo: para cada frase decide
     qué se ve (lo que la frase nombra, en concreto), quién aparece (de la lista del elenco, o nadie), cuántas
@@ -524,10 +531,8 @@ def dirigir_escena(escena: dict, ep: dict, frases: list[str], dir_sal: str, usar
                             "personajes": [p for p in (t.get("personajes") or []) if p in pers],
                             "personas": t.get("personas") if isinstance(t.get("personas"), int) else None,
                             "debe_verse": [x for x in (t.get("debe_verse") or []) if isinstance(x, str)][:3],
-                            "texto": t["texto"].strip() if isinstance(t.get("texto"), str) and t["texto"].strip()
-                            and len(t["texto"].split()) <= 4 and len(t["texto"]) <= 28
-                            and re.search(r"cartel|letrero|apod|nota|grafiti|pintad|inscrip|bautiz|conocid|leyenda",
-                                          frases[len(limpias)], re.I) else None})
+                            "texto": t["texto"].strip() if isinstance(t.get("texto"), str)
+                            and cartel_valido(t["texto"], frases[len(limpias)]) else None})
         _guardar(ruta, {"tomas": limpias})
         return limpias
     except (ia.SinServicio, KeyError, AttributeError, TypeError):

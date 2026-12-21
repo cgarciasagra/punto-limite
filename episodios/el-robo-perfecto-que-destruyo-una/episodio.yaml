@@ -57,43 +57,10 @@ lugares:
   sucursal_banco_rio:
     foto: fotos/lugar_sucursal_banco_rio.jpg
 rehacer:
-- g_cerco
-- g_rehenes
 - g_asalto
-- g_escape_pregunta
-- c_araujo_idea
-- c_araujo_bolster
-- c_cerebro_sombras
-- c_suman_ladrones
-- c_version_siete
-- c_canon_power
-- c_armas_juguete
-- c_pregunta_tension
-- g_teatro_banco
-- g_vitette_sileo
-- g_version_monedas
 - g_araujo_radio
-- g_rehenes_contraste
-- g_pedido_pizzas
-- g_escape_pluvial
-- g_reparto_garaje
-- g_error_ditullio
-- g_medalla_traicion
-- g_denuncia_fiscalia
-- g_captura_delatorre
-- g_detencion_bolster
 - g_captura_araujo
 - g_araujo_entrega
-- g_vitette_uruguay
-- g_enano_abogado
-- g_juicio_inicio
-- g_peritaje_armas
-- g_condenas_mayo
-- g_reduccion_casacion
-- g_vitette_extranamiento
-- g_vitette_uruguay_joyeria
-- g_victimas_impacto
-- g_cierre_cifras
 escenas:
 - id: g_cerco
   lugares:
@@ -145,8 +112,9 @@ escenas:
   pauta: Grupo táctico policial irrumpiendo a través de las puertas de vidrio en penumbra
   imagen:
     commons: Grupo Halcon policia bonaerense operativo banco rio
-    prompt: Argentine special police unit in black helmets and vests with 'POLICÍA' printed on the back, waiting in formation
-      outside the glass entrance of the real Banco Río branch, lingering smoke, low key light, archival documentary realism
+    prompt: Police special forces officers in black helmets, black balaclavas and bulletproof vests, holding long rifles,
+      storming the glass entrance of a modern suburban corner office building at dusk, smoke from a breaching charge, no civilians
+      in the frame
   personas: 4
   chequeo: 4 efectivos del Grupo Halcón con equipo táctico negro y armas largas irrumpiendo por puerta de vidrio.
   movimiento: zoom_in
@@ -795,7 +763,8 @@ escenas:
   pauta: Araujo de pie con campera oscura mirando con tranquilidad a los oficiales de seguridad
   imagen:
     prompt: Medium shot of an athletic man in a navy zip-up jacket, grey t-shirt and black cap standing calmly in front of
-      an Argentine gendarme in olive green uniform, desert mountains of San Juan behind them
+      an Argentine gendarme in olive green uniform, desert mountains of San Juan behind them, far inland in the arid Andes
+      mountains, no sea or water
   personajes:
   - araujo
   personas: 2
@@ -1037,8 +1006,8 @@ escenas:
   personajes: []
 elenco: adultos
 glosario_visual:
-  francotiradores: Argentine police snipers in dark tactical uniforms lying on nearby rooftops behind scoped rifles aimed
-    at the bank windows
+  francotiradores: police snipers on rooftops behind scoped rifles aimed at a nearby suburban bank building, which is visible
+    in the frame (inland street, no sea)
   grupo halcón: 'Grupo Halcón, the Buenos Aires province police special operations unit: black tactical uniforms, black helmets,
     black balaclavas, bulletproof vests, assault rifles; never white clothing'
   fuerzas especiales: Grupo Halcón police special operations officers in black tactical uniforms, black helmets and balaclavas
@@ -1046,4 +1015,7 @@ glosario_visual:
   banco río: 'the real Banco Río branch: modern corner building with a blue fascia; no readable signs'
   policía bonaerense: 'Buenos Aires province police in 2006: dark blue uniforms, white and blue patrol cars without readable
     lettering'
-rehacer_vez: 5
+  cordillera de san juan: 'arid Andes mountains of San Juan province, dry rocks and dust, far inland: no sea, lake or water
+    anywhere'
+  san juan: arid inland Andes mountains, no sea or water anywhere
+rehacer_vez: 6
