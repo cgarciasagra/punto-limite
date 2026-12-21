@@ -348,6 +348,11 @@ def sin_rotulos(prompt: str) -> str:
     for a, b in _INSTITUCIONES:
         p = re.sub(a, b, p, flags=re.I)
     p = re.sub(r"\b[A-ZÁÉÍÓÚÑ]{3,}\b", "", p)  # palabras en mayúsculas: el modelo las escribe tal cual
+    # las prohibiciones con palabras violentas ("no gore, no blood, no dead bodies") disparan el filtro de
+    # contenido de Cloudflare aunque digan "no": se sacan acá (el control visual ya las verifica)
+    p = re.sub(r"(?i)\b(no|without|never)\s+(gore|blood|bloodshed|dead bodies|corpses?|bodies|violence|nudity|"
+               r"weapons? pointed at people|wounds?|injur(y|ies))\b[^,.;]*[,;]?", "", p)
+    p = re.sub(r"(?i)\b(gore|blood|corpses?|dead bodies)\b", "", p)
     p = re.sub(r"\s{2,}", " ", p).strip(" ,.")
     return p + ". Every sign, wall, paper and vehicle is blank, with no letters or numbers."
 
@@ -386,6 +391,13 @@ def conseguir(escena: dict, estilo: str, destino: str, semilla: int, sin_red: bo
         if img is None and escena["imagen"].get("prompt"):
             img, origen = cloudflare(prompt, semilla_fija(escena["id"] + escena["imagen"]["prompt"] + str(variante or "")),
                                      referencias, grande=grande)
+            if img is None and not grande:
+                # el filtro de contenido rechazó la combinación: se prueba una versión mínima y tranquila de la
+                # misma imagen (primera oración del pedido, sin personajes de referencia)
+                base = re.split(r"(?<=[.;])\s", escena["imagen"]["prompt"].strip())[0]
+                seguro = sin_rotulos(f"Calm documentary photograph: {base}, {estilo}")
+                print("  reintento con un pedido mínimo (el filtro rechazó el anterior)", flush=True)
+                img, origen = cloudflare(seguro, semilla_fija(escena["id"] + "seguro"), None)
             if grande and img is None:
                 return "reemplazo"  # el grande falló: se queda la versión del chico
         if img is None:
