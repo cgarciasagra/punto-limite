@@ -1,0 +1,108 @@
+TÍTULO: 7 Años Aislados en una Isla: La Guerra Que Nunca Supieron Que Terminó
+ALTERNATIVA: El Naufragio de Anatahan: 7 Años Creyendo Que la Guerra Continuaba
+
+Corregí el texto que quieras debajo de cada marca [entre corchetes]. No borres las marcas:
+así el sistema sabe qué imagen y qué dato en pantalla va con cada parte.
+Para devolverlo, respondé el mail con:  guion:  y pegá todo este texto.
+
+
+===== EL IMPERIO FANTASMA =====
+
+[g_costa_naufragio]
+En junio de mil novecientos cuarenta y cuatro, treinta y un náufragos japoneses llegaron a las costas rocosas de Anatahan tras el bombardeo de sus barcos.
+
+[g_jungla_aislamiento]
+Durante siete años, quedaron atrapados en treinta y tres kilómetros cuadrados de jungla hostil, convencidos de que la Segunda Guerra Mundial todavía continuaba.
+
+[g_recursos_b29]
+Descartaron decenas de panfletos estadounidenses considerándolos engaños del enemigo. Para sobrevivir, cazaron murciélagos gigantes y forjaron cuchillos con el fuselaje de un bombardero estrellado.
+
+[g_conflicto_armas]
+Pero la aparición de dos armas de fuego desató una carnicería que dejó once muertos. ¿Cómo lograron resistir siete años matándose entre sí por una guerra que ya no existía?
+
+
+===== VARADOS EN EL MAR DEL SUR =====
+
+[c_naufragio_marianas]
+En junio de mil novecientos cuarenta y cuatro, la aviación naval de los Estados Unidos despedazó tres cargueros militarizados japoneses que navegaban rumbo a Saipán: el Kaiho Maru, el Hyosuke Maru y el Akebono Maru. Entre hierros retorcidos y columnas de humo negro, treinta y un hombres lograron ganar a nado la costa rocosa de Anatahan.
+
+[c_llegada_tanaka_kazuko]
+Uno de los náufragos era el soldado raso Hideyoshi Tanaka, quien llegó a la rompiente con graves heridas de metralla. En la playa descubrieron que la isla albergaba una pequeña plantación de cocos casi en desuso, habitada únicamente por el capataz civil y una joven campesina de Okinawa de veinticuatro años llamada Kazuko Higa.
+
+[c_mapa_distancia_saipan]
+Apenas cuatro semanas después, en julio de mil novecientos cuarenta y cuatro, las fuerzas aliadas tomaron Saipán, ubicada a apenas ciento treinta kilómetros en línea recta sobre el océano. Las líneas de suministro y las comunicaciones con el archipiélago nipón quedaron cercenadas por completo, sepultando a la isla en un silencio impenetrable.
+
+[c_capitulacion_evacuacion_nati]
+La hecatombe se profundizó al año siguiente. En agosto de mil novecientos cuarenta y cinco, Japón firmó la capitulación incondicional que puso fin a la Segunda Guerra Mundial. Poco después, patrulleros aliados anclaron frente a la costa para evacuar a los cuarenta y cinco habitantes nativos chamorros, despojando a Anatahan de todo nexo con la civilización.
+
+[c_megafonos_codigo_senjinkun]
+A través de potentes megáfonos navales, los oficiales estadounidenses conminaron a los japoneses a abordar los lanchones de rescate. La respuesta fue un silencio hermético. El código de disciplina militar imperial, el Senjinkun, dictaba con implacable severidad jamás aceptar la captura viva, imponiendo la muerte antes que la supuesta ignominia de entregarse al enemigo.
+
+[c_huida_caldera_selva]
+Convencidos de que las promesas de paz eran ardides para capturarlos y ejecutarlos, los soldados y tripulantes huyeron hacia la espesura de la caldera volcánica. Pero el aislamiento absoluto pronto los enfrentaría a un enemigo más implacable que cualquier flota enemiga.
+
+
+===== LOS RESTOS DEL B-29 =====
+
+[g_supervivencia_herramientas]
+Para no morir de inanición en aquel terreno pedregoso y hostil, los náufragos organizaron partidas diarias de recolección y rastreo. En las laderas de la caldera volcánica atrapaban lagartos de roca, recogían cocos silvestres y cazaban murciélagos frugívoros de gran envergadura para obtener proteínas indispensables. Con el calzado militar completamente desintegrado por la piedra volcánica cortante, trenzaron sandalias tradicionales zoris con fibras vegetales secas y fabricaron sombreros protectores con cortezas duras de coco.
+
+[g_impacto_b29]
+A finales de mil novecientos cuarenta y cinco, el rugido ensordecedor de cuatro motores pesados rompió la monotonía del aislamiento. Un bombardero estadounidense B-29 perdió sustentación durante una tormenta y se estrelló contra las estribaciones rocosas de la caldera. El fuselaje quedó convertido en un botín providencial. Los japoneses desmantelaron la estructura con paciencia: transformaron planchas de metal en cacerolas, telas de paracaídas en camisas y fragmentos de duraluminio limado contra la piedra en cuchillos de caza.
+
+[g_pistolas_cabina]
+Sin embargo, al remover los hierros calcinados de la cabina, dos de los náufragos desenterraron un hallazgo imprevisto: dos pistolas automáticas calibre cuarenta y cinco, junto a cajas metálicas con decenas de proyectiles intactos. Los náufragos tomaron entonces una determinación desconcertante. No utilizaron los elementos técnicos del avión enemigo para fabricar señales costeras o intentar una fuga marítima, sino que decidieron empuñar las armas para ejercer un control feroz sobre sus propios camaradas.
+
+[g_quiebre_poder_kazuko]
+La posesión de aquellas dos pistolas automáticas pulverizó en un instante la precaria jerarquía militar del grupo. Ni los rangos imperiales ni la disciplina del mando importaban ya frente al poder destructivo del cañón. Los dos hombres armados impusieron un régimen de vigilancia y sometimiento, monopolizando los mejores víveres y forzando la custodia personal de Kazuko Higa bajo constante amenaza de muerte. ¿Cuánto tiempo podía sostenerse una sociedad armada en una roca volcánica antes de que comenzaran las ejecuciones?
+
+
+===== CAZA EN LA NIEBLA =====
+
+[g_muertes]
+Entre mil novecientos cuarenta y siete y mil novecientos cincuenta, el aislamiento derivó en una sangrienta purga interna. Once de los náufragos murieron en circunstancias siniestras: caídas desde acantilados escarpados, envenenamientos jamás esclarecidos e inexplicables heridas de bala que se cobraban vidas en la espesura.
+
+[g_fuga]
+Convencidos de que la presencia femenina era la raíz del exterminio mutuo, los hombres sellaron un pacto secreto para asesinar a Kazuko Higa. Advertida a tiempo, la joven escapó en la oscuridad y se internó en la intrincada selva de la costa norte.
+
+[g_rescate]
+Durante semanas sobrevivió oculta entre las rocas. Hasta que una mañana de junio de mil novecientos cincuenta, divisó la silueta de un buque estadounidense. Sin vacilar, corrió a los arrecifes agitando desesperadamente una tela blanca hasta lograr ser rescatada por un bote.
+
+[g_interrogatorio]
+Trasladada a Saipán, fue recibida en el muelle civil por Elouise Johnson y conducida de inmediato ante el comandante naval James Johnson. En el interrogatorio, Kazuko reveló una información crucial: los nombres exactos, rangos navales y domicilios familiares de cada militar atrincherado.
+
+[g_decision]
+El alto mando naval estadounidense contemplaba bombardear Anatahan o desembarcar un contingente armado para liquidar la resistencia. Pero el comandante Johnson tomó una determinación radical: frenó la ofensiva militar para evitar una masacre innecesaria y viajó en persona a Tokio.
+
+[g_cartas]
+Con paciencia diplomática, Johnson localizó a los padres, esposas e hijos de los sobrevivientes. Consiguió más de doscientas cartas manuscritas rogándoles que volvieran vivos a sus hogares, acompañadas de periódicos frescos y fotografías familiares recientes que documentaban un Japón en paz.
+
+[g_bombardeo_papel]
+En junio de mil novecientos cincuenta y uno, aviones militares estadounidenses sobrevolaron la caldera volcánica de Anatahan y arrojaron una llovizna de papel sobre la espesura verde. Cientos de mensajes descendieron arrastrados por las corrientes térmicas hasta caer sobre los campamentos.
+
+[g_inoue]
+El marinero Junji Inoue rompió la orden de confinamiento y descendió con sigilo hacia la costa rocosa para inspeccionar el material. Sobre el oleaje manso, un guardacostas mantenía sus motores diésel al ralentí mientras el soldado recogía las cartas esparcidas en la orilla.
+
+[g_pregunta]
+Al subir a bordo del buque para examinar los documentos, la caligrafía de sus propios parientes disipó cualquier sospecha de falsificación. La verdad caía con un peso abrumador: ¿aceptarían aquellos hombres que el sacrificio de siete años había sido por una guerra inexistente?
+
+
+===== EL REGRESO A UN PAÍS EXTRAÑO =====
+
+[e_cierre_01]
+El treinta de junio de mil novecientos cincuenta y uno, diecinueve hombres marcharon en fila sobre la playa de Anatahan vistiendo harapos de paracaídas y se entregaron formalmente a la marina.
+
+[e_cierre_02]
+Para evitar venganzas durante el traslado aéreo a Tokio, el comandante James Johnson diseñó un esquema riguroso de asientos separados entre los náufragos enemistados.
+
+[e_cierre_03]
+Al pisar suelo japonés, hallaron ciudades reconstruidas y una ocupación militar ajena. Sus familias habían tramitado actas de defunción y la mayoría de sus esposas ya se habían vuelto a casar.
+
+[e_cierre_04]
+En Tokio, los periódicos sensacionalistas convirtieron a Kazuko Higa en blanco de escarnio bajo el apodo de la Reina de Anatahan, explotando su drama en revistas y piezas teatrales.
+
+[e_cierre_05]
+Buscando refugio, Kazuko se trasladó a Okinawa para ganarse la vida como vendedora ambulante. Falleció en el anonimato a los cincuenta y un años, en marzo de mil novecientos setenta y cuatro.
+
+[e_cierre_06]
+De las treinta y tres personas atrapadas en mil novecientos cuarenta y cuatro, solo veinte regresaron con vida. Décadas antes del hallazgo de rezagados célebres como Shōichi Yokoi o Hirō Onoda, este grupo decidió callar. Hideyoshi Tanaka murió a los noventa y cuatro años guardando silencio absoluto sobre los secretos enterrados en la caldera.

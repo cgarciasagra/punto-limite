@@ -1,0 +1,839 @@
+# Generado por Punto Límite (Etapas 2-4). Se puede editar a mano antes de aprobar.
+titulo: '7 Años Aislados en una Isla: La Guerra Que Nunca Supieron Que Terminó'
+titulo_b: 'El Naufragio de Anatahan: 7 Años Creyendo Que la Guerra Continuaba'
+miniatura: 'Plano medio cinematográfico en la costa rocosa de Anatahan en 1951: un marinero japonés demacrado con
+  ropa confeccionada con tela blanca de paracaídas sostiene una carta familiar arrugada mientras al fondo se divisa
+  la silueta de un guardacostas estadounidense.'
+estilo_imagen: Fotografía histórica de época y recreaciones realistas en película de grano fino de 35mm, tonos desaturados,
+  iluminación natural de selva tropical y luz dura de mediodía en el Pacífico.
+personajes:
+  kazuko_higa:
+    descripcion: 24-year-old Okinawan woman, lean frame, weathered sun-darkened skin, tied-back black hair, wearing
+      rough handmade tropical clothing fashioned from plant fibers and weathered parachute silk
+  james_johnson:
+    descripcion: 40-year-old American naval officer, clean-shaven, short brown military haircut, stern determined
+      face, wearing a crisp khaki US Navy officer tropical uniform with rank insignia
+  hideyoshi_tanaka:
+    descripcion: 35-year-old Japanese soldier, lean muscular build, severe facial bone structure, short unkempt
+      black hair, wearing torn remnants of an Imperial Army green undershirt and woven zori sandals
+fuentes:
+- Kaoru Ohno, Cage on the Sea (Bento Books, 2016) / Entrevista con el autor e investigación documental del expediente
+  James B. Johnson
+- 'Michiro Maruyama, Anatahan: Island of the Unfortunates (1951 / 1954)'
+- 'Trust Territory of the Pacific Archives, Archivo Reel 1993: ''Anatahan Survivors - Kazuko Higa and rescue party,
+  June 1950 / Surrender June 1951'''
+- 'Daily Shincho (edición histórica 2024 / 2026): Testimonios de Hideyoshi Tanaka y registro civil de repatriación
+  de Anatahan'
+- 'United States Geological Survey & Global Volcanism Program: Registros geográficos y orográficos de la Isla Anatahan,
+  Islas Marianas del Norte'
+publicacion:
+  gancho: Treinta náufragos japoneses llegaron a una isla volcánica en 1944. Siete años después de terminada la
+    Segunda Guerra Mundial, seguían atrincherados en la jungla defendiendo un conflicto fantasma.
+  hashtags:
+  - '#Historia'
+  - '#SegundaGuerraMundial'
+  - '#Supervivencia'
+  - '#MisteriosDeLaHistoria'
+  - '#Documental'
+  etiquetas:
+  - isla anatahan
+  - soldados japoneses segunda guerra mundial
+  - supervivencia extrema
+  - kazuko higa
+  - shoichi yokoi
+  - hiroo onoda
+  - anatahan survivors
+  - historia militar japon
+  - islas marianas
+notas: Mantener sobriedad absoluta en las tensiones y muertes internas ocurridas entre 1946 y 1950. Registrar los
+  hechos de acuerdo con los testimonios judiciales y crónicas históricas de Michio Maruyama y Hideyoshi Tanaka sin
+  caer en el morbo sensacionalista de los tabloides de posguerra.
+escenas:
+- id: g_costa_naufragio
+  capitulo: El Imperio Fantasma
+  voz: En junio de mil novecientos cuarenta y cuatro, treinta y un náufragos japoneses llegaron a las costas rocosas
+    de Anatahan tras el bombardeo de sus barcos.
+  pauta: Plano general costero de olas rompiendo con violencia contra arrecifes negros de una isla volcánica aislada.
+  imagen:
+    commons: Anatahan island coastline aerial view
+    prompt: Cinematic wide angle shot of a rugged, volcanic tropical island coastline, sharp black basalt rocks,
+      heavy Pacific waves crashing into coral reef, ominous jungle ridgeline rising in mist, overcast dramatic sky,
+      historical 1940s atmosphere, muted colors, 35mm grain
+  personajes: []
+  personas: 0
+  chequeo: Costa volcánica rocosa de Anatahan con olas del Pacífico y selva brumosa, sin personas ni elementos modernos,
+    tono de los años 40.
+  movimiento: pan_derecha
+  atmosfera: mar
+  ambiente: oleaje
+  musica: tension
+  sonido:
+  - golpe@bombardeo
+  agregados:
+  - tipo: rotulo
+    texto: ISLA ANATAHAN · MARIANAS DEL NORTE
+    al_decir: Anatahan
+- id: g_jungla_aislamiento
+  capitulo: null
+  voz: Durante siete años, quedaron atrapados en treinta y tres kilómetros cuadrados de jungla hostil, convencidos
+    de que la Segunda Guerra Mundial todavía continuaba.
+  pauta: Plano medio general en la densa selva tropical, siluetas de soldados desnutridos patrullando entre la maleza.
+  imagen:
+    prompt: Dense, oppressive tropical jungle canopy on a volcanic mountain slope, five lean Japanese imperial castaways
+      in tattered 1940s uniforms cautiously moving through thick ferns and vines, soft dim rays of light piercing
+      through foliage, cinematic historical drama, muted earth tones
+  personajes:
+  - hideyoshi_tanaka
+  personas: 5
+  chequeo: Exactamente 5 hombres japoneses con uniformes andrajosos de la Segunda Guerra Mundial avanzando con cautela
+    en jungla volcánica densa.
+  movimiento: zoom_in
+  atmosfera: bruma
+  ambiente: viento
+  agregados:
+  - tipo: palabras
+    texto: 7 AÑOS
+    al_decir: siete
+  sonido: []
+- id: g_recursos_b29
+  capitulo: null
+  voz: Descartaron decenas de panfletos estadounidenses considerándolos engaños del enemigo. Para sobrevivir, cazaron
+    murciélagos gigantes y forjaron cuchillos con el fuselaje de un bombardero estrellado.
+  pauta: Detalle sobre el fuselaje retorcido de un avión estadounidense derribado, cubierto de musgo, junto a herramientas
+    toscas.
+  imagen:
+    prompt: Close-up detail shot of the weathered, moss-grown aluminum fuselage and sheared propeller of a crashed
+      WWII American B-29 bomber deep in a dense jungle clearing, crude handmade machete knives ground from jagged
+      aircraft metal lying on a fallen log, muted desaturated colors, 35mm photography
+  personajes: []
+  personas: 0
+  chequeo: Plano detalle de restos de fuselaje de bombardero B-29 cubierto de musgo y cuchillos artesanales de duraluminio
+    sobre un tronco caído.
+  movimiento: zoom_out
+  atmosfera: ninguna
+  ambiente: interior
+  agregados:
+  - tipo: fecha
+    texto: 1944 - 1951
+    sub: AISLAMIENTO
+    al_decir: bombardero
+  sonido: []
+- id: g_conflicto_armas
+  capitulo: null
+  voz: Pero la aparición de dos armas de fuego desató una carnicería que dejó once muertos. ¿Cómo lograron resistir
+    siete años matándose entre sí por una guerra que ya no existía?
+  pauta: Plano general de campamento improvisado en penumbra con siluetas dispersas y tensión palpable.
+  imagen:
+    prompt: Atmospheric wide shot of an improvised jungle shelter camp made of palm fronds and white parachute silk,
+      dim lantern glow in twilight, three tense Japanese men in ragged clothes keeping strict distance from each
+      other, cold suspicious stares, deep shadows, cinematic documentary look
+  personajes:
+  - kazuko_higa
+  - hideyoshi_tanaka
+  personas: 3
+  chequeo: 3 hombres japoneses con ropas raídas distanciados con recelo en refugio de jungla hecho con tela de paracaídas
+    blanco, luz tenue.
+  movimiento: pan_izquierda
+  atmosfera: niebla
+  ambiente: mar
+  sonido:
+  - golpe@carnicería
+  agregados:
+  - tipo: comparacion
+    izq:
+      num: '32'
+      lab: LLEGADA (31H + 1M)
+      color: verde
+    der:
+      num: '20'
+      lab: SUPERVIVIENTES
+      color: rojo
+    al_decir:
+    - muertos
+    - guerra
+  - tipo: titulo
+    texto: ¿UNA GUERRA INEXISTENTE?
+    al_decir: existía
+- id: c_naufragio_marianas
+  capitulo: Varados en el Mar del Sur
+  voz: 'En junio de mil novecientos cuarenta y cuatro, la aviación naval de los Estados Unidos despedazó tres cargueros
+    militarizados japoneses que navegaban rumbo a Saipán: el Kaiho Maru, el Hyosuke Maru y el Akebono Maru. Entre
+    hierros retorcidos y columnas de humo negro, treinta y un hombres lograron ganar a nado la costa rocosa de Anatahan.'
+  pauta: Tres barcos mercantes japoneses incendiándose en alta mar mientras los supervivientes nadan hacia los acantilados
+    de Anatahan.
+  imagen:
+    prompt: Cinematic historical documentary wide shot, June 1944, three burning WWII Japanese cargo ships engulfed
+      in dense black smoke and fire in open Pacific waters, distant dark volcanic island on horizon, muted desaturated
+      palette, 35mm film grain.
+  personas: 0
+  chequeo: 3 cargueros japoneses militarizados ardiendo en mar abierto con densas columnas de humo negro, silueta
+    de isla al fondo, junio de 1944.
+  movimiento: pan_derecha
+  atmosfera: tormenta
+  ambiente: mar
+  musica: tension
+  sonido:
+  - golpe@despedazó
+  agregados:
+  - tipo: fecha
+    texto: JUNIO 1944
+    sub: ISLAS MARIANAS
+    al_decir: junio
+  personajes: []
+- id: c_llegada_tanaka_kazuko
+  voz: Uno de los náufragos era el soldado raso Hideyoshi Tanaka, quien llegó a la rompiente con graves heridas
+    de metralla. En la playa descubrieron que la isla albergaba una pequeña plantación de cocos casi en desuso,
+    habitada únicamente por el capataz civil y una joven campesina de Okinawa de veinticuatro años llamada Kazuko
+    Higa.
+  pauta: Tanaka herido en la orilla volcánica mientras Kazuko Higa lo observa con cautela desde el borde de la selva.
+  imagen:
+    prompt: Cinematic wide angle shot, rocky volcanic shore of Anatahan, 35-year-old Japanese soldier with lean
+      muscular build, severe facial bone structure, short unkempt black hair, visible severe shrapnel wounds and
+      dark bloodstains on his exposed torso and arms, torn remnants of Imperial Army green undershirt, collapsing
+      on dark stones, in the distant background a 24-year-old Okinawan woman with lean frame, weathered sun-darkened
+      skin, tied-back black hair, rough handmade plant fiber clothing, watching from tropical trees, muted desaturated
+      tones, 35mm grain.
+  personajes:
+  - hideyoshi_tanaka
+  - kazuko_higa
+  personas: 2
+  chequeo: '2 personas: soldado japonés Tanaka colapsando con heridas visibles de metralla, y Kazuko Higa de 24
+    años observando desde la arboleda.'
+  movimiento: zoom_in
+  atmosfera: bruma
+  ambiente: oleaje
+  sonido:
+  - golpe@metralla
+  agregados:
+  - tipo: ficha
+    texto: KAZUKO HIGA
+    sub: 24 AÑOS · OKINAWA
+    al_decir: Kazuko
+- id: c_mapa_distancia_saipan
+  voz: Apenas cuatro semanas después, en julio de mil novecientos cuarenta y cuatro, las fuerzas aliadas tomaron
+    Saipán, ubicada a apenas ciento treinta kilómetros en línea recta sobre el océano. Las líneas de suministro
+    y las comunicaciones con el archipiélago nipón quedaron cercenadas por completo, sepultando a la isla en un
+    silencio impenetrable.
+  pauta: Mapa aeronaval de época mostrando la distancia crítica de 130 kilómetros entre Saipán y la solitaria Anatahan.
+  imagen:
+    prompt: Authentic top-down historical 1944 military navigation map of Northern Mariana archipelago, weathered
+      paper texture, tactical sea routes marked in faded ink, clear nautical lines connecting Saipan and Anatahan,
+      soft museum spotlight, muted colors.
+  chequeo: Mapa náutico militar auténtico de 1944 de las Islas Marianas del Norte con Saipán y Anatahan señaladas,
+    estilo cartográfico de época.
+  movimiento: grua
+  atmosfera: ninguna
+  ambiente: ninguna
+  agregados:
+  - tipo: recuadro
+    cab: CERCO TOTAL
+    items:
+    - 'Saipán: 130 km al sur'
+    - Rutas a Tokio cortadas
+    al_decir:
+    - ciento
+    - comunicaciones
+  personajes: []
+  sonido: []
+- id: c_capitulacion_evacuacion_nati
+  voz: La hecatombe se profundizó al año siguiente. En agosto de mil novecientos cuarenta y cinco, Japón firmó la
+    capitulación incondicional que puso fin a la Segunda Guerra Mundial. Poco después, patrulleros aliados anclaron
+    frente a la costa para evacuar a los cuarenta y cinco habitantes nativos chamorros, despojando a Anatahan de
+    todo nexo con la civilización.
+  pauta: Lanchones militares estadounidenses en la costa de Anatahan evacuando a los nativos chamorros bajo un cielo
+    plomizo.
+  imagen:
+    prompt: Historical wide documentary view, late 1945, US Navy landing craft anchored near the rocky volcanic
+      beach of Anatahan, silhouette of small group of indigenous Chamorro civilians boarding the boat under overcast
+      Pacific sky, muted color palette, 35mm film still.
+  chequeo: Lancha de desembarco de la Marina de EE. UU. frente a playa volcánica evacuando a civiles nativos chamorros
+    a fines de 1945.
+  movimiento: pan_izquierda
+  atmosfera: bruma
+  ambiente: mar
+  agregados:
+  - tipo: linea_tiempo
+    marcas:
+    - t: JUN 1944
+      txt: NAUFRAGIO
+      x: 10
+    - t: AGO 1945
+      txt: FIN DE LA GUERRA
+      x: 90
+      color: verde
+    al_decir:
+    - agosto
+    - Segunda
+  personajes: []
+  sonido: []
+- id: c_megafonos_codigo_senjinkun
+  voz: A través de potentes megáfonos navales, los oficiales estadounidenses conminaron a los japoneses a abordar
+    los lanchones de rescate. La respuesta fue un silencio hermético. El código de disciplina militar imperial,
+    el Senjinkun, dictaba con implacable severidad jamás aceptar la captura viva, imponiendo la muerte antes que
+    la supuesta ignominia de entregarse al enemigo.
+  pauta: Primer plano del texto de doctrina militar Senjinkun impreso en caracteres japoneses sobre papel avejentado.
+  imagen:
+    prompt: Macro documentary shot of an original 1941 Japanese Imperial Army military pocket code handbook, aged
+      yellowed paper, vertical printed kanji script, faded red Imperial seal visible, dramatic directional lighting,
+      dark textured wooden surface, archival still.
+  chequeo: Plano macro de libreta militar de bolsillo de 1941 con el código Senjinkun, caracteres kanji verticales
+    legibles y sello imperial rojo.
+  movimiento: zoom_in
+  atmosfera: interior
+  ambiente: viento
+  sonido:
+  - golpe@Senjinkun
+  agregados:
+  - tipo: cita
+    texto: Jamás sufras la [vergüenza de ser capturado vivo].
+    fuente: CÓDIGO SENJINKUN · EJÉRCITO IMPERIAL
+    al_decir: Senjinkun
+  personajes: []
+- id: c_huida_caldera_selva
+  voz: Convencidos de que las promesas de paz eran ardides para capturarlos y ejecutarlos, los soldados y tripulantes
+    huyeron hacia la espesura de la caldera volcánica. Pero el aislamiento absoluto pronto los enfrentaría a un
+    enemigo más implacable que cualquier flota enemiga.
+  pauta: Tres soldados japoneses rezagados internándose con dificultad en el fango y la vegetación impenetrable
+    de la montaña.
+  imagen:
+    prompt: Wide cinematic shot from behind, three Japanese men retreating uphill into dense misty volcanic jungle,
+      muddy slippery slope, including a 35-year-old soldier with torn green undershirt and woven zori sandals, dripping
+      tropical foliage, heavy jungle humidity, desaturated dark tones, 35mm documentary film grain.
+  personajes:
+  - hideyoshi_tanaka
+  personas: 3
+  chequeo: 3 soldados japoneses de espaldas ascendiendo por una ladera selvática volcánica y resbaladiza hacia la
+    caldera, calzado zori improvisado.
+  movimiento: orbita
+  atmosfera: niebla
+  ambiente: lluvia
+  musica: tension
+  sonido:
+  - golpe@implacable
+  agregados:
+  - tipo: frase
+    texto: UN ENEMIGO IMPLACABLE
+    al_decir: implacable
+- id: g_supervivencia_herramientas
+  capitulo: Los Restos del B-29
+  voz: Para no morir de inanición en aquel terreno pedregoso y hostil, los náufragos organizaron partidas diarias
+    de recolección y rastreo. En las laderas de la caldera volcánica atrapaban lagartos de roca, recogían cocos
+    silvestres y cazaban murciélagos frugívoros de gran envergadura para obtener proteínas indispensables. Con el
+    calzado militar completamente desintegrado por la piedra volcánica cortante, trenzaron sandalias tradicionales
+    zoris con fibras vegetales secas y fabricaron sombreros protectores con cortezas duras de coco.
+  pauta: Náufragos japoneses fabricando calzado de fibras y cazando murciélagos en la densa selva volcánica
+  imagen:
+    commons: Junji Inoue personal implements Anatahan fiber zoris coconut husk hat
+    prompt: Cinematic historical documentary still, 1945, three lean weathered Japanese men in ragged uniforms and
+      makeshift woven fiber sandals, crafting tools under dense tropical palm fronds, volcanic rock ground, humid
+      mist, muted desaturated tones, 35mm film grain
+  personajes:
+  - hideyoshi_tanaka
+  personas: 3
+  chequeo: 3 hombres japoneses demacrados confeccionando herramientas y sandalias zori de fibras vegetales sobre
+    suelo rocoso volcánico.
+  movimiento: pan_derecha
+  atmosfera: bruma
+  ambiente: viento
+  musica: tension
+  agregados:
+  - tipo: ficha
+    texto: IMPLEMENTOS RÚSTICOS
+    sub: ZORIS DE FIBRA Y CORTEZA · 1945
+    al_decir: zoris
+  sonido: []
+- id: g_impacto_b29
+  voz: 'A finales de mil novecientos cuarenta y cinco, el rugido ensordecedor de cuatro motores pesados rompió la
+    monotonía del aislamiento. Un bombardero estadounidense B-29 perdió sustentación durante una tormenta y se estrelló
+    contra las estribaciones rocosas de la caldera. El fuselaje quedó convertido en un botín providencial. Los japoneses
+    desmantelaron la estructura con paciencia: transformaron planchas de metal en cacerolas, telas de paracaídas
+    en camisas y fragmentos de duraluminio limado contra la piedra en cuchillos de caza.'
+  pauta: Restos calcinados del bombardero B-29 en la caldera volcánica y utensilios forjados por los náufragos
+  imagen:
+    prompt: Cinematic wide shot of a destroyed American B-29 bomber wreckage strewn across black volcanic caldera
+      rocks, twisted aluminum fuselage overgrown with dense tropical vines, deep fog, gloomy atmospheric lighting,
+      muted tones, 35mm film grain
+  personajes: []
+  personas: 0
+  chequeo: Restos destrozados de un bombardero estadounidense B-29 entre rocas negras de la caldera volcánica y
+    lianas tropicales, año 1945.
+  movimiento: grua
+  atmosfera: niebla
+  ambiente: fuego
+  agregados:
+  - tipo: recuadro
+    cab: ZONA DE IMPACTO
+    items:
+    - Bombardero B-29 Superfortress
+    - Estribaciones de la caldera
+    - Anatahan · Fines de 1945
+    al_decir:
+    - bombardero
+    - caldera
+  - tipo: comparacion
+    izq:
+      num: FUSELAJE
+      lab: ALUMINIO Y PARACAÍDAS
+      color: verde
+    der:
+      num: FORJA
+      lab: CACEROLAS Y CUCHILLOS
+      color: rojo
+    al_decir:
+    - cacerolas
+    - cuchillos
+  sonido: []
+- id: g_pistolas_cabina
+  voz: 'Sin embargo, al remover los hierros calcinados de la cabina, dos de los náufragos desenterraron un hallazgo
+    imprevisto: dos pistolas automáticas calibre cuarenta y cinco, junto a cajas metálicas con decenas de proyectiles
+    intactos. Los náufragos tomaron entonces una determinación desconcertante. No utilizaron los elementos técnicos
+    del avión enemigo para fabricar señales costeras o intentar una fuga marítima, sino que decidieron empuñar las
+    armas para ejercer un control feroz sobre sus propios camaradas.'
+  pauta: Dos hombres descubren dos pistolas automáticas calibre 45 entre los escombros de la cabina
+  imagen:
+    prompt: Close shot inside charred cockpit wreckage, two rugged Japanese men with dirty hands pulling out two
+      Colt 1911 caliber .45 pistols and weathered metal ammunition boxes, dark dramatic shadows, damp metal reflection,
+      35mm film grain
+  personajes: []
+  personas: 2
+  chequeo: 2 hombres japoneses sacando dos pistolas Colt 1911 calibre .45 y cajas de munición de la cabina calcinada
+    del avión.
+  movimiento: zoom_in
+  atmosfera: fuego
+  ambiente: fuego
+  sonido:
+  - golpe@cuarenta
+  agregados:
+  - tipo: palabras
+    texto: COLT .45
+    al_decir: cuarenta
+- id: g_quiebre_poder_kazuko
+  voz: La posesión de aquellas dos pistolas automáticas pulverizó en un instante la precaria jerarquía militar del
+    grupo. Ni los rangos imperiales ni la disciplina del mando importaban ya frente al poder destructivo del cañón.
+    Los dos hombres armados impusieron un régimen de vigilancia y sometimiento, monopolizando los mejores víveres
+    y forzando la custodia personal de Kazuko Higa bajo constante amenaza de muerte. ¿Cuánto tiempo podía sostenerse
+    una sociedad armada en una roca volcánica antes de que comenzaran las ejecuciones?
+  pauta: Hombres armados vigilan el campamento custodiando a Kazuko Higa bajo tensión latente
+  imagen:
+    prompt: Tense cinematic composition in an ad-hoc jungle shelter, Kazuko Higa standing guarded by two armed Japanese
+      men with Colt .45 pistols at their belts, while Hideyoshi Tanaka watches warily from the shadows under palm
+      leaves, moody twilight light, 35mm film grain
+  personajes:
+  - kazuko_higa
+  - hideyoshi_tanaka
+  personas: 4
+  chequeo: '4 personas: Kazuko custodiada por 2 hombres armados con pistolas Colt .45 al cinto, y Tanaka vigilando
+    desde la penumbra del follaje.'
+  movimiento: orbita
+  atmosfera: ninguna
+  ambiente: viento
+  agregados:
+  - tipo: titulo
+    texto: ¿QUIÉN GOBIERNA LA ISLA?
+    al_decir: jerarquía
+  sonido: []
+- id: g_muertes
+  capitulo: Caza en la Niebla
+  voz: 'Entre mil novecientos cuarenta y siete y mil novecientos cincuenta, el aislamiento derivó en una sangrienta
+    purga interna. Once de los náufragos murieron en circunstancias siniestras: caídas desde acantilados escarpados,
+    envenenamientos jamás esclarecidos e inexplicables heridas de bala que se cobraban vidas en la espesura.'
+  pauta: Plano general de la cumbre volcánica con niebla baja y siluetas dispersas entre riscos oscuros.
+  imagen:
+    prompt: cinematic still from a historical documentary film, 1948 Anatahan island, misty steep volcanic cliffs
+      overgrown with dense jungle foliage, silhouettes of two emaciated Japanese castaways looking down a perilous
+      ravine, muted desaturated colors, 35mm film grain, soft dramatic overcast light, dark editorial oil painting,
+      plain unmarked surfaces
+  personas: 2
+  chequeo: Siluetas de 2 náufragos japoneses demacrados asomándose a un peligroso barranco volcánico entre la niebla,
+    ambientación de 1948.
+  movimiento: pan_derecha
+  atmosfera: niebla
+  ambiente: viento
+  musica: tension
+  sonido:
+  - golpe@purga
+  agregados:
+  - tipo: linea_tiempo
+    marcas:
+    - t: '1947'
+      txt: Comienzan las muertes
+      x: 10
+    - t: '1950'
+      txt: 11 náufragos muertos
+      x: 88
+      color: rojo
+    al_decir: cincuenta
+  - tipo: sello
+    texto: 11 MUERTOS
+    color: rojo
+    al_decir: Once
+  personajes: []
+- id: g_fuga
+  voz: Convencidos de que la presencia femenina era la raíz del exterminio mutuo, los hombres sellaron un pacto
+    secreto para asesinar a Kazuko Higa. Advertida a tiempo, la joven escapó en la oscuridad y se internó en la
+    intrincada selva de la costa norte.
+  pauta: Kazuko Higa se escabulle sola entre helechos gigantes en la espesura nocturna.
+  imagen:
+    prompt: cinematic still from a historical documentary film, 1950 Marianas jungle, 30-year-old Okinawan woman,
+      lean frame, weathered sun-darkened skin, tied-back black hair, wearing rough handmade tropical clothing fashioned
+      from plant fibers and weathered parachute silk, moving stealthily through dense dark tropical ferns, muted
+      desaturated palette, soft dramatic moonlight, 35mm film grain, plain unmarked surfaces
+  personajes:
+  - kazuko_higa
+  personas: 1
+  chequeo: 1 mujer de 30 años (Kazuko Higa) huyendo sola por la selva nocturna con ropas de fibras y tela de paracaídas.
+  movimiento: zoom_in
+  atmosfera: bruma
+  ambiente: viento
+  agregados:
+  - tipo: rotulo
+    texto: COSTA NORTE · ANATAHAN
+    al_decir: norte
+  sonido: []
+- id: g_rescate
+  voz: Durante semanas sobrevivió oculta entre las rocas. Hasta que una mañana de junio de mil novecientos cincuenta,
+    divisó la silueta de un buque estadounidense. Sin vacilar, corrió a los arrecifes agitando desesperadamente
+    una tela blanca hasta lograr ser rescatada por un bote.
+  pauta: Kazuko en la rompiente agitando una tela blanca hacia una lancha que se aproxima en el mar.
+  imagen:
+    prompt: cinematic still from a historical documentary film, June 1950, rocky volcanic shore of Anatahan, 30-year-old
+      Okinawan woman, lean frame, weathered sun-darkened skin, tied-back black hair, wearing rough handmade tropical
+      clothing fashioned from plant fibers and weathered parachute silk, standing on black reef rocks waving a piece
+      of weathered white parachute cloth, small US Navy motor launch approaching through calm coastal swell, muted
+      desaturated colors, 35mm film grain, plain unmarked surfaces
+  personajes:
+  - kazuko_higa
+  personas: 1
+  chequeo: 1 mujer de 30 años sobre arrecife negro agitando tela blanca de paracaídas hacia un bote naval estadounidense
+    que se aproxima.
+  movimiento: pan_izquierda
+  atmosfera: mar
+  ambiente: mar
+  sonido:
+  - golpe@blanca
+  agregados:
+  - tipo: fecha
+    texto: JUNIO 1950
+    sub: EVACUACIÓN DE KAZUKO HIGA
+    al_decir: cincuenta
+- id: g_interrogatorio
+  voz: 'Trasladada a Saipán, fue recibida en el muelle civil por Elouise Johnson y conducida de inmediato ante el
+    comandante naval James Johnson. En el interrogatorio, Kazuko reveló una información crucial: los nombres exactos,
+    rangos navales y domicilios familiares de cada militar atrincherado.'
+  pauta: Fotografía histórica de archivo de Kazuko Higa en Saipán tras ser rescatada.
+  imagen:
+    commons: Kazuko Higa meets Elouise Johnson Charlie Dock Saipan June 1950 Reel 1993
+    prompt: historical archival photograph, June 1950 Charlie Dock Saipan, 30-year-old Okinawan woman Kazuko Higa
+      standing beside an American woman Elouise Johnson on wooden pier, documentary archive tone, 35mm vintage black
+      and white film grain
+  personajes:
+  - kazuko_higa
+  - james_johnson
+  personas: 2
+  chequeo: '2 mujeres en el muelle Charlie de Saipán en 1950: Kazuko Higa (30 años) junto a Elouise Johnson, grano
+    de fotografía de archivo.'
+  movimiento: zoom_out
+  atmosfera: ninguna
+  ambiente: ninguna
+  agregados:
+  - tipo: ficha
+    texto: JAMES B. JOHNSON
+    sub: COMANDANTE DE ADMINISTRACIÓN CIVIL · SAIPÁN
+    al_decir: Johnson
+  sonido: []
+- id: g_decision
+  voz: 'El alto mando naval estadounidense contemplaba bombardear Anatahan o desembarcar un contingente armado para
+    liquidar la resistencia. Pero el comandante Johnson tomó una determinación radical: frenó la ofensiva militar
+    para evitar una masacre innecesaria y viajó en persona a Tokio.'
+  pauta: El comandante Johnson en su despacho naval examinando mapas y descartando planes de asalto.
+  imagen:
+    prompt: cinematic still from a historical documentary film, 1950 military administration office, 40-year-old
+      American naval officer, clean-shaven, short brown military haircut, stern determined face, wearing a crisp
+      khaki US Navy officer tropical uniform with rank insignia, leaning over wooden desk with Pacific island nautical
+      maps, muted desaturated colors, 35mm film grain, soft dramatic window light, dark editorial oil painting,
+      plain unmarked surfaces
+  personajes:
+  - james_johnson
+  personas: 1
+  chequeo: 1 oficial naval estadounidense de 40 años (comandante Johnson) con uniforme caqui tropical sobre un escritorio
+    con cartas náuticas, 1950.
+  movimiento: zoom_in
+  atmosfera: interior
+  ambiente: interior
+  musica: calida
+  agregados:
+  - tipo: titulo
+    texto: DESOBEDIENCIA PACÍFICA
+    al_decir: radical
+  sonido: []
+- id: g_cartas
+  voz: Con paciencia diplomática, Johnson localizó a los padres, esposas e hijos de los sobrevivientes. Consiguió
+    más de doscientas cartas manuscritas rogándoles que volvieran vivos a sus hogares, acompañadas de periódicos
+    frescos y fotografías familiares recientes que documentaban un Japón en paz.
+  pauta: Primer plano de sobres manuscritos japoneses de 1951, fotografías familiares y recortes de prensa.
+  imagen:
+    commons: Surrender leaflets letters dropped on Anatahan 1951 US Navy facsimiles
+    prompt: cinematic macro still, desk surface covered with authentic vintage Japanese handwritten letters on textured
+      rice paper, black ink calligraphy, black and white 1950s Japanese family photographs, Tokyo newspapers dated
+      1951, muted desaturated colors, 35mm film grain, dramatic side lighting
+  personas: 0
+  chequeo: Plano macro de cartas manuscritas en caligrafía japonesa sobre papel de arroz, fotos familiares de época
+    y periódicos de Tokio fechados en 1951.
+  movimiento: pan_derecha
+  atmosfera: interior
+  ambiente: interior
+  agregados:
+  - tipo: palabras
+    texto: +200 CARTAS
+    al_decir: doscientas
+  personajes: []
+  sonido: []
+- id: g_bombardeo_papel
+  voz: En junio de mil novecientos cincuenta y uno, aviones militares estadounidenses sobrevolaron la caldera volcánica
+    de Anatahan y arrojaron una llovizna de papel sobre la espesura verde. Cientos de mensajes descendieron arrastrados
+    por las corrientes térmicas hasta caer sobre los campamentos.
+  pauta: Plano general aéreo del cráter volcánico con cientos de folletos y cartas cayendo sobre la selva.
+  imagen:
+    prompt: cinematic wide angle still from a historical documentary film, June 1951, high altitude over the volcanic
+      caldera of Anatahan, hundreds of white paper leaflets and envelopes fluttering in midair down toward the dense
+      jungle canopy, ocean in background, overcast dramatic sky, muted desaturated palette, 35mm film grain, plain
+      unmarked surfaces
+  personas: 0
+  chequeo: Cientos de cartas y panfletos blancos cayendo por el aire sobre la densa caldera volcánica de Anatahan
+    en junio de 1951.
+  movimiento: grua
+  atmosfera: ninguna
+  ambiente: viento
+  agregados:
+  - tipo: fecha
+    texto: JUNIO 1951
+    sub: OPERACIÓN DE PERSUASIÓN AÉREA
+    al_decir: cincuenta
+  personajes: []
+  sonido: []
+- id: g_inoue
+  voz: El marinero Junji Inoue rompió la orden de confinamiento y descendió con sigilo hacia la costa rocosa para
+    inspeccionar el material. Sobre el oleaje manso, un guardacostas mantenía sus motores diésel al ralentí mientras
+    el soldado recogía las cartas esparcidas en la orilla.
+  pauta: Un marinero japonés harapiento en la playa de piedras levantando cartas mientras un barco patrulla mar
+    adentro.
+  imagen:
+    prompt: cinematic still from a historical documentary film, June 1951, rocky basalt beach of Anatahan, a lean
+      Japanese sailor in ragged torn naval undershirt crouching on wet dark pebbles, picking up white envelopes
+      scattered by the tide, in distance an American naval cutter boat idling on calm grey water, muted desaturated
+      tones, 35mm film grain, soft morning mist
+  personas: 1
+  chequeo: 1 marinero japonés agachado recogiendo sobres en playa pedregosa oscura, con un guardacostas estadounidense
+    a distancia en aguas calmas.
+  movimiento: pan_izquierda
+  atmosfera: bruma
+  ambiente: oleaje
+  agregados:
+  - tipo: rotulo
+    texto: BUQUE M.V. COCOPA · COSTA SUR
+    al_decir: guardacostas
+  personajes: []
+  sonido: []
+- id: g_pregunta
+  voz: 'Al subir a bordo del buque para examinar los documentos, la caligrafía de sus propios parientes disipó cualquier
+    sospecha de falsificación. La verdad caía con un peso abrumador: ¿aceptarían aquellos hombres que el sacrificio
+    de siete años había sido por una guerra inexistente?'
+  pauta: Foto histórica de Junji Inoue a bordo del buque naval leyendo las cartas de rendición.
+  imagen:
+    commons: Junji Inoue reads surrender document aboard M.V. Cocopa June 1951 Reel 1993
+    prompt: historical archival photograph, June 1951 aboard naval ship M.V. Cocopa, Japanese holdout sailor Junji
+      Inoue sitting and intently reading official surrender documents and personal family letters, candid documentary
+      framing, 35mm archival film grain
+  personas: 1
+  chequeo: 1 marinero japonés (Junji Inoue) a bordo del buque Cocopa en junio de 1951 concentrado leyendo cartas
+    familiares auténticas.
+  movimiento: zoom_in
+  atmosfera: ninguna
+  ambiente: mar
+  musica: tension
+  sonido:
+  - golpe@abrumador
+  agregados:
+  - tipo: titulo
+    texto: ¿RENDICIÓN TRAS 7 AÑOS?
+    al_decir: inexistente
+  - tipo: marca
+    al_fin: true
+    al_decir: null
+  personajes: []
+- id: e_cierre_01
+  capitulo: El Regreso a un País Extraño
+  voz: El treinta de junio de mil novecientos cincuenta y uno, diecinueve hombres marcharon en fila sobre la playa
+    de Anatahan vistiendo harapos de paracaídas y se entregaron formalmente a la marina.
+  pauta: Foto de archivo de la rendición de los diecinueve náufragos en la costa de Anatahan vistiendo ropa de paracaídas
+    blanco.
+  imagen:
+    commons: Surrender of Japanese holdouts Anatahan June 1951 parachute cloth clothes
+    prompt: Historical archival 1951 photograph, nineteen Japanese military castaways walking in single file along
+      a volcanic stony beach, wearing handmade shirts fashioned from white parachute silk, approaching US Navy officers,
+      harsh daylight, grainy black and white film
+  personajes:
+  - hideyoshi_tanaka
+  personas: 19
+  chequeo: Exactamente 19 náufragos japoneses marchando en fila india vestidos con harapos de paracaídas blanco
+    sobre la playa pedregosa, junio de 1951.
+  movimiento: pan_derecha
+  atmosfera: mar
+  ambiente: mar
+  musica: calida
+  agregados:
+  - tipo: fecha
+    texto: 30 JUN 1951
+    sub: PLAYA DE ANATAHAN
+    al_decir: treinta
+  sonido: []
+- id: e_cierre_02
+  capitulo: ''
+  voz: Para evitar venganzas durante el traslado aéreo a Tokio, el comandante James Johnson diseñó un esquema riguroso
+    de asientos separados entre los náufragos enemistados.
+  pauta: Plano medio en el avión militar estadounidense, con el comandante Johnson verificando la estricta ubicación
+    de los pasajeros.
+  imagen:
+    prompt: Interior of a 1951 US Navy military transport aircraft cabin, 40-year-old American naval officer James
+      Johnson in crisp khaki tropical uniform reviewing a flight manifest, Japanese returnees sitting widely spaced
+      along fuselage bench seats in tense silence, vintage 35mm film grain
+  personajes:
+  - james_johnson
+  personas: 4
+  chequeo: 'Interior de cabina de avión de transporte militar de 1951: oficial James Johnson con lista de vuelo
+    y repatriados japoneses sentados con separación estricta.'
+  movimiento: zoom_in
+  atmosfera: interior
+  ambiente: interior
+  agregados:
+  - tipo: rotulo
+    texto: TRASLADO AÉREO · TOKIO
+    al_decir: Tokio
+  sonido: []
+- id: e_cierre_03
+  capitulo: ''
+  voz: Al pisar suelo japonés, hallaron ciudades reconstruidas y una ocupación militar ajena. Sus familias habían
+    tramitado actas de defunción y la mayoría de sus esposas ya se habían vuelto a casar.
+  pauta: Plano general de la llegada a Tokio ocupada, con los retornados frente a un Japón completamente transformado.
+  imagen:
+    prompt: Post-war Tokyo airport tarmac in 1951, allied military presence, Japanese survivors descending aircraft
+      stairs looking at a reconstructed urban skyline, desaturated 1950s documentary colors, melancholic light,
+      realistic historical reconstruction
+  personajes:
+  - hideyoshi_tanaka
+  personas: 3
+  chequeo: Pista del aeropuerto de Tokio en 1951, 3 sobrevivientes japoneses descendiendo de la escalerilla y observando
+    la ciudad reconstruida bajo ocupación aliada.
+  movimiento: zoom_out
+  atmosfera: bruma
+  ambiente: ninguna
+  agregados:
+  - tipo: frase
+    texto: DECLARADOS MUERTOS EN ACCIÓN
+    al_decir: defunción
+  sonido: []
+- id: e_cierre_04
+  capitulo: ''
+  voz: En Tokio, los periódicos sensacionalistas convirtieron a Kazuko Higa en blanco de escarnio bajo el apodo
+    de la Reina de Anatahan, explotando su drama en revistas y piezas teatrales.
+  pauta: Detalle de quiosco japonés de los años cincuenta con titulares y afiches de teatro dedicados a la Reina
+    de Anatahan.
+  imagen:
+    commons: Kazuko Higa Japanese press scandal 1950s Tokyo newspaper headlines
+    prompt: 1951 Tokyo street corner newsstand displaying printed tabloid magazines and illustrated theatrical posters
+      featuring the Queen of Anatahan, flashing press bulbs, vintage Japanese typography, 35mm documentary photography
+  personajes:
+  - kazuko_higa
+  personas: 2
+  chequeo: Kiosco de periódicos en Tokio en 1951 con carteles teatrales y portadas sobre la Reina de Anatahan, 2
+    personas en escena y flashes de prensa.
+  movimiento: pan_izquierda
+  atmosfera: ninguna
+  ambiente: ninguna
+  agregados:
+  - tipo: cita
+    texto: Bautizada por la prensa como [La Reina de Anatahan]
+    fuente: PRENSA DE TOKIO · 1951
+    al_decir: Reina
+  sonido: []
+- id: e_cierre_05
+  capitulo: ''
+  voz: Buscando refugio, Kazuko se trasladó a Okinawa para ganarse la vida como vendedora ambulante. Falleció en
+    el anonimato a los cincuenta y un años, en marzo de mil novecientos setenta y cuatro.
+  pauta: Plano medio de Kazuko en sus últimos años trabajando en un modesto puesto callejero en Okinawa.
+  imagen:
+    prompt: Quiet modest street vendor stall in 1970s Okinawa, 50-year-old Okinawan woman Kazuko Higa working quietly
+      by a wooden cart in plain work clothes, humble rural Japanese market street, late afternoon sunlight, muted
+      tones
+  personajes:
+  - kazuko_higa
+  personas: 1
+  chequeo: 1 mujer okinawense de 50 años (Kazuko Higa) atendiendo un puesto callejero modesto en Okinawa en los
+    años 70, ropa de trabajo humilde.
+  movimiento: zoom_in
+  atmosfera: ninguna
+  ambiente: viento
+  musica: triste
+  agregados:
+  - tipo: ficha
+    texto: KAZUKO HIGA
+    sub: 1923 - 1974 · PREFECTURA DE OKINAWA
+    al_decir: cincuenta
+  sonido: []
+- id: e_cierre_06
+  capitulo: ''
+  voz: De las treinta y tres personas atrapadas en mil novecientos cuarenta y cuatro, solo veinte regresaron con
+    vida. Décadas antes del hallazgo de rezagados célebres como Shōichi Yokoi o Hirō Onoda, este grupo decidió callar.
+    Hideyoshi Tanaka murió a los noventa y cuatro años guardando silencio absoluto sobre los secretos enterrados
+    en la caldera.
+  pauta: Plano general de la cumbre desierta del volcán Anatahan con el mar de fondo, desvaneciéndose en el viento.
+  imagen:
+    prompt: Atmospheric wide cinematic landscape of the empty volcanic caldera of Anatahan island, dark basalt rock
+      slopes covered in tropical ferns, crashing Pacific ocean in the far background, overcast sky, silent and deserted,
+      35mm film grain
+  personajes: []
+  personas: 0
+  chequeo: Paisaje amplio y solitario de la caldera volcánica de Anatahan, rocas basálticas negras y helechos tropicales,
+    sin presencia humana.
+  movimiento: grua
+  atmosfera: bruma
+  ambiente: viento
+  agregados:
+  - tipo: recuadro
+    cab: BALANCE DE ANATAHAN
+    items:
+    - 33 náufragos en 1944
+    - 2 evacuados civiles en 1945
+    - 11 fallecidos en la isla
+    - 20 repatriados en 1951
+    al_decir: vida
+  - tipo: linea_tiempo
+    marcas:
+    - t: '1951'
+      txt: ANATAHAN
+      x: 10
+    - t: '1972'
+      txt: YOKOI
+      x: 55
+    - t: '1974'
+      txt: ONODA
+      x: 90
+      color: verde
+    al_decir: Onoda
+  - tipo: marca
+    al_fin: true
+    al_decir: null
+  sonido: []
+fuentes_url:
+- https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html
+- https://www.dailyshincho.jp/article/2024/01051050/?all=1&page=2
+- https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html
+- https://www.dailyshincho.jp/article/2026/01021000/
+- https://es.wikipedia.org/wiki/Anatahan
+- https://es.wikipedia.org/wiki/Geografía_de_las_Islas_Marianas_del_Norte
+- https://en.wikipedia.org/wiki/Anatahan
+- https://en.wikipedia.org/wiki/Anatahan_(film)
+- https://es.wikipedia.org/wiki/Shōichi_Yokoi
+- https://es.wikipedia.org/wiki/Ganbaru
+- https://en.wikipedia.org/wiki/Shoichi_Yokoi
+- https://en.wikipedia.org/wiki/Hiroo_Onoda

@@ -1,0 +1,207 @@
+{
+ "escenas": [
+  {
+   "id": "g_costa_naufragio",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Costa volcánica rocosa de Anatahan con olas del Pacífico y selva brumosa, sin personas ni elementos modernos, tono de los años 40."
+  },
+  {
+   "id": "g_jungla_aislamiento",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Exactamente 5 hombres japoneses con uniformes andrajosos de la Segunda Guerra Mundial avanzando con cautela en jungla volcánica densa."
+  },
+  {
+   "id": "g_recursos_b29",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Plano detalle de restos de fuselaje de bombardero B-29 cubierto de musgo y cuchillos artesanales de duraluminio sobre un tronco caído."
+  },
+  {
+   "id": "g_conflicto_armas",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "3 hombres japoneses con ropas raídas distanciados con recelo en refugio de jungla hecho con tela de paracaídas blanco, luz tenue."
+  },
+  {
+   "id": "c_naufragio_marianas",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "3 cargueros japoneses militarizados ardiendo en mar abierto con densas columnas de humo negro, silueta de isla al fondo, junio de 1944."
+  },
+  {
+   "id": "c_llegada_tanaka_kazuko",
+   "ok": false,
+   "problema": "La narración especifica que Tanaka llegó a la rompiente con graves heridas de metralla, pero el prompt no incluye las heridas visibles ni restos de sangre.",
+   "prompt": "Cinematic wide angle shot, rocky volcanic shore of Anatahan, 35-year-old Japanese soldier with lean muscular build, severe facial bone structure, short unkempt black hair, visible severe shrapnel wounds and dark bloodstains on his exposed torso and arms, torn remnants of Imperial Army green undershirt, collapsing on dark stones, in the distant background a 24-year-old Okinawan woman with lean frame, weathered sun-darkened skin, tied-back black hair, rough handmade plant fiber clothing, watching from tropical trees, muted desaturated tones, 35mm grain.",
+   "chequeo": "2 personas: soldado japonés Tanaka colapsando con heridas visibles de metralla, y Kazuko Higa de 24 años observando desde la arboleda."
+  },
+  {
+   "id": "c_mapa_distancia_saipan",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Mapa náutico militar auténtico de 1944 de las Islas Marianas del Norte con Saipán y Anatahan señaladas, estilo cartográfico de época."
+  },
+  {
+   "id": "c_capitulacion_evacuacion_nati",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Lancha de desembarco de la Marina de EE. UU. frente a playa volcánica evacuando a civiles nativos chamorros a fines de 1945."
+  },
+  {
+   "id": "c_megafonos_codigo_senjinkun",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Plano macro de libreta militar de bolsillo de 1941 con el código Senjinkun, caracteres kanji verticales legibles y sello imperial rojo."
+  },
+  {
+   "id": "c_huida_caldera_selva",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "3 soldados japoneses de espaldas ascendiendo por una ladera selvática volcánica y resbaladiza hacia la caldera, calzado zori improvisado."
+  },
+  {
+   "id": "g_supervivencia_herramientas",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "3 hombres japoneses demacrados confeccionando herramientas y sandalias zori de fibras vegetales sobre suelo rocoso volcánico."
+  },
+  {
+   "id": "g_impacto_b29",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Restos destrozados de un bombardero estadounidense B-29 entre rocas negras de la caldera volcánica y lianas tropicales, año 1945."
+  },
+  {
+   "id": "g_pistolas_cabina",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "2 hombres japoneses sacando dos pistolas Colt 1911 calibre .45 y cajas de munición de la cabina calcinada del avión."
+  },
+  {
+   "id": "g_quiebre_poder_kazuko",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "4 personas: Kazuko custodiada por 2 hombres armados con pistolas Colt .45 al cinto, y Tanaka vigilando desde la penumbra del follaje."
+  },
+  {
+   "id": "g_muertes",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Siluetas de 2 náufragos japoneses demacrados asomándose a un peligroso barranco volcánico entre la niebla, ambientación de 1948."
+  },
+  {
+   "id": "g_fuga",
+   "ok": false,
+   "problema": "Continuidad de edad: en 1950 han transcurrido 6 años desde la llegada en 1944 cuando Kazuko tenía 24 años. En 1950 tiene 30 años, no 24.",
+   "prompt": "cinematic still from a historical documentary film, 1950 Marianas jungle, 30-year-old Okinawan woman, lean frame, weathered sun-darkened skin, tied-back black hair, wearing rough handmade tropical clothing fashioned from plant fibers and weathered parachute silk, moving stealthily through dense dark tropical ferns, muted desaturated palette, soft dramatic moonlight, 35mm film grain, plain unmarked surfaces",
+   "chequeo": "1 mujer de 30 años (Kazuko Higa) huyendo sola por la selva nocturna con ropas de fibras y tela de paracaídas."
+  },
+  {
+   "id": "g_rescate",
+   "ok": false,
+   "problema": "Continuidad de edad: en junio de 1950 Kazuko tiene 30 años, no 24 como figuraba erróneamente en el prompt.",
+   "prompt": "cinematic still from a historical documentary film, June 1950, rocky volcanic shore of Anatahan, 30-year-old Okinawan woman, lean frame, weathered sun-darkened skin, tied-back black hair, wearing rough handmade tropical clothing fashioned from plant fibers and weathered parachute silk, standing on black reef rocks waving a piece of weathered white parachute cloth, small US Navy motor launch approaching through calm coastal swell, muted desaturated colors, 35mm film grain, plain unmarked surfaces",
+   "chequeo": "1 mujer de 30 años sobre arrecife negro agitando tela blanca de paracaídas hacia un bote naval estadounidense que se aproxima."
+  },
+  {
+   "id": "g_interrogatorio",
+   "ok": false,
+   "problema": "Continuidad de edad: en el muelle de Saipán en junio de 1950 Kazuko Higa tiene 30 años, no 24.",
+   "prompt": "historical archival photograph, June 1950 Charlie Dock Saipan, 30-year-old Okinawan woman Kazuko Higa standing beside an American woman Elouise Johnson on wooden pier, documentary archive tone, 35mm vintage black and white film grain",
+   "chequeo": "2 mujeres en el muelle Charlie de Saipán en 1950: Kazuko Higa (30 años) junto a Elouise Johnson, grano de fotografía de archivo."
+  },
+  {
+   "id": "g_decision",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "1 oficial naval estadounidense de 40 años (comandante Johnson) con uniforme caqui tropical sobre un escritorio con cartas náuticas, 1950."
+  },
+  {
+   "id": "g_cartas",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Plano macro de cartas manuscritas en caligrafía japonesa sobre papel de arroz, fotos familiares de época y periódicos de Tokio fechados en 1951."
+  },
+  {
+   "id": "g_bombardeo_papel",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Cientos de cartas y panfletos blancos cayendo por el aire sobre la densa caldera volcánica de Anatahan en junio de 1951."
+  },
+  {
+   "id": "g_inoue",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "1 marinero japonés agachado recogiendo sobres en playa pedregosa oscura, con un guardacostas estadounidense a distancia en aguas calmas."
+  },
+  {
+   "id": "g_pregunta",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "1 marinero japonés (Junji Inoue) a bordo del buque Cocopa en junio de 1951 concentrado leyendo cartas familiares auténticas."
+  },
+  {
+   "id": "e_cierre_01",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Exactamente 19 náufragos japoneses marchando en fila india vestidos con harapos de paracaídas blanco sobre la playa pedregosa, junio de 1951."
+  },
+  {
+   "id": "e_cierre_02",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Interior de cabina de avión de transporte militar de 1951: oficial James Johnson con lista de vuelo y repatriados japoneses sentados con separación estricta."
+  },
+  {
+   "id": "e_cierre_03",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Pista del aeropuerto de Tokio en 1951, 3 sobrevivientes japoneses descendiendo de la escalerilla y observando la ciudad reconstruida bajo ocupación aliada."
+  },
+  {
+   "id": "e_cierre_04",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Kiosco de periódicos en Tokio en 1951 con carteles teatrales y portadas sobre la Reina de Anatahan, 2 personas en escena y flashes de prensa."
+  },
+  {
+   "id": "e_cierre_05",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "1 mujer okinawense de 50 años (Kazuko Higa) atendiendo un puesto callejero modesto en Okinawa en los años 70, ropa de trabajo humilde."
+  },
+  {
+   "id": "e_cierre_06",
+   "ok": true,
+   "problema": "",
+   "prompt": "",
+   "chequeo": "Paisaje amplio y solitario de la caldera volcánica de Anatahan, rocas basálticas negras y helechos tropicales, sin presencia humana."
+  }
+ ]
+}

@@ -1,0 +1,236 @@
+{
+ "datos": [
+  {
+   "escena": "g_costa_naufragio",
+   "afirmacion": "En junio de 1944, 31 náufragos japoneses llegaron a Anatahan tras el bombardeo de sus barcos.",
+   "estado": "dudoso",
+   "evidencia": "In June 1944, 30 survivors of at least three Japanese shipwrecks reached Anatahan.",
+   "fuente": "https://en.wikipedia.org/wiki/Anatahan",
+   "correccion": "Las fuentes difieren sobre el número exacto: unas indican 30 supervivientes, otras entre 30 y 32 hombres más Kazuko Higa (totalizando 31 a 33 personas)."
+  },
+  {
+   "escena": "g_jungla_aislamiento",
+   "afirmacion": "La isla de Anatahan tiene 33 kilómetros cuadrados de superficie y los náufragos permanecieron allí durante siete años.",
+   "estado": "dudoso",
+   "evidencia": "tiene una superficie de 31,21 kilómetros cuadrados... área de 33.9 km².",
+   "fuente": "https://es.wikipedia.org/wiki/Anatahan",
+   "correccion": "Las fuentes dan cifras dispares de superficie: 31,21 km², 33,9 km² o aproximadamente 30 km²."
+  },
+  {
+   "escena": "g_recursos_b29",
+   "afirmacion": "Cazaron murciélagos gigantes y forjaron cuchillos con los restos de un bombardero B-29 estrellado.",
+   "estado": "confirmado",
+   "evidencia": "knives fashioned from B-29 wreckage.",
+   "fuente": "https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_conflicto_armas",
+   "afirmacion": "La aparición de dos armas de fuego desató una carnicería que dejó 11 muertos.",
+   "estado": "dudoso",
+   "evidencia": "after eleven of the holdouts died under uncertain circumstances, the remainder surrendered in June 1951.",
+   "fuente": "https://en.wikipedia.org/wiki/Anatahan",
+   "correccion": "Aunque fallecieron 11 personas durante el aislamiento, las fuentes indican que fue bajo circunstancias inciertas, y no todas atribuibles a homicidios con armas de fuego."
+  },
+  {
+   "escena": "c_naufragio_marianas",
+   "afirmacion": "En junio de 1944, aviones estadounidenses atacaron tres cargueros militarizados que navegaban rumbo a Saipán: el Kaiho Maru, el Hyosuke Maru y el Akebono Maru.",
+   "estado": "confirmado",
+   "evidencia": "木造漁船「海鳳丸」で、治療のためにサイパン島へ向かう途中...「兵助丸」、函館港の「曙丸」が攻撃を逃れて避難していた。",
+   "fuente": "https://www.dailyshincho.jp/article/2024/01051050/?all=1&page=2",
+   "correccion": null
+  },
+  {
+   "escena": "c_llegada_tanaka_kazuko",
+   "afirmacion": "Entre los náufragos estaba el soldado Hideyoshi Tanaka, quien llegó herido de metralla a una plantación donde vivía Kazuko Higa, de 24 años.",
+   "estado": "confirmado",
+   "evidencia": "田中は、臀部貫通及び左肩甲骨粉砕の重傷を負う... その中にいた唯一の女性が、当時24歳の比嘉和子さんである。",
+   "fuente": "https://www.dailyshincho.jp/article/2026/01021000/",
+   "correccion": null
+  },
+  {
+   "escena": "c_mapa_distancia_saipan",
+   "afirmacion": "Anatahan se encuentra a 130 kilómetros al norte de Saipán.",
+   "estado": "dudoso",
+   "evidencia": "Anatahan es una pequeña isla volcánica situada a 130 km al norte de Saipán.",
+   "fuente": "https://es.wikipedia.org/wiki/Geograf%C3%ADa_de_las_Islas_Marianas_del_Norte",
+   "correccion": "Las fuentes presentan variaciones de distancia: 120 km, 130 km y aproximadamente 150 km al norte de Saipán."
+  },
+  {
+   "escena": "c_capitulacion_evacuacion_nati",
+   "afirmacion": "Tras la capitulación japonesa, los estadounidenses evacuaron a 45 nativos de Anatahan.",
+   "estado": "confirmado",
+   "evidencia": "the Americans evacuated two Japanese and 45 natives from the island",
+   "fuente": "https://en.wikipedia.org/wiki/Anatahan",
+   "correccion": null
+  },
+  {
+   "escena": "c_megafonos_codigo_senjinkun",
+   "afirmacion": "Los japoneses se negaron a rendirse por megáfonos invocando explícitamente el código de honor Senjinkun.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes no mencionan el uso de megáfonos navales ni nombran el código militar 'Senjinkun' en Anatahan."
+  },
+  {
+   "escena": "c_huida_caldera_selva",
+   "afirmacion": "Los japoneses no creyeron en el fin de la guerra y huyeron al interior volcánico de la isla.",
+   "estado": "confirmado",
+   "evidencia": "the Japanese castaways refused to believe that the war had ended, and fled into the interior of the island as Japanese holdouts.",
+   "fuente": "https://en.wikipedia.org/wiki/Anatahan",
+   "correccion": null
+  },
+  {
+   "escena": "g_supervivencia_herramientas",
+   "afirmacion": "Confeccionaron sandalias zoris con fibras vegetales y sombreros con corteza de coco.",
+   "estado": "confirmado",
+   "evidencia": "Note fiber zoris, coconut husk hat, knives fashioned from B-29 wreckage.",
+   "fuente": "https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_impacto_b29",
+   "afirmacion": "A finales de 1945, un bombardero B-29 se estrelló contra la caldera durante una tormenta.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes confirman la existencia de restos de un B-29, pero no precisan la fecha ('finales de 1945') ni que cayera por una tormenta."
+  },
+  {
+   "escena": "g_pistolas_cabina",
+   "afirmacion": "Encontraron dos pistolas calibre 45 con cajas de munición en la cabina calcinada del avión.",
+   "estado": "dudoso",
+   "evidencia": "Two of the men discover pistols in the wreckage of an American airplane",
+   "fuente": "https://en.wikipedia.org/wiki/Anatahan_(film)",
+   "correccion": "La fuente histórica sobre la película menciona el hallazgo de pistolas en los restos de un avión, pero no detalla el calibre .45 ni cajas metálicas de proyectiles."
+  },
+  {
+   "escena": "g_quiebre_poder_kazuko",
+   "afirmacion": "Los hombres armados impusieron un régimen de vigilancia monopolizando los víveres y custodiando a Kazuko Higa.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes no describen un monopolio de víveres ni un régimen de custodia forzosa armada en esos términos."
+  },
+  {
+   "escena": "g_muertes",
+   "afirmacion": "Entre 1947 y 1950, 11 náufragos murieron en caídas de acantilados, envenenamientos y disparos.",
+   "estado": "dudoso",
+   "evidencia": "after eleven of the holdouts died under uncertain circumstances, the remainder surrendered in June 1951.",
+   "fuente": "https://en.wikipedia.org/wiki/Anatahan",
+   "correccion": "Se confirma la muerte de 11 náufragos en circunstancias inciertas, pero no se detallan las fechas de inicio (1947) ni causas como envenenamientos o despeñamientos en las fuentes."
+  },
+  {
+   "escena": "g_fuga",
+   "afirmacion": "Los hombres sellaron un pacto para matar a Kazuko Higa, quien huyó a la selva.",
+   "estado": "sin_fuente",
+   "evidencia": "",
+   "fuente": "",
+   "correccion": "Las fuentes mencionan que Kazuko se rindió o fue rescatada en 1950, pero no registran un pacto formal masculino para asesinarla."
+  },
+  {
+   "escena": "g_rescate",
+   "afirmacion": "En junio de 1950, Kazuko Higa divisó un buque estadounidense y fue rescatada tras agitar una tela blanca.",
+   "estado": "dudoso",
+   "evidencia": "Photo 2 - Kazuko Higa, the lone woman on Anatahan, the day of her surrender, June, 1950.",
+   "fuente": "https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html",
+   "correccion": "Se confirma el rescate/rendición en junio de 1950 (o mayo según Ohno), pero el detalle de agitar una tela blanca no figura en las fuentes."
+  },
+  {
+   "escena": "g_interrogatorio",
+   "afirmacion": "En Saipán, fue recibida en el muelle por Elouise Johnson y llevada ante el comandante James Johnson.",
+   "estado": "confirmado",
+   "evidencia": "sees another woman for the first time in six years at Charlie Dock, Saipan, June 1950. Woman on right is Elouise Johnson",
+   "fuente": "https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_decision",
+   "afirmacion": "El comandante James Johnson frenó un ataque militar a Anatahan para evitar una masacre.",
+   "estado": "confirmado",
+   "evidencia": "Johnson, however, had other plans. He played for time, keeping the military at bay while trying his best to get the holdouts to surrender voluntarily.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_cartas",
+   "afirmacion": "Johnson consiguió que familiares de los náufragos escribieran cartas instándolos a rendirse.",
+   "estado": "confirmado",
+   "evidencia": "He was able to get their families to write them letters urging them to surrender.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_bombardeo_papel",
+   "afirmacion": "Se lanzaron panfletos y cartas desde aviones sobre Anatahan instando a la rendición.",
+   "estado": "confirmado",
+   "evidencia": "dropping personalized surrender leaflets from planes.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_inoue",
+   "afirmacion": "Junji Inoue se rindió en junio de 1951.",
+   "estado": "confirmado",
+   "evidencia": "Junji Inoue, the day of his surrender at Anatahan, June, 1951.",
+   "fuente": "https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html",
+   "correccion": null
+  },
+  {
+   "escena": "g_pregunta",
+   "afirmacion": "Junji Inoue examinó a bordo de un buque documentos que le hicieron entender la rendición.",
+   "estado": "confirmado",
+   "evidencia": "Junji Inoue reads document urging his compatriots to surrender. Scene aboard M.V. Cocopa, Anatahan, June 1951.",
+   "fuente": "https://libweb.hawaii.edu/digicoll/ttp/ttp_htms/1993.html",
+   "correccion": null
+  },
+  {
+   "escena": "e_cierre_01",
+   "afirmacion": "Los hombres restantes se rindieron a la Marina estadounidense en 1951.",
+   "estado": "dudoso",
+   "evidencia": "In July 1951, all the remaining men surrendered and were taken off the island.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": "Otras fuentes fechan la rendición final en junio de 1951 y sitúan a los hombres supervivientes en 19 o 20 (fueron 20 repatriados en total contando a Inoue o Tanaka)."
+  },
+  {
+   "escena": "e_cierre_02",
+   "afirmacion": "El comandante Johnson organizó asientos separados en el avión para evitar confrontaciones entre náufragos enemistados.",
+   "estado": "confirmado",
+   "evidencia": "he even arranged the seating plan so that no one would have to sit near anyone they had become enemies with while on the island.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": null
+  },
+  {
+   "escena": "e_cierre_03",
+   "afirmacion": "Al regresar a Japón, se constató que esposas de los náufragos creían que habían muerto y se habían vuelto a casar.",
+   "estado": "confirmado",
+   "evidencia": "Believing her husband to be dead, the woman had married another man. She had no idea he was still alive until he reappeared.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": null
+  },
+  {
+   "escena": "e_cierre_04",
+   "afirmacion": "Kazuko Higa fue llamada despectivamente la 'Reina de Anatahan' en las publicaciones de Tokio.",
+   "estado": "confirmado",
+   "evidencia": "the woman mockingly branded the “Queen of Anatahan” before coming to such a miserable end.",
+   "fuente": "https://bentobooks.com/cage-on-the-sea/kaoru-ohno-interview.html",
+   "correccion": null
+  },
+  {
+   "escena": "e_cierre_05",
+   "afirmacion": "Kazuko Higa falleció en marzo de 1974 a los 51 años.",
+   "estado": "confirmado",
+   "evidencia": "帰国した比嘉さんが昭和49（1974）年3月に死去した",
+   "fuente": "https://www.dailyshincho.jp/article/2026/01021000/",
+   "correccion": null
+  },
+  {
+   "escena": "e_cierre_06",
+   "afirmacion": "Veinte supervivientes regresaron a Japón, entre ellos Hideyoshi Tanaka, quien llegó a tener 94 años.",
+   "estado": "confirmado",
+   "evidencia": "これは、生還者の1人、田中秀吉（94歳）の証言である... 20人の生還者を訪ね歩いたことがある。",
+   "fuente": "https://www.dailyshincho.jp/article/2024/01051050/?all=1&page=2",
+   "correccion": null
+  }
+ ]
+}
