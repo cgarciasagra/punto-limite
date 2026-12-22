@@ -128,3 +128,75 @@
   codigo: B5
   estado: pendiente
   guardado: '2026-12-17'
+- rubro: Crimen
+  referencia:
+    canal: WeDocus - The World in Documentaries
+    titulo: 'TRUE CRIME | PUSHERMAN: FRANK LUCAS & THE TRUE STORY OF AMERICAN GANGSTER (Harlem Kingpin)'
+    url: https://www.youtube.com/watch?v=kDCVppRc7vE
+    vistas: '776.832'
+    x_mediana: 4046.0
+    x_promedio: 29.6
+    suscriptores: '5.040'
+    idioma: en
+  por_que_funciono:
+    angulo: Desmitificar la leyenda urbana de un capo de la droga contrastando su mito cinematográfico con la cruda
+      realidad financiera y judicial.
+    titulo: Revelar el imperio oculto y la falsedad de las cifras que el capo popularizó.
+    emocion: Asombro e incredulidad ante la magnitud del fraude y la caída inevitable.
+  que_les_falto:
+  - profundizar en la contabilidad exacta de cómo movía el dinero de los estupefacientes a través de negocios fachada
+  - bajar a cifras exactas y contrastes visuales en pantalla el patrimonio real frente a lo incautado por la DEA
+  vuelta_de_rosca: El caso real de Griselda Blanco ('La Madrina de la Cocaína'), enfocándonos en su imperio en Miami
+    durante los años 70 y 80, sus rutas secretas de contrabando y el desplome financiero de su organización contado
+    a través de los archivos de la Operación Godfather de la DEA.
+  titulo_propuesto: 'Los 100 Millones Ocultos de Griselda Blanco: La Caída de la Madrina'
+  consulta_wikipedia:
+  - Griselda Blanco
+  - Cártel de Medellín
+  caso_en_espanol: griselda blanco historia real documental
+  cobertura_es:
+    videos: 5
+    mayor: 9845011
+    top:
+    - LOS RESTOS DE ESCOBAR | DOCUMENTAL
+    - La FAMILIA MILLONARIA que comenzaron a ASESINAR | Los asesinos de la luna | Documental
+    - Las MUJERES NARCOS más PELIGROSAS de la HISTORIA
+  codigo: B6
+  estado: pendiente
+  guardado: '2026-12-22'
+- rubro: Crimen
+  referencia:
+    canal: Hollywood Unmade
+    titulo: Donnie Brasco's Real Mob Boss Was Found With His HANDS Cut Off for Vouching for an FBI Agent
+    url: https://www.youtube.com/watch?v=UEj5DJy6qXY
+    vistas: '258.962'
+    x_mediana: 372.6
+    x_promedio: 11.2
+    suscriptores: '3.070'
+    idioma: en
+  por_que_funciono:
+    angulo: La brutal traición dentro de la mafia por infiltración del FBI, contrastando la ficción de Hollywood
+      con el macabro final real del capo.
+    titulo: Exponer el castigo supremo y la violación del código de la Cosa Nostra por confiar en la persona equivocada.
+    emocion: Suspenso, tensión mafiosa y justicia implacable.
+  que_les_falto:
+  - detallar las pérdidas financieras exactas de las familias mafiosas tras la filtración del agente encubierto
+  - cuantificar en pantalla las condenas y el colapso de la Comisión de la Mafia en Nueva York
+  vuelta_de_rosca: El caso real de Carmine Persico y el histórico Juicio de la Comisión de la Mafia (Mafia Commission
+    Trial), donde el FBI utilizó la ley RICO para desmantelar simultáneamente a las Cinco Familias de Nueva York
+    con penas de más de 100 años.
+  titulo_propuesto: 'El Juicio RICO: Cómo el FBI Destruyó a las 5 Familias de la Mafia'
+  consulta_wikipedia:
+  - Mafia Commission Trial
+  - Carmine Persico
+  caso_en_espanol: juicio comision de la mafia nueva york
+  cobertura_es:
+    videos: 3
+    mayor: 722544
+    top:
+    - En Contra de la Mafia | Testigos De La Mafia
+    - ¿Acabaron Todos a Tiros? Los Jefes de las 5 FAMILIAS de NUEVA YORK
+    - Los MÁS GRANDES TRAIDORES de la MAFIA ( Maratón de la Cosa Nostra)
+  codigo: B7
+  estado: pendiente
+  guardado: '2026-12-22'
