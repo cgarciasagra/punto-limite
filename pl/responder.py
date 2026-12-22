@@ -48,6 +48,12 @@ AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso 
                "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 
 
+
+# cómo se elige una propuesta: "2", "tema 2", "el tema 2", "elijo el 2", "opción número 2", "temas 1 y 3", "B2".
+# "tema: ..." (con dos puntos) es un tema propio y no entra acá.
+ELECCION = (r"^\s*(?:(?:elijo|eleg[ií]|elegimos|quiero|prefiero|me quedo con|vamos con|voy con|opci[oó]n(?:es)?|"
+            r"n[uú]mero|nro\.?|n°|temas?|propuestas?|la|las|el|los|#)\s*)*")
+
 def gh(*args, entrada: str | None = None) -> str:
     r = subprocess.run(["gh", *args], input=entrada, text=True, capture_output=True)
     if r.returncode != 0:
@@ -273,10 +279,9 @@ def main() -> None:
         if "propuestas" in etiquetas or "buzon" in etiquetas:
             primera_linea = orden.splitlines()[0] if orden else ""
             numeros = sorted(set(re.findall(r"\b([123])\b", primera_linea)))[:3] if "propuestas" in etiquetas and \
-                re.match(r"^\s*(?:elijo|elegimos|opci[oó]n(?:es)?|la|las|el|vamos con|#)?\s*(?:[123]|b\d+)\b",
-                         primera_linea) else []
+                re.match(ELECCION + r"(?:[123]|b\d+)\b", primera_linea, re.I) else []
             codigos = [c.upper() for c in re.findall(r"\b(b\d+)\b", primera_linea)][:3]
-            if not (numeros or codigos) and re.match(r"^\s*(?:elijo|la|el|vamos con)?\s*b\d+\b", primera_linea):
+            if not (numeros or codigos) and re.match(ELECCION + r"b\d+\b", primera_linea, re.I):
                 codigos = [c.upper() for c in re.findall(r"\b(b\d+)\b", primera_linea)][:3]
             pedidos = []
             if primera_linea.strip() in ("banco", "temas", "carpeta"):
