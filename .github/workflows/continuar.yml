@@ -3,8 +3,6 @@ name: Continuar producciones en pausa
 # La cuota gratis de imágenes de Cloudflare se renueva a las 00:00 UTC (21:00 en Argentina).
 # A las 21:25 se retoman solas las producciones que quedaron esperando cupo.
 on:
-  schedule:
-    - cron: "25 0 * * *"
   workflow_dispatch:
 
 permissions:
