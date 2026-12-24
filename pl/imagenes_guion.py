@@ -44,7 +44,7 @@ def a_la_derecha(ruta: str, tipo: str) -> Image.Image:
         caja = (int(ANCHO * 0.62), int(ALTO * 0.88))
     else:
         fondo = Image.new("RGB", (ANCHO, ALTO), FONDO)
-        caja = (int(ANCHO * 0.64), int(ALTO * 0.64))
+        caja = (int(ANCHO * 0.70), int(ALTO * 0.70))
     e = min(caja[0] / img.width, caja[1] / img.height)
     chica = img.resize((int(img.width * e), int(img.height * e)), Image.LANCZOS)
     x = ANCHO - chica.width - int(ANCHO * 0.035)
@@ -80,7 +80,8 @@ def generar(ruta: str, salida: str, usar_ia: bool = True, sin_red: bool = False)
             elif not (tipo in montaje.GENERADAS and _imagen_documental(toma, ep, img, id_k, i * 100 + k, sin_red,
                                                                        usar_ia, controles)):
                 if tipo != "MAPA_DATO":
-                    print(f"  {n:03d}: no pasó el control; va un cuadro", flush=True)
+                    motivo = "; ".join(str(x) for x in ((controles.get(id_k) or {}).get("problemas") or [])[:2])
+                    print(f"  {n:03d}: no pasó el control; va un cuadro ({motivo[:180]})", flush=True)
                     tipo = "MAPA_DATO"
                 cuadros.dibujar(toma["cuadro"], img, salida, sin_red)
             tipos[tipo] = tipos.get(tipo, 0) + 1
