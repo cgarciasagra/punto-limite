@@ -9,100 +9,100 @@ Para devolverlo, respondé el mail con:  guion:  y pegá todo este texto.
 ===== EL IMPERIO FANTASMA =====
 
 [g_costa_naufragio]
-En junio de mil novecientos cuarenta y cuatro, treinta y un náufragos japoneses llegaron a las costas rocosas de Anatahan tras el bombardeo de sus barcos.
+En junio de 1944, 31 náufragos japoneses llegaron a Anatahan. Fue tras el bombardeo de sus barcos.
 
 [g_jungla_aislamiento]
-Durante siete años, quedaron atrapados en treinta y tres kilómetros cuadrados de jungla hostil, convencidos de que la Segunda Guerra Mundial todavía continuaba.
+Quedaron atrapados 7 años en 33 kilómetros cuadrados. Estaban en una jungla hostil. Creían que la guerra seguía.
 
 [g_recursos_b29]
-Descartaron decenas de panfletos estadounidenses considerándolos engaños del enemigo. Para sobrevivir, cazaron murciélagos gigantes y forjaron cuchillos con el fuselaje de un bombardero estrellado.
+Ignoraron panfletos de Estados Unidos por creerlos falsos. Cazaron murciélagos gigantes. Hicieron cuchillos con un bombardero estrellado.
 
 [g_conflicto_armas]
-Pero la aparición de dos armas de fuego desató una carnicería que dejó once muertos. ¿Cómo lograron resistir siete años matándose entre sí por una guerra que ya no existía?
+Dos armas de fuego causaron una masacre. Murieron 11 hombres. ¿Cómo resistieron 7 años matándose por una guerra terminada?
 
 
 ===== VARADOS EN EL MAR DEL SUR =====
 
 [c_naufragio_marianas]
-En junio de mil novecientos cuarenta y cuatro, la aviación naval de los Estados Unidos despedazó tres cargueros militarizados japoneses que navegaban rumbo a Saipán: el Kaiho Maru, el Hyosuke Maru y el Akebono Maru. Entre hierros retorcidos y columnas de humo negro, treinta y un hombres lograron ganar a nado la costa rocosa de Anatahan.
+En junio de 1944, la aviación de Estados Unidos destruyó 3 cargueros japoneses. Iban rumbo a Saipán. Eran el Kaiho Maru, el Hyosuke Maru y el Akebono Maru. Entre humo, 31 hombres nadaron hasta la costa de Anatahan.
 
 [c_llegada_tanaka_kazuko]
-Uno de los náufragos era el soldado raso Hideyoshi Tanaka, quien llegó a la rompiente con graves heridas de metralla. En la playa descubrieron que la isla albergaba una pequeña plantación de cocos casi en desuso, habitada únicamente por el capataz civil y una joven campesina de Okinawa de veinticuatro años llamada Kazuko Higa.
+Uno de los náufragos era Hideyoshi Tanaka. Llegó con graves heridas de metralla. En la playa hallaron una plantación. Vivían allí un capataz civil y Kazuko Higa. Ella era una joven de 24 años de Okinawa.
 
 [c_mapa_distancia_saipan]
 Apenas cuatro semanas después, en julio de mil novecientos cuarenta y cuatro, las fuerzas aliadas tomaron Saipán, ubicada a apenas ciento treinta kilómetros en línea recta sobre el océano. Las líneas de suministro y las comunicaciones con el archipiélago nipón quedaron cercenadas por completo, sepultando a la isla en un silencio impenetrable.
 
 [c_capitulacion_evacuacion_nati]
-La hecatombe se profundizó al año siguiente. En agosto de mil novecientos cuarenta y cinco, Japón firmó la capitulación incondicional que puso fin a la Segunda Guerra Mundial. Poco después, patrulleros aliados anclaron frente a la costa para evacuar a los cuarenta y cinco habitantes nativos chamorros, despojando a Anatahan de todo nexo con la civilización.
+La crisis empeoró al año siguiente. En agosto de 1945, Japón firmó la rendición. Así terminó la Segunda Guerra Mundial. Patrulleros aliados llegaron para evacuar a 45 nativos. Anatahan perdió todo contacto con la civilización.
 
 [c_megafonos_codigo_senjinkun]
-A través de potentes megáfonos navales, los oficiales estadounidenses conminaron a los japoneses a abordar los lanchones de rescate. La respuesta fue un silencio hermético. El código de disciplina militar imperial, el Senjinkun, dictaba con implacable severidad jamás aceptar la captura viva, imponiendo la muerte antes que la supuesta ignominia de entregarse al enemigo.
+Oficiales estadounidenses usaron megáfonos navales. Conminaron a los japoneses. Debían abordar lanchones de rescate. Hubo un silencio hermético. El código Senjinkun mandaba algo severo. Jamás aceptaban la captura viva. Preferían la muerte a la ignominia. Entregarse al enemigo era inaceptable.
 
 [c_huida_caldera_selva]
-Convencidos de que las promesas de paz eran ardides para capturarlos y ejecutarlos, los soldados y tripulantes huyeron hacia la espesura de la caldera volcánica. Pero el aislamiento absoluto pronto los enfrentaría a un enemigo más implacable que cualquier flota enemiga.
+Creían que las promesas de paz eran ardides. Temían ser capturados y ejecutados. Soldados y tripulantes huyeron. Buscaron la espesura volcánica. El aislamiento absoluto los enfrentó a algo peor. Un enemigo implacable los acechaba.
 
 
 ===== LOS RESTOS DEL B-29 =====
 
 [g_supervivencia_herramientas]
-Para no morir de inanición en aquel terreno pedregoso y hostil, los náufragos organizaron partidas diarias de recolección y rastreo. En las laderas de la caldera volcánica atrapaban lagartos de roca, recogían cocos silvestres y cazaban murciélagos frugívoros de gran envergadura para obtener proteínas indispensables. Con el calzado militar completamente desintegrado por la piedra volcánica cortante, trenzaron sandalias tradicionales zoris con fibras vegetales secas y fabricaron sombreros protectores con cortezas duras de coco.
+El terreno era pedregoso y hostil. Los náufragos organizaron partidas diarias. Buscaban comida para no morir. En la caldera atrapaban lagartos. Recogían cocos silvestres. Cazaban murciélagos frugívoros gigantes. Obtenían proteínas indispensables. Sus zapatos estaban destrozados. La piedra volcánica los cortaba. Trenzaron sandalias con fibras vegetales. Fabricaron sombreros con cortezas de coco.
 
 [g_impacto_b29]
-A finales de mil novecientos cuarenta y cinco, el rugido ensordecedor de cuatro motores pesados rompió la monotonía del aislamiento. Un bombardero estadounidense B-29 perdió sustentación durante una tormenta y se estrelló contra las estribaciones rocosas de la caldera. El fuselaje quedó convertido en un botín providencial. Los japoneses desmantelaron la estructura con paciencia: transformaron planchas de metal en cacerolas, telas de paracaídas en camisas y fragmentos de duraluminio limado contra la piedra en cuchillos de caza.
+A finales de 1945 ocurrió algo. Cuatro motores pesados rugieron fuerte. Rompieron la monotonía del aislamiento. Un bombardero B-29 perdió sustentación. Ocurrió durante una tormenta. Se estrelló contra rocas de la caldera. El fuselaje fue un botín. Los japoneses lo desmantelaron. Hicieron cacerolas con planchas de metal. Usaron telas de paracaídas como camisas. Limaron duraluminio contra la piedra. Fabricaron cuchillos de caza.
 
 [g_pistolas_cabina]
-Sin embargo, al remover los hierros calcinados de la cabina, dos de los náufragos desenterraron un hallazgo imprevisto: dos pistolas automáticas calibre cuarenta y cinco, junto a cajas metálicas con decenas de proyectiles intactos. Los náufragos tomaron entonces una determinación desconcertante. No utilizaron los elementos técnicos del avión enemigo para fabricar señales costeras o intentar una fuga marítima, sino que decidieron empuñar las armas para ejercer un control feroz sobre sus propios camaradas.
+Removieron los hierros de la cabina. Dos náufragos hicieron un hallazgo. Encontraron dos pistolas calibre 45. Había cajas con decenas de proyectiles. Tomaron una determinación desconcertante. No usaron el avión para huir. Tampoco buscaron hacer señales. Decidieron empuñar las armas. Ejercieron un control feroz sobre todos.
 
 [g_quiebre_poder_kazuko]
-La posesión de aquellas dos pistolas automáticas pulverizó en un instante la precaria jerarquía militar del grupo. Ni los rangos imperiales ni la disciplina del mando importaban ya frente al poder destructivo del cañón. Los dos hombres armados impusieron un régimen de vigilancia y sometimiento, monopolizando los mejores víveres y forzando la custodia personal de Kazuko Higa bajo constante amenaza de muerte. ¿Cuánto tiempo podía sostenerse una sociedad armada en una roca volcánica antes de que comenzaran las ejecuciones?
+Las dos pistolas cambiaron todo. Destruyeron la precaria jerarquía militar. Ya no importaban los rangos. El poder de las armas mandaba. Dos hombres armados impusieron vigilancia. Sometieron al resto del grupo. Monopolizaron los mejores víveres. Custodiaban a Kazuko Higa. La amenazaban de muerte constantemente. ¿Cuánto duraría esa sociedad armada? Pronto empezarían las ejecuciones.
 
 
 ===== CAZA EN LA NIEBLA =====
 
 [g_muertes]
-Entre mil novecientos cuarenta y siete y mil novecientos cincuenta, el aislamiento derivó en una sangrienta purga interna. Once de los náufragos murieron en circunstancias siniestras: caídas desde acantilados escarpados, envenenamientos jamás esclarecidos e inexplicables heridas de bala que se cobraban vidas en la espesura.
+Entre 1947 y 1950 pasó algo oscuro. El aislamiento trajo una purga interna. Murieron once náufragos. Ocurrió en circunstancias siniestras. Hubo caídas desde acantilados. Se registraron envenenamientos misteriosos. Hubo inexplicables heridas de bala. La muerte rondaba la espesura.
 
 [g_fuga]
-Convencidos de que la presencia femenina era la raíz del exterminio mutuo, los hombres sellaron un pacto secreto para asesinar a Kazuko Higa. Advertida a tiempo, la joven escapó en la oscuridad y se internó en la intrincada selva de la costa norte.
+Culpaban a la mujer de todo. Creían que ella causaba el exterminio. Los hombres sellaron un pacto secreto. Querían asesinar a Kazuko Higa. Alguien la advirtió a tiempo. La joven escapó en la oscuridad. Se internó en la selva. Llegó a la costa norte.
 
 [g_rescate]
-Durante semanas sobrevivió oculta entre las rocas. Hasta que una mañana de junio de mil novecientos cincuenta, divisó la silueta de un buque estadounidense. Sin vacilar, corrió a los arrecifes agitando desesperadamente una tela blanca hasta lograr ser rescatada por un bote.
+Durante semanas sobrevivió oculta entre las rocas. Una mañana de junio de 1950, divisó un buque estadounidense. Sin vacilar, corrió a los arrecifes. Agitó desesperadamente una tela blanca. Logró ser rescatada por un bote.
 
 [g_interrogatorio]
-Trasladada a Saipán, fue recibida en el muelle civil por Elouise Johnson y conducida de inmediato ante el comandante naval James Johnson. En el interrogatorio, Kazuko reveló una información crucial: los nombres exactos, rangos navales y domicilios familiares de cada militar atrincherado.
+Fue trasladada a Saipán. Elouise Johnson la recibió en el muelle civil. La condujeron ante el comandante naval James Johnson. En el interrogatorio, Kazuko reveló información crucial. Dio nombres exactos, rangos navales y domicilios familiares. Eran de cada militar atrincherado.
 
 [g_decision]
-El alto mando naval estadounidense contemplaba bombardear Anatahan o desembarcar un contingente armado para liquidar la resistencia. Pero el comandante Johnson tomó una determinación radical: frenó la ofensiva militar para evitar una masacre innecesaria y viajó en persona a Tokio.
+El alto mando naval evaluaba opciones. Pensaban bombardear Anatahan. O desembarcar un contingente armado para liquidar la resistencia. El comandante Johnson tomó una determinación radical. Frenó la ofensiva militar. Evitó una masacre innecesaria. Viajó en persona a Tokio.
 
 [g_cartas]
-Con paciencia diplomática, Johnson localizó a los padres, esposas e hijos de los sobrevivientes. Consiguió más de doscientas cartas manuscritas rogándoles que volvieran vivos a sus hogares, acompañadas de periódicos frescos y fotografías familiares recientes que documentaban un Japón en paz.
+Johnson actuó con paciencia diplomática. Localizó a padres, esposas e hijos de los sobrevivientes. Consiguió más de 200 cartas manuscritas. Les rogaban volver vivos a sus hogares. Sumó periódicos frescos y fotografías familiares recientes. Documentaban un Japón en paz.
 
 [g_bombardeo_papel]
-En junio de mil novecientos cincuenta y uno, aviones militares estadounidenses sobrevolaron la caldera volcánica de Anatahan y arrojaron una llovizna de papel sobre la espesura verde. Cientos de mensajes descendieron arrastrados por las corrientes térmicas hasta caer sobre los campamentos.
+En junio de 1951 ocurrió algo nuevo. Aviones militares estadounidenses sobrevolaron la caldera de Anatahan. Arrojaron una llovizna de papel sobre la espesura. Cientos de mensajes descendieron por las corrientes térmicas. Cayeron sobre los campamentos.
 
 [g_inoue]
-El marinero Junji Inoue rompió la orden de confinamiento y descendió con sigilo hacia la costa rocosa para inspeccionar el material. Sobre el oleaje manso, un guardacostas mantenía sus motores diésel al ralentí mientras el soldado recogía las cartas esparcidas en la orilla.
+El marinero Junji Inoue rompió la orden. Descendió con sigilo hacia la costa rocosa. Quería inspeccionar el material. Un guardacostas mantenía sus motores al ralentí. El soldado recogía las cartas en la orilla.
 
 [g_pregunta]
-Al subir a bordo del buque para examinar los documentos, la caligrafía de sus propios parientes disipó cualquier sospecha de falsificación. La verdad caía con un peso abrumador: ¿aceptarían aquellos hombres que el sacrificio de siete años había sido por una guerra inexistente?
+Subió a bordo para examinar los documentos. Vio la caligrafía de sus propios parientes. Eso disipó cualquier sospecha de falsificación. La verdad cayó con peso abrumador. ¿Aceptarían que su sacrificio duró 7 años? ¿Entenderían que la guerra ya no existía?
 
 
 ===== EL REGRESO A UN PAÍS EXTRAÑO =====
 
 [e_cierre_01]
-El treinta de junio de mil novecientos cincuenta y uno, diecinueve hombres marcharon en fila sobre la playa de Anatahan vistiendo harapos de paracaídas y se entregaron formalmente a la marina.
+El 30 de junio de 1951 pasó esto. Diecinueve hombres marcharon en fila por la playa. Vestían harapos de paracaídas. Se entregaron formalmente a la marina.
 
 [e_cierre_02]
-Para evitar venganzas durante el traslado aéreo a Tokio, el comandante James Johnson diseñó un esquema riguroso de asientos separados entre los náufragos enemistados.
+James Johnson temía venganzas en el vuelo a Tokio. Creó un esquema riguroso de asientos. Separó a los náufragos enemistados.
 
 [e_cierre_03]
-Al pisar suelo japonés, hallaron ciudades reconstruidas y una ocupación militar ajena. Sus familias habían tramitado actas de defunción y la mayoría de sus esposas ya se habían vuelto a casar.
+Al llegar a Japón, vieron ciudades reconstruidas. La ocupación militar era extranjera. Sus familias habían tramitado actas de defunción. Muchas esposas ya se volvieron a casar.
 
 [e_cierre_04]
-En Tokio, los periódicos sensacionalistas convirtieron a Kazuko Higa en blanco de escarnio bajo el apodo de la Reina de Anatahan, explotando su drama en revistas y piezas teatrales.
+En Tokio, periódicos sensacionalistas atacaron a Kazuko Higa. La llamaron la Reina de Anatahan. Explotaron su drama en revistas. También lo pusieron en piezas teatrales.
 
 [e_cierre_05]
-Buscando refugio, Kazuko se trasladó a Okinawa para ganarse la vida como vendedora ambulante. Falleció en el anonimato a los cincuenta y un años, en marzo de mil novecientos setenta y cuatro.
+Kazuko buscó refugio y se mudó a Okinawa. Trabajó como vendedora ambulante. Murió anónima a los 51 años. Fue en marzo de 1974.
 
 [e_cierre_06]
-De las treinta y tres personas atrapadas en mil novecientos cuarenta y cuatro, solo veinte regresaron con vida. Décadas antes del hallazgo de rezagados célebres como Shōichi Yokoi o Hirō Onoda, este grupo decidió callar. Hideyoshi Tanaka murió a los noventa y cuatro años guardando silencio absoluto sobre los secretos enterrados en la caldera.
+Treinta y tres personas quedaron atrapadas en 1944. Solo veinte regresaron con vida. Fue décadas antes de encontrar a Yokoi y Onoda. El grupo decidió permanecer en silencio. Hideyoshi Tanaka murió a los 94 años. Guardó silencio absoluto sobre los secretos de la caldera.
