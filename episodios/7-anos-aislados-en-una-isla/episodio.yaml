@@ -204,10 +204,9 @@ escenas:
     sub: 24 AÑOS · OKINAWA
     al_decir: Kazuko
 - id: c_mapa_distancia_saipan
-  voz: Apenas cuatro semanas después, en julio de mil novecientos cuarenta y cuatro, las fuerzas aliadas tomaron
-    Saipán, ubicada a apenas ciento treinta kilómetros en línea recta sobre el océano. Las líneas de suministro
-    y las comunicaciones con el archipiélago nipón quedaron cercenadas por completo, sepultando a la isla en un
-    silencio impenetrable.
+  voz: Apenas cuatro semanas después, en julio de 1944, las fuerzas aliadas tomaron Saipán. Está ubicada a apenas
+    130 kilómetros en línea recta. Sobre el océano. Las líneas de suministro quedaron cercenadas. Las comunicaciones
+    con el archipiélago nipón también quedaron cercenadas. Sepultando a la isla en un silencio impenetrable.
   pauta: Mapa aeronaval de época mostrando la distancia crítica de 130 kilómetros entre Saipán y la solitaria Anatahan.
   imagen:
     prompt: Authentic top-down historical 1944 military navigation map of Northern Mariana archipelago, weathered
@@ -225,7 +224,7 @@ escenas:
     - 'Saipán: 130 km al sur'
     - Rutas a Tokio cortadas
     al_decir:
-    - ciento
+    - Apenas
     - comunicaciones
   personajes: []
   sonido: []
