@@ -42,6 +42,19 @@ CONSULTAS_EN = {
     "Crimen": ["biggest heist in history", "greatest con artist story", "mafia boss true story documentary",
                "cartel kingpin documentary", "famous murder case documentary", "unsolved disappearance case"],
 }
+# Y en otros idiomas grandes de YouTube: un caso que explota en portugués, francés, alemán o italiano suele estar
+# casi sin contar en español.
+CONSULTAS_OTRAS = {
+    "pt": {"Historia": ["história real incrível documentário", "naufrágio história real", "sobreviveu história real"],
+           "Crimen": ["maior assalto da história", "golpista mais famoso história", "caso criminal real documentário"]},
+    "fr": {"Historia": ["histoire vraie incroyable documentaire", "naufrage histoire vraie"],
+           "Crimen": ["le casse du siècle", "affaire criminelle célèbre documentaire", "escroc légendaire"]},
+    "de": {"Historia": ["unglaubliche wahre Geschichte Doku", "Schiffbruch wahre Geschichte"],
+           "Crimen": ["größter Raub der Geschichte", "berühmter Kriminalfall Doku"]},
+    "it": {"Historia": ["storia vera incredibile documentario"],
+           "Crimen": ["la rapina del secolo", "caso criminale famoso documentario", "boss della mafia storia vera"]},
+}
+BANDERA = {"en": "🇬🇧 inglés", "pt": "🇧🇷 portugués", "fr": "🇫🇷 francés", "de": "🇩🇪 alemán", "it": "🇮🇹 italiano"}
 MIN_DURACION = 8 * 60
 FACTOR_OUTLIER = 5
 
@@ -83,7 +96,7 @@ def es_espanol(v: dict) -> bool:
 def buscar(dias: int = 60) -> list[dict]:
     desde = (dt.datetime.utcnow() - dt.timedelta(days=dias)).strftime("%Y-%m-%dT%H:%M:%SZ")
     candidatos, idioma_busqueda = {}, {}
-    for lengua, tabla in (("es", CONSULTAS), ("en", CONSULTAS_EN)):
+    for lengua, tabla in (("es", CONSULTAS), ("en", CONSULTAS_EN), *CONSULTAS_OTRAS.items()):
         for rubro, consultas in tabla.items():
             for q in consultas:
                 try:
@@ -99,7 +112,7 @@ def buscar(dias: int = 60) -> list[dict]:
     videos = [v for v in _videos(list(candidatos))
               if _segundos(v.get("contentDetails", {}).get("duration", "")) >= MIN_DURACION
               and v.get("snippet", {}).get("liveBroadcastContent", "none") == "none"
-              and (es_espanol(v) or idioma_busqueda.get(v["id"]) == "en")]
+              and (es_espanol(v) or idioma_busqueda.get(v["id"], "es") != "es")]
     canales = {v["snippet"]["channelId"] for v in videos}
     info_canal = {}
     for cid in canales:
@@ -135,7 +148,7 @@ def buscar(dias: int = 60) -> list[dict]:
             "publicado": v["snippet"]["publishedAt"][:10],
             "minutos": round(_segundos(v.get("contentDetails", {}).get("duration", "")) / 60),
             "descripcion": v["snippet"].get("description", "")[:500],
-            "idioma": "es" if es_espanol(v) else "en",
+            "idioma": "es" if es_espanol(v) else idioma_busqueda.get(v["id"], "en"),
         })
     outliers.sort(key=lambda o: o["x_mediana"], reverse=True)
     print(f"  outliers claros: {len(outliers)}")
@@ -160,7 +173,7 @@ def cobertura_es(caso: str) -> dict:
 
 def analizar(outliers: list[dict], hechos: list[str]) -> dict:
     sistema = ("Sos estratega de contenido de un canal de YouTube en español de documentales largos (8 a 12 min) "
-               "con formato de imágenes realistas + agregados en pantalla (cifras, contrastes, fechas). Rubros: "
+               "narrados por su conductor. Rubros: "
                "historia narrativa y crimen (robos y estafas emblemáticos, capos de la mafia, narcotraficantes y sus "
                "historias de vida, asesinatos famosos contados como historia, desapariciones y muertes sin resolver "
                "célebres). Objetivo: "
@@ -179,8 +192,10 @@ def analizar(outliers: list[dict], hechos: list[str]) -> dict:
         "permita cifras y contrastes en pantalla. Nombrá el caso concreto.\n- titulo_propuesto (máx. 70 caracteres)\n"
         "- consulta_wikipedia: 2 o 3 títulos de artículos de Wikipedia (en o es) del caso, para investigarlo.\n"
         "- caso_en_espanol: cómo se busca ese caso en YouTube en español (3 a 6 palabras).\n"
-        "Hay referencias en inglés (idioma: en): valen igual, porque prueban que el tema engancha. En ese caso "
-        "explicá en vuelta_de_rosca cómo adaptarlo al público hispano (o qué caso equivalente más cercano usar).\n"
+        "Hay referencias en otros idiomas (inglés, portugués, francés, alemán, italiano): valen igual o más, porque "
+        "prueban que el tema engancha y en español suele estar poco contado. En ese caso explicá en vuelta_de_rosca "
+        "cómo adaptarlo al público hispano (o qué caso equivalente más cercano usar). La vuelta de rosca es nuestro "
+        "aporte: un ángulo, una pregunta o un dato que el video de referencia no explotó.\n"
         "Además: fuera_del_podio (1 línea) y recomendacion (cuál de las 3 y por qué, 2 líneas).\n"
         "Formato: {\"oportunidades\": [...], \"fuera_del_podio\": \"\", \"recomendacion\": \"\"}\n\n"
         f"Temas que ya hicimos (no repetir): {', '.join(hechos) or 'ninguno'}\n\n"
@@ -204,8 +219,8 @@ def a_markdown(datos: dict) -> str:
                f"**Lo que les faltó:** {o.get('que_les_falto', '')}", "",
                f"**Nuestra vuelta de rosca:** {o.get('vuelta_de_rosca', '')}", ""]
         c = o.get("cobertura_es") or {}
-        if ref.get("idioma") == "en":
-            md += ["🇬🇧 **Tema probado en inglés.**", ""]
+        if ref.get("idioma") in BANDERA:
+            md += [f"{BANDERA[ref['idioma']].split()[0]} **Tema probado en {BANDERA[ref['idioma']].split()[1]}.**", ""]
         if c:
             if c.get("videos", 0) == 0 or c.get("mayor", 0) < 50_000:
                 md += [f"🟢 **Hueco en español:** {c.get('videos', 0)} videos en español sobre este caso en los "

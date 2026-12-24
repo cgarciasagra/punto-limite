@@ -18,7 +18,7 @@ Seguridad: el repositorio es público, así que solo se obedece al dueño (lo ve
 import base64
 import json
 
-from pl import banco
+from pl import banco, correo, guionista as _gn
 import os
 import re
 import subprocess
@@ -29,21 +29,18 @@ DUENO = os.environ.get("DUENO", REPO.split("/")[0])
 AYUDA_PROPUESTAS = ("Respondé este mail (o comentá acá) con una de estas opciones:\n"
                     "- `1`, `2` o `3`, o varias (`1 y 3`): armo el guion de cada una (hasta 3 por semana).\n"
                     "- `tema: ...`: armo el guion sobre el caso o la idea que escribas (podés sumar links).\n"
-                    "- `guion: ...`: pegá tu guion y armo la pauta con las reglas del canal.\n" +
+                    "- `guion: ...`: pegá tu guion y lo ajusto a las reglas del canal.\n" +
                     "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
-               "- `aprobar` (o `seguir`): sigo con este guion y empiezo las imágenes y el video (con la cuota gratis "
-               "puede tardar 2 o 3 días).\n"
+               "- `aprobar` (o `seguir`): te mando el guion por mail como .txt, sin títulos y una frase por "
+               "línea, listo para narrar.\n"
                "- `guion:` y pegá tu versión (copiá el bloque ✏️ de arriba y no borres las marcas [entre corchetes]). "
                "También podés adjuntar un .txt comentando en GitHub. La optimizo: verifico los datos con las "
                "fuentes y corrijo lo necesario sin cambiar tu estilo, y te la devuelvo para aprobar.\n"
                "- `cambios: ...`: lo reescribo con lo que pidas y te mando la versión nueva.\n"
-               "- **Tus fotos:** comentá en GitHub y arrastrá las fotos; cada archivo con el nombre de la escena "
-               "(por ejemplo `g_cerco.jpg`). Van en esa escena en lugar de la imagen generada. Las fotos que bajes "
-               "de diarios o de la web tienen dueño: usarlas es decisión tuya.\n" +
                "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 AYUDA_BUZON = ("Respondé este mail cuando quieras con:\n- `tema: ...`: el caso o la idea (podés sumar links).\n"
-               "- `guion: ...`: tu propio guion; armo la pauta con las reglas del canal.\n"
+               "- `guion: ...`: tu propio guion; lo ajusto a las reglas del canal.\n"
                "- `banco`: te muestro todos los temas guardados.\n- `B2` (o el código que sea): armo ese tema del banco.\n" +
                "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 
@@ -238,6 +235,32 @@ def enviar_guion(ruta: str, md: str, origen: int) -> str:
     return url
 
 
+def entregar_guion(ruta: str) -> str:
+    """Guion aprobado: .txt para narrar (sin títulos, una frase por línea) por mail y adjunto en el aviso."""
+    import yaml
+    ep = yaml.safe_load(open(ruta, encoding="utf-8"))
+    texto = _gn.guion_lectura(ep)
+    carpeta = os.path.dirname(ruta)
+    nombre = f"{_gn.slug(ep.get('titulo', 'guion'))[:60]}.txt"
+    destino_txt = os.path.join(carpeta, "guion_para_narrar.txt")
+    open(destino_txt, "w", encoding="utf-8").write(texto)
+    commit([destino_txt], f"Guion aprobado para narrar: {ruta}")
+    link = f"https://github.com/{REPO}/blob/main/{destino_txt}"
+    palabras = len(texto.split())
+    try:
+        a_quien = correo.enviar_txt(
+            f"Guion aprobado: {ep.get('titulo', '')}",
+            f"Te paso el guion aprobado de «{ep.get('titulo', '')}» para narrar.\n\n"
+            f"{palabras} palabras · unos {round(palabras / 150)} minutos · una frase por línea.\n\n"
+            "Título para YouTube: " + ep.get("titulo", "") + "\nAlternativa: " + ep.get("titulo_b", "") +
+            "\n\n— Punto Límite", nombre, texto)
+        envio = f"Te lo mandé por mail a **{a_quien}** como `{nombre}`."
+    except RuntimeError as e:
+        envio = f"⚠️ No pude mandarlo por mail: {e}. Bajalo de acá."
+    return (f"Aprobado ✅ {envio}\n\n📄 **Guion para narrar:** {link} (botón de descarga arriba a la derecha)\n\n"
+            f"<details><summary>Ver el texto</summary>\n\n```\n{texto[:60000]}```\n\n</details>")
+
+
 def _hay_produccion_en_curso() -> bool:
     for estado in ("in_progress", "queued"):
         datos = json.loads(gh("api", f"repos/{REPO}/actions/workflows/prueba.yml/runs?status={estado}&per_page=5"))
@@ -367,12 +390,7 @@ def main() -> None:
                                  f"{' y '.join(numeros)} con el mejor modelo (2 opciones cada una). Te llega en unos minutos.")
             elif re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí|seguir|sigue|seguimos|adelante)\b", orden):
                 if "guion" in etiquetas:
-                    if producir(ruta) == "cola":
-                        comentar(numero, "Aprobado ✅ Hay otro video en producción: este queda en la cola y arranca "
-                                         "solo cuando le toque. Te aviso por mail cuando esté.")
-                    else:
-                        comentar(numero, "Aprobado ✅ Arranqué las imágenes y el video. Con la cuota gratis puede "
-                                         "tardar 2 o 3 días; sigue solo cada noche. Te aviso por mail cuando esté.")
+                    comentar(numero, entregar_guion(ruta))
                 else:
                     tag = dato_oculto(cuerpo_issue, "TAG")
                     if tag:

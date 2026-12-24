@@ -40,7 +40,12 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   La víctima es una persona con nombre e historia, no un objeto de morbo. En casos sin resolver nadie es culpable
   sin condena: "sospechoso", "nunca fue acusado", "fue absuelto", tal como digan las fuentes. Nada de teorías
   presentadas como hechos. Nada de casos con víctimas menores de edad.
-- Español rioplatense neutro, claro, directo y con ritmo. Frases cortas. Nada de tono académico.
+- Español rioplatense neutro, claro, directo y con ritmo. Nada de tono académico.
+- FRASES PARA DECIR DE MEMORIA: el dueño lo narra con un sistema que le dicta frase por frase, así que cada
+  oración tiene como máximo 14 palabras, y entre dos signos de puntuación (coma, punto, punto y coma, dos puntos,
+  signos de pregunta o exclamación) nunca hay más de 9 palabras. Una idea por oración. Preferí el punto a la coma.
+  Nada de subordinadas encadenadas ni paréntesis. Sujeto, verbo y dato: "Eran treinta y un hombres. Nadie los
+  buscaba." en vez de una oración larga con tres comas.
 - Entre 1.300 y 1.700 palabras de narración en total (8 a 12 minutos).
 - ESTRUCTURA FIJA EN 5 BLOQUES:
   1. GANCHO (30-45 s, 90-110 palabras): conflicto, contradicción o pérdida concreta, con una cifra brutal y una
@@ -72,7 +77,7 @@ REGLAS = """REGLAS DEL CANAL (obligatorias):
   generado"}: el sistema busca la foto real con licencia libre y solo si no existe usa el prompt. Las generadas
   completan (atmósfera, lugares genéricos, detalles), nunca reemplazan a una foto real que existe, y nunca
   inventan la cara de una persona real ni un documento que parezca auténtico.
-- Números escritos con letras en la narración (la voz los lee mejor): "mil novecientos ochenta y nueve".
+- Fechas y cifras en números (más fáciles de recordar al leer): "en 1944", "31 hombres", "19 millones".
 - GUION Y MONTAJE ACOPLADOS: cada escena trae su imagen, su movimiento, su agregado exacto (fecha, cifra, mapa,
   contraste) cuando corresponde y un ambiente sonoro sutil acorde al lugar.
 - COHERENCIA VISUAL OBLIGATORIA: lo que se ve nunca contradice una cifra o una cantidad del guion. Si la voz dice
@@ -342,14 +347,8 @@ def imagenes_grupo(datos: dict) -> bool:
 def validar(ep: dict) -> list[str]:
     """Corrige lo que se puede y devuelve observaciones para el dueño."""
     obs = marcar_protagonistas(ep)
-    if es_caso_real(ep):
-        reales = sum(1 for e in ep.get("escenas", []) if (e.get("imagen") or {}).get("commons"))
-        if reales < max(3, len(ep.get("escenas", [])) // 5):
-            obs.append(f"Caso real: solo {reales} escenas buscan fotos reales del caso; la regla pide usar las "
-                       "imágenes reales primero y completar con generadas.")
     personajes = ep.get("personajes") or {}
-    escenas = [e for e in ep.get("escenas", []) if e.get("voz") and ((e.get("imagen") or {}).get("prompt")
-                                                                      or (e.get("imagen") or {}).get("commons"))]
+    escenas = [e for e in ep.get("escenas", []) if e.get("voz")]
     ids = set()
     for k, e in enumerate(escenas):
         e["id"] = slug(e.get("id") or f"e{k}").replace("-", "_")[:30] or f"e{k}"
@@ -389,10 +388,13 @@ def validar(ep: dict) -> list[str]:
             _norm(s.split("@")[1]) in t for t in tokens)]
     if escenas and not any(a.get("tipo") == "marca" for a in escenas[-1]["agregados"]):
         escenas[-1]["agregados"].append({"tipo": "marca", "al_fin": True})
-    obs += revisar_ritmo(escenas)
     ep["escenas"] = escenas
     palabras = sum(len(e["voz"].split()) for e in escenas)
     ep["_palabras"] = palabras
+    largas = frases_largas(ep)
+    if largas:
+        obs.append(f"{len(largas)} frase(s) todavía largas para decir de memoria (más de {MAX_ORACION} palabras o "
+                   f"más de {MAX_TRAMO} entre signos), por ejemplo: «{largas[0][1][:120]}»")
     if not 1300 <= palabras <= 1700:
         obs.append(f"El guion tiene {palabras} palabras (la regla pide 1.300 a 1.700).")
     gancho = 0
@@ -440,7 +442,7 @@ def aprobacion_md(ep: dict, obs: list[str], verificacion: str, ruta_yaml: str) -
           f"**Título:** {ep.get('titulo', '')}", f"**Alternativa (A/B):** {ep.get('titulo_b', '')}", "",
           f"**Miniatura:** {ep.get('miniatura', '')}", "",
           f"**Largo:** {ep.get('_palabras', 0)} palabras · ~{round(ep.get('_palabras', 0) / 150, 1)} min · "
-          f"{len(ep['escenas'])} escenas · ~{round(ep.get('_palabras', 0) / 12)} imágenes (una cada ~5 s)", ""]
+          f"{len(ep['escenas'])} escenas · {len(oraciones(' '.join(e['voz'] for e in ep['escenas'])))} frases", ""]
     if obs or ep.get("notas"):
         md += ["**Para revisar:**", ""] + [f"- {o}" for o in obs] + ([f"- {ep['notas']}"] if ep.get("notas") else []) + [""]
     md += ["### Guion", ""]
@@ -448,26 +450,6 @@ def aprobacion_md(ep: dict, obs: list[str], verificacion: str, ruta_yaml: str) -
         if e.get("capitulo"):
             md += ["", f"**[{e['capitulo'].upper()}]**", ""]
         md.append(e["voz"])
-    md += ["", "### Pauta por bloque", "",
-           "Cada fila: **Narración** · **Imagen base** · **Agregado en pantalla** · **Ambiente sonoro** · "
-           "**Chequeo de coherencia**.", ""]
-    cab = ["| Narración | Imagen base | Agregado en pantalla | Ambiente sonoro | Chequeo de coherencia |",
-           "|---|---|---|---|---|"]
-    abierto = False
-    for e in ep["escenas"]:
-        if e.get("capitulo") or not abierto:
-            md += ["", f"#### {(e.get('capitulo') or 'Bloque').upper()}", ""] + cab
-            abierto = True
-        ag = " · ".join(_desc_agregado(a) for a in e.get("agregados", []) if a.get("tipo") != "marca") or "—"
-        img = e.get("pauta") or (e["imagen"].get("prompt") or f"archivo: {e['imagen'].get('commons', '')}")[:110]
-        img += f" ({e.get('movimiento')}" + (f", {e['atmosfera']}" if e.get("atmosfera") not in (None, "ninguna") else "") + ")"
-        son = " · ".join(x for x in [e.get("ambiente"), e.get("musica") and f"música {e['musica']}",
-                                    *(f"golpe en «{g.split('@')[1]}»" for g in e.get("sonido", []))] if x) or "—"
-        if e.get("capitulo") and e is not ep["escenas"][0]:
-            son += " · transición de bloque"
-        voz_corta = e["voz"] if len(e["voz"]) <= 140 else e["voz"][:137] + "…"
-        celdas = [voz_corta, img, ag, son, e.get("chequeo") or "—"]
-        md.append("| " + " | ".join(str(c).replace("|", "/").replace("\n", " ") for c in celdas) + " |")
     repo = os.environ.get("GITHUB_REPOSITORY", "cgarciasagra/punto-limite")
     txt = os.path.join(os.path.dirname(ruta_yaml), "guion.txt")
     md += ["", "### ✏️ Para corregirlo", "",
@@ -493,6 +475,68 @@ def _desc_agregado(a: dict) -> str:
     if t == "ficha":
         return f"ficha {a.get('texto')} · {a.get('sub', '')}"
     return f"{t}: {a.get('texto', '')}"
+
+
+MAX_ORACION = 14  # palabras por oración
+MAX_TRAMO = 9     # palabras entre dos signos de puntuación
+
+
+def oraciones(texto: str) -> list[str]:
+    return [o.strip() for o in re.split(r"(?<=[.!?…])\s+", texto or "") if o.strip()]
+
+
+def _cuenta(t: str) -> int:
+    return len(re.findall(r"[\wÁÉÍÓÚÜÑáéíóúüñ]+(?:[.,]\d+)*", t))
+
+
+def frase_larga(o: str) -> bool:
+    """Larga para decirla de memoria: la oración entera o un tramo entre signos de puntuación."""
+    tramos = [t for t in re.split(r"[,;:.!?¿¡…—()]", o) if t.strip()]
+    return _cuenta(o) > MAX_ORACION or any(_cuenta(t) > MAX_TRAMO for t in tramos)
+
+
+def frases_largas(ep: dict) -> list[tuple[str, str]]:
+    return [(e["id"], o) for e in ep["escenas"] for o in oraciones(e.get("voz", "")) if frase_larga(o)]
+
+
+def acortar_frases(ep: dict, vueltas: int = 2) -> dict:
+    """Reescribe solo las escenas con frases largas: mismos hechos, mismo orden, oraciones cortas para decir de
+    memoria. Si la IA no responde o empeora, queda como estaba."""
+    for _ in range(vueltas):
+        largas = frases_largas(ep)
+        if not largas:
+            break
+        ids = list(dict.fromkeys(i for i, _ in largas))
+        por_id = {e["id"]: e for e in ep["escenas"]}
+        sistema = ("Sos editor de guiones para narración en voz alta. Partís frases largas en frases cortas, sin "
+                   "cambiar los hechos ni el tono. Respondé solo JSON.")
+        pedido = (f"Estas escenas tienen frases demasiado largas para decirlas de memoria. Reescribí cada escena con "
+                  f"oraciones de máximo {MAX_ORACION} palabras y sin tramos de más de {MAX_TRAMO} palabras entre "
+                  "signos de puntuación. Mismos hechos, mismas cifras y nombres, mismo orden, mismo largo total "
+                  "aproximado. No agregues ni quites datos. Preferí el punto a la coma. Cifras en números.\n"
+                  'Devolvé {"escenas": [{"id": "...", "voz": "..."}]}.\n\n'
+                  + "\n".join(f"[{i}] {por_id[i]['voz']}" for i in ids))
+        try:
+            r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea="frases cortas para decir de memoria")
+        except ia.SinServicio:
+            break
+        for x in (r.get("escenas") or []) if isinstance(r, dict) else []:
+            e = por_id.get(x.get("id"))
+            nueva = re.sub(r"\s+", " ", x.get("voz") or "").strip()
+            if not e or not nueva:
+                continue
+            antes = sum(frase_larga(o) for o in oraciones(e["voz"]))
+            despues = sum(frase_larga(o) for o in oraciones(nueva))
+            if despues < antes and 0.75 < _cuenta(nueva) / max(_cuenta(e["voz"]), 1) < 1.3:
+                e["voz"] = nueva
+    return ep
+
+
+def guion_lectura(ep: dict) -> str:
+    """El guion para narrar: sin título, sin bloques ni marcas. Una oración por línea y un renglón en blanco
+    entre escenas."""
+    partes = ["\n".join(oraciones(e.get("voz", ""))) for e in ep["escenas"] if e.get("voz", "").strip()]
+    return "\n\n".join(partes).strip() + "\n"
 
 
 def guion_txt(ep: dict) -> str:
@@ -620,8 +664,6 @@ def optimizar_version(ep: dict, dir_sal: str) -> tuple[dict, list[dict]]:
             por_id[x["id"]]["voz"] = re.sub(r"\s+", " ", x["voz"]).strip()
     if isinstance(r, dict):
         cambios = [c for c in r.get("cambios") or [] if c.get("escena") in por_id]
-    for e in ep["escenas"]:
-        e["voz"] = para_la_voz(e["voz"])
     movidos = _sincronizar_agregados(ep)
     if movidos:
         cambios.append({"escena": ", ".join(movidos), "antes": "", "despues": "",
@@ -760,9 +802,9 @@ def armar(base: str, consultas: list[str], urls: list[str], extra: str = "", car
     obs = validar(ep)
     if not por_bloques:
         ep = _ajustar_largo(ep, ftxt)
-        obs = validar(ep)
+    ep = acortar_frases(ep)
+    obs = validar(ep)
     obs += sorted(set(detectar_relleno(ep["escenas"])))[:5]
-    obs += etapas.coherencia_pauta(ep, carpeta or os.path.join("episodios", slug(ep.get("titulo", "episodio"))))
     ruta = guardar(ep, carpeta)
     try:
         verif = etapas.verificar(ep, os.path.dirname(ruta))
@@ -795,8 +837,8 @@ def main() -> None:
         actual = yaml.safe_load(open(a.revisar, encoding="utf-8"))
         ep, obs1 = aplicar_texto(actual, open(a.editado, encoding="utf-8").read())
         ep, cambios = optimizar_version(ep, os.path.dirname(a.revisar))
+        ep = acortar_frases(ep)
         obs = obs1 + validar(ep) + sorted(set(detectar_relleno(ep["escenas"])))[:5]
-        obs += etapas.coherencia_pauta(ep, os.path.dirname(a.revisar))
         ruta = guardar(ep, os.path.dirname(a.revisar))
         try:
             verif = etapas.verificar(ep, os.path.dirname(ruta))

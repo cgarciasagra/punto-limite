@@ -4,8 +4,6 @@ name: Muestra de imágenes
 # Corre una vez sola el 18/12 a las 00:07 UTC (21:07 Argentina), apenas se renueva la cuota gratis
 # y antes de que siga la producción (21:25). También se puede correr a mano.
 on:
-  schedule:
-    - cron: "7 0 18 12 *"
   workflow_dispatch:
     inputs:
       episodio:
