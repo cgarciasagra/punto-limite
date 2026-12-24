@@ -244,7 +244,7 @@ def entregar_guion(ruta: str) -> str:
     nombre = f"{_gn.slug(ep.get('titulo', 'guion'))[:60]}.txt"
     destino_txt = os.path.join(carpeta, "guion_para_narrar.txt")
     open(destino_txt, "w", encoding="utf-8").write(texto)
-    commit([destino_txt], f"Guion aprobado para narrar: {ruta}")
+    commit([carpeta], f"Guion aprobado para narrar: {ruta}")
     link = f"https://github.com/{REPO}/blob/main/{destino_txt}"
     palabras = len(texto.split())
     try:

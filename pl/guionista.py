@@ -506,30 +506,39 @@ def acortar_frases(ep: dict, vueltas: int = 2) -> dict:
         largas = frases_largas(ep)
         if not largas:
             break
-        ids = list(dict.fromkeys(i for i, _ in largas))
+        todos = list(dict.fromkeys(i for i, _ in largas))
         por_id = {e["id"]: e for e in ep["escenas"]}
-        sistema = ("Sos editor de guiones para narración en voz alta. Partís frases largas en frases cortas, sin "
-                   "cambiar los hechos ni el tono. Respondé solo JSON.")
-        pedido = (f"Estas escenas tienen frases demasiado largas para decirlas de memoria. Reescribí cada escena con "
-                  f"oraciones de máximo {MAX_ORACION} palabras y sin tramos de más de {MAX_TRAMO} palabras entre "
-                  "signos de puntuación. Mismos hechos, mismas cifras y nombres, mismo orden, mismo largo total "
-                  "aproximado. No agregues ni quites datos. Preferí el punto a la coma. Cifras en números.\n"
-                  'Devolvé {"escenas": [{"id": "...", "voz": "..."}]}.\n\n'
-                  + "\n".join(f"[{i}] {por_id[i]['voz']}" for i in ids))
-        try:
-            r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea="frases cortas para decir de memoria")
-        except ia.SinServicio:
-            break
-        for x in (r.get("escenas") or []) if isinstance(r, dict) else []:
-            e = por_id.get(x.get("id"))
-            nueva = re.sub(r"\s+", " ", x.get("voz") or "").strip()
-            if not e or not nueva:
-                continue
-            antes = sum(frase_larga(o) for o in oraciones(e["voz"]))
-            despues = sum(frase_larga(o) for o in oraciones(nueva))
-            if despues < antes and 0.75 < _cuenta(nueva) / max(_cuenta(e["voz"]), 1) < 1.3:
-                e["voz"] = nueva
+        for k in range(0, len(todos), 8):  # de a 8 escenas: respuestas cortas y completas
+            _acortar_tanda(todos[k:k + 8], por_id)
     return ep
+
+
+def _acortar_tanda(ids: list[str], por_id: dict) -> None:
+    sistema = ("Sos editor de guiones para narración en voz alta. Partís frases largas en frases cortas, sin "
+               "cambiar los hechos ni el tono. Respondé solo JSON.")
+    pedido = (f"Estas escenas tienen frases demasiado largas para decirlas de memoria. Reescribí cada escena con "
+              f"oraciones de máximo {MAX_ORACION} palabras y sin tramos de más de {MAX_TRAMO} palabras entre "
+              "signos de puntuación. Mismos hechos, mismas cifras y nombres, mismo orden, mismo largo total "
+              "aproximado. No agregues ni quites datos. Preferí el punto a la coma. Cifras en números.\n"
+              'Devolvé {"escenas": [{"id": "...", "voz": "..."}]}.\n\n'
+              + "\n".join(f"[{i}] {por_id[i]['voz']}" for i in ids))
+    try:
+        r = ia.pedir("redactor", sistema, pedido, como_json=True, tarea="frases cortas para decir de memoria")
+    except ia.SinServicio:
+        return
+    for x in (r.get("escenas") or []) if isinstance(r, dict) else []:
+        e = por_id.get(x.get("id"))
+        nueva = re.sub(r"\s+", " ", x.get("voz") or "").strip()
+        if not e or not nueva:
+            continue
+        antes = sum(frase_larga(o) for o in oraciones(e["voz"]))
+        despues = sum(frase_larga(o) for o in oraciones(nueva))
+        # las cifras pasan a números ("mil novecientos cuarenta y cuatro" → 1944): el largo puede bajar bastante
+        if despues < antes and 0.55 < _cuenta(nueva) / max(_cuenta(e["voz"]), 1) < 1.4:
+            e["voz"] = nueva
+        else:
+            print(f"  frases cortas: {e['id']} sin cambio ({antes}→{despues} largas, "
+                  f"{_cuenta(e['voz'])}→{_cuenta(nueva)} palabras)")
 
 
 def guion_lectura(ep: dict) -> str:
