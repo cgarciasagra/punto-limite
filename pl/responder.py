@@ -290,6 +290,14 @@ def main() -> None:
         return
     issue = evento["issue"]
     numero, cuerpo_issue = issue["number"], issue.get("body") or ""
+    # un aviso ya cerrado (o que se cierra junto con el comentario) no lleva respuesta: cada respuesta es un mail
+    try:
+        estado = json.loads(gh("api", f"repos/{REPO}/issues/{numero}")).get("state", issue.get("state"))
+    except Exception:
+        estado = issue.get("state")
+    if estado == "closed":
+        print(f"Issue #{numero} cerrado: no se responde.")
+        return
     etiquetas = {l["name"] for l in issue.get("labels", [])}
     texto = limpiar(evento["comment"]["body"])
     adjunto = texto_adjunto(texto)  # en lo que escribió el dueño, no en la parte citada del mail
