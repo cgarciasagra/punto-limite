@@ -185,6 +185,9 @@ def prompt_final(toma: dict, ep: dict, seguro: bool = False) -> str:
         base += ", no people"
     elif toma["tipo"] == "ESCENA":
         base += ", cinematic film still, faces turned away or in shadow"
+    if ep.get("_lado_libre") == "izquierda":  # el conductor aparece a la izquierda del video
+        base += (". Composition: the main subject placed in the right half of the frame, the left third calm and "
+                 "empty (plain dark wall, sky, shadow or soft out-of-focus background)")
     return f"{base}. {estilo(ep)}"
 
 
@@ -197,6 +200,9 @@ def chequeo(toma: dict, seguro: bool = False, ep: dict | None = None) -> str:
             + (f"The story happens around {anio}: cars, clothes and phones of that time are correct. " if anio else
                "Cars, clothes and phones of recent decades are correct, not anachronisms. ")
             + "Unreadable marks or blurry blank paper are fine; only real readable letters or words are a problem. ")
+    if (ep or {}).get("_lado_libre") == "izquierda":
+        base += ("The narrator will stand over the LEFT third of the frame: if the main subject or any important "
+                 "element sits in the left third, ok=false. ")
     if seguro or toma["tipo"] == "OBJETO_ENTORNO":
         return base + "No person in the foreground; a close portrait of a person means ok=false."
     return base + ("People may appear in medium or wide shots, from behind, in profile or in shadow. A close frontal "

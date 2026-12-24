@@ -1,0 +1,147 @@
+name: Imágenes del guion
+
+# Cuando apruebas un guion: genera una imagen por frase (con el contexto de toda la historia y lo importante a la
+# derecha, porque el conductor narra desde la izquierda) y te las manda por mail en zips de menos de 25 MB.
+# Si se termina la cuota gratis de imágenes del día, guarda lo hecho y sigue sola a las 21:25 (Argentina).
+on:
+  workflow_dispatch:
+    inputs:
+      episodio:
+        description: "Archivo del episodio (episodios/<caso>/episodio.yaml)"
+        required: true
+      aviso:
+        description: "Número de issue donde dejar el resultado (opcional)"
+        default: "0"
+  schedule:
+    - cron: "25 0 * * *"
+
+permissions:
+  contents: write
+  issues: write
+  actions: write
+
+concurrency:
+  group: imagenes-guion
+  cancel-in-progress: false
+
+jobs:
+  retomar:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Retomar las que quedaron sin cuota
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          for num in $(gh api "repos/$GH_REPO/issues?labels=imagenes-pendientes&state=open" --jq '.[].number'); do
+            CUERPO=$(gh api "repos/$GH_REPO/issues/$num" --jq .body)
+            EP=$(printf '%s' "$CUERPO" | sed -n 's/.*<!--EPISODIO:\(.*\)-->.*/\1/p' | head -1)
+            AV=$(printf '%s' "$CUERPO" | sed -n 's/.*<!--AVISO:\(.*\)-->.*/\1/p' | head -1)
+            if [ -n "$EP" ]; then
+              gh workflow run imagenes_guion.yml -f episodio="$EP" -f aviso="${AV:-0}"
+              gh issue close "$num" --comment "Retomado: sigue generando las imágenes."
+            fi
+          done
+
+  imagenes:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Instalar herramientas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-spa
+          pip install -q -r requirements.txt
+      - name: Recuperar imágenes ya generadas
+        uses: actions/cache/restore@v4
+        with:
+          path: salida
+          key: imagenes-${{ inputs.episodio }}-${{ github.run_id }}
+          restore-keys: |
+            imagenes-${{ inputs.episodio }}-
+      - name: Generar una imagen por frase
+        id: generar
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DUENO: ${{ github.repository_owner }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MAIL_USUARIO: ${{ secrets.MAIL_USUARIO }}
+          MAIL_CLAVE: ${{ secrets.MAIL_CLAVE }}
+          MAIL_DESTINO: ${{ secrets.MAIL_DESTINO }}
+          EPISODIO: ${{ inputs.episodio }}
+        run: |
+          set +e
+          python -m pl.imagenes_guion "$EPISODIO" --salida salida
+          echo "codigo=$?" >> "$GITHUB_OUTPUT"
+      - name: Guardar lo generado (aunque falte cuota)
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: salida
+          key: imagenes-${{ inputs.episodio }}-${{ github.run_id }}
+      - name: Sin cuota hoy, sigue mañana
+        if: steps.generar.outputs.codigo == '3'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EPISODIO: ${{ inputs.episodio }}
+          AVISO: ${{ inputs.aviso }}
+        run: |
+          gh label create imagenes-pendientes --force --color fbca04 >/dev/null
+          printf '%s\n\n%s\n\n<!--EPISODIO:%s-->\n<!--AVISO:%s-->\n' \
+            "@${{ github.repository_owner }} Se terminó la cuota gratis de imágenes del día." \
+            "Lo hecho quedó guardado; sigue sola hoy a las 21:25 y te llegan por mail cuando estén todas." \
+            "$EPISODIO" "$AVISO" > pendiente.md
+          gh issue create --title "⏳ Imágenes en pausa: $EPISODIO" --label imagenes-pendientes --body-file pendiente.md
+      - name: Falló
+        if: steps.generar.outputs.codigo != '0' && steps.generar.outputs.codigo != '3'
+        run: exit 1
+      - name: Subir y mandar por mail
+        if: steps.generar.outputs.codigo == '0'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DUENO: ${{ github.repository_owner }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          GEMINI_API_KEY_3: ${{ secrets.GEMINI_API_KEY_3 }}
+          GEMINI_API_KEY_4: ${{ secrets.GEMINI_API_KEY_4 }}
+          GEMINI_API_KEY_5: ${{ secrets.GEMINI_API_KEY_5 }}
+          GEMINI_API_KEY_6: ${{ secrets.GEMINI_API_KEY_6 }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          MAIL_USUARIO: ${{ secrets.MAIL_USUARIO }}
+          MAIL_CLAVE: ${{ secrets.MAIL_CLAVE }}
+          MAIL_DESTINO: ${{ secrets.MAIL_DESTINO }}
+          EPISODIO: ${{ inputs.episodio }}
+          AVISO: ${{ inputs.aviso }}
+          RUN: ${{ github.run_id }}
+        run: |
+          CASO=$(basename "$(dirname "$EPISODIO")")
+          TAG="imagenes-$CASO-$RUN"
+          python - <<'PY'
+          import os, sys
+          sys.path.insert(0, ".")
+          from pl.enviar_imagenes import completo
+          completo("salida/entrega", "salida")
+          PY
+          gh release create "$TAG" salida/imagenes.zip salida/entrega/LISTA.txt --title "Imágenes: $CASO" --notes "Una imagen por frase del guion, numeradas como sus líneas." --prerelease
+          LINK="https://github.com/$GITHUB_REPOSITORY/releases/download/$TAG/imagenes.zip"
+          python -m pl.enviar_imagenes salida --base "$CASO" --link "$LINK"
+          if [ "$AVISO" != "0" ] && [ -n "$AVISO" ]; then gh issue comment "$AVISO" --body-file salida/aviso_imagenes.md; fi
+          cat salida/aviso_imagenes.md >> "$GITHUB_STEP_SUMMARY"
