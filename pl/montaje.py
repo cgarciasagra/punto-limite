@@ -168,6 +168,8 @@ _PAPELES = [
     (r"\b(?:documents?|papers|files|reports?|dossiers?|letters?|notes?)\b", "blank sheets"),
     (r"\blicen[cs]e plates?\b", "bumper"),
     (r"\b(?:screens?|monitors?)\b", "dark screen"),
+    (r"\b(?:open )?(?:books?|notebooks?|diar(?:y|ies)|journals?|ledgers?)\b", "closed leather-bound book"),
+    (r"\b(?:leaflets?|pamphlets?|flyers?|posters?)\b", "weathered blank paper sheets"),
     (r"\bevidence markers?\b", "plain evidence cones"),
 ]
 
@@ -199,7 +201,8 @@ def chequeo(toma: dict, seguro: bool = False, ep: dict | None = None) -> str:
             "texture or palette, or for not being a photograph. Judge only content. "
             + (f"The story happens around {anio}: cars, clothes and phones of that time are correct. " if anio else
                "Cars, clothes and phones of recent decades are correct, not anachronisms. ")
-            + "Unreadable marks or blurry blank paper are fine; only real readable letters or words are a problem. ")
+            + "Unreadable marks or blurry blank paper are fine; real readable letters, words or characters in ANY script "
+              "(Latin, Japanese, Chinese, Arabic…) are a problem: ok=false. ")
     if (ep or {}).get("_lado_libre") == "izquierda":
         base += ("The narrator will stand over the LEFT third of the frame: if the main subject or any important "
                  "element sits in the left third, ok=false. ")

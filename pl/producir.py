@@ -104,6 +104,16 @@ def _imagen_documental(toma: dict, ep: dict, destino: str, id_k: str, semilla: i
             if leidas:
                 nota = dict(nota, ok=False, problemas=[f"letras visibles (OCR): {' '.join(leidas[:4])}"]
                             + list(nota.get("problemas") or []))
+        if nota.get("ok") is False and ep.get("_lado_libre") == "izquierda" and usar_ia and not sin_red and any(
+                re.search(r"\bleft\b|izquierd", str(p_), re.I) for p_ in (nota.get("problemas") or [])):
+            # lo importante quedó a la izquierda: la imagen espejada lo pone a la derecha (no lleva texto)
+            from PIL import Image as _Im, ImageOps as _Ops
+            _Ops.mirror(_Im.open(alt)).save(alt, quality=94)
+            nota = etapas.ojo(alt, dict(esc, contexto=etapas.contexto_visual(toma["frase"], ep)))
+            if lectura.palabras_visibles(alt):
+                nota = dict(nota, ok=False)
+            print(f"  {id_k}: espejada para dejar libre la izquierda → {'ok' if nota.get('ok') is not False else 'no'}",
+                  flush=True)
         if nota.get("ok") is not False:
             if alt != destino:
                 shutil.copyfile(alt, destino)
