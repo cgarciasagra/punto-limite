@@ -36,3 +36,25 @@ def enviar_txt(asunto: str, cuerpo: str, nombre_archivo: str, contenido: str) ->
     except (smtplib.SMTPException, OSError) as e:
         raise RuntimeError(f"Gmail rechazó el envío ({e.__class__.__name__}: {str(e)[:150]})") from e
     return destino
+
+
+def enviar_archivos(asunto: str, cuerpo: str, archivos: list[str]) -> str:
+    """Un mail con varios adjuntos (zip, txt). Gmail admite hasta 25 MB por mail: el que llama los reparte."""
+    usuario, clave = os.environ.get("MAIL_USUARIO", ""), os.environ.get("MAIL_CLAVE", "").replace(" ", "")
+    destino = os.environ.get("MAIL_DESTINO") or DESTINO
+    if not (usuario and clave):
+        raise RuntimeError("falta configurar la cuenta que envía (secretos MAIL_USUARIO y MAIL_CLAVE)")
+    msj = EmailMessage()
+    msj["From"], msj["To"], msj["Subject"] = f"Punto Límite <{usuario}>", destino, asunto
+    msj.set_content(cuerpo)
+    for ruta in archivos:
+        tipo = ("application", "zip") if ruta.endswith(".zip") else ("text", "plain")
+        msj.add_attachment(open(ruta, "rb").read(), maintype=tipo[0], subtype=tipo[1],
+                           filename=os.path.basename(ruta))
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=120) as s:
+            s.login(usuario, clave)
+            s.send_message(msj)
+    except (smtplib.SMTPException, OSError) as e:
+        raise RuntimeError(f"Gmail rechazó el envío ({e.__class__.__name__}: {str(e)[:150]})") from e
+    return destino

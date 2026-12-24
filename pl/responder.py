@@ -33,7 +33,7 @@ AYUDA_PROPUESTAS = ("Respondé este mail (o comentá acá) con una de estas opci
                     "\n**Material extra (opcional):** busco solo notas de diarios sobre el tema. Si querés sumar algo, pegá los links en el mail, o pegá el texto (tus notas de un documental, una transcripción) después de una línea `fuente:`. Los adjuntos por mail no llegan, y los links de YouTube o Netflix no se pueden leer: pegá el texto.")
 AYUDA_GUION = ("Respondé este mail (o comentá acá) con:\n"
                "- `aprobar` (o `seguir`): te mando el guion por mail como .txt, sin títulos y una frase por "
-               "línea, listo para narrar.\n"
+               "línea, listo para narrar, y después las imágenes (una por frase) en zips.\n"
                "- `guion:` y pegá tu versión (copiá el bloque ✏️ de arriba y no borres las marcas [entre corchetes]). "
                "También podés adjuntar un .txt comentando en GitHub. La optimizo: verifico los datos con las "
                "fuentes y corrijo lo necesario sin cambiar tu estilo, y te la devuelvo para aprobar.\n"
@@ -391,6 +391,11 @@ def main() -> None:
             elif re.match(r"^\s*(aprobar|aprobado|apruebo|ok|dale|si|sí|seguir|sigue|seguimos|adelante)\b", orden):
                 if "guion" in etiquetas:
                     comentar(numero, entregar_guion(ruta))
+                    gh("workflow", "run", "imagenes_guion.yml", "-f", f"episodio={ruta}", "-f", f"aviso={numero}")
+                    comentar(numero, "🖼️ Ya empecé las imágenes: una por frase, numeradas como las líneas del guion "
+                                     "y con lo importante a la derecha (el lado izquierdo queda libre para vos). Te "
+                                     "llegan por mail en zips cuando estén, en 1 o 2 horas. Si se acaba la cuota "
+                                     "gratis del día, siguen solas a las 21:25.")
                 else:
                     tag = dato_oculto(cuerpo_issue, "TAG")
                     if tag:
